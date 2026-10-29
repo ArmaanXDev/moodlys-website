@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" role="img" aria-labelledby="barTitle">
+  <title id="barTitle">Study Survivor chocolate bar close-up placeholder</title>
+  <rect width="900" height="620" fill="#F7F0E5"/>
+  <rect x="90" y="90" width="720" height="440" rx="8" fill="#2B1712"/>
+  <g fill="#3A2119">
+    <rect x="120" y="120" width="200" height="170"/>
+    <rect x="350" y="120" width="200" height="170"/>
+    <rect x="580" y="120" width="200" height="170"/>
+    <rect x="120" y="320" width="200" height="170"/>
+    <rect x="350" y="320" width="200" height="170"/>
+    <rect x="580" y="320" width="200" height="170"/>
+  </g>
+  <text x="450" y="318" text-anchor="middle" fill="#C8A66A" font-family="Georgia, serif" font-size="28" letter-spacing="6">58%</text>
+</svg>

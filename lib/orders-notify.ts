@@ -1,0 +1,157 @@
+import { Resend } from "resend";
+import { formatInrFromPaise } from "@/lib/money";
+import type { StoredOrder } from "@/lib/orders";
+import { siteConfig } from "@/lib/config/site";
+
+function itemsSummary(order: StoredOrder) {
+  return order.items.map((item) => `${item.name} x ${item.quantity}`).join("; ");
+}
+
+function payableLabel(order: StoredOrder) {
+  if (order.total_paise == null) {
+    return `${formatInrFromPaise(order.subtotal_paise)} + delivery`;
+  }
+  return formatInrFromPaise(order.total_paise);
+}
+
+export function orderSheetPayload(order: StoredOrder) {
+  return {
+    id: order.id,
+    createdAt: order.created_at,
+    status: order.status,
+    name: order.customer_name,
+    mobile: order.mobile,
+    email: order.email,
+    address: order.address,
+    city: order.city,
+    state: order.state,
+    pin: order.pin,
+    items: itemsSummary(order),
+    subtotal: formatInrFromPaise(order.subtotal_paise),
+    savings: formatInrFromPaise(order.savings_paise),
+    delivery:
+      order.delivery_paise == null
+        ? "PIN needed"
+        : order.free_delivery_applied
+          ? "Free"
+          : formatInrFromPaise(order.delivery_paise),
+    payable: payableLabel(order),
+    deliveryNote: order.delivery_label,
+    payment: order.status === "paid" ? "paid" : "not taken",
+  };
+}
+
+export async function emailOrderAlert(order: StoredOrder): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const to = process.env.ORDER_ALERT_EMAIL?.trim() || siteConfig.contactEmail;
+  if (!apiKey || !to) return false;
+
+  const from = process.env.ORDER_ALERT_FROM?.trim() || "MOODLYS <beth.t@example.com>";
+  const resend = new Resend(apiKey);
+  const payable = payableLabel(order);
+  const paid = order.status === "paid";
+  const { error } = await resend.emails.send({
+    from,
+    to,
+    subject: `MOODLYS ${paid ? "PAID order" : "enquiry"} ${order.id.slice(0, 8)} — ${order.customer_name} — ${payable}`,
+    text: [
+      paid
+        ? "Razorpay payment verified. Fulfil this order."
+        : "New MOODLYS checkout enquiry. This is not a paid order.",
+      "",
+      `ID: ${order.id}`,
+      `Status: ${order.status}`,
+      `Name: ${order.customer_name}`,
+      `Mobile: ${order.mobile}`,
+      `Email: ${order.email}`,
+      `Address: ${order.address}, ${order.city}, ${order.state} ${order.pin}`,
+      `Items: ${itemsSummary(order)}`,
+      `Subtotal: ${formatInrFromPaise(order.subtotal_paise)}`,
+      `Delivery: ${order.delivery_label}`,
+      `Payable: ${payable}`,
+      "",
+      "Export this row from Supabase (CSV / Excel) or the Google Sheet webhook if configured.",
+    ].join("\n"),
+  });
+  if (error) {
+    console.error("Resend order alert failed:", error.message);
+    return false;
+  }
+  return true;
+}
+
+function orderAlertText(order: StoredOrder) {
+  return [
+    order.status === "paid" ? "MOODLYS PAID order" : "MOODLYS enquiry (not a paid order)",
+    `ID: ${order.id.slice(0, 8)}`,
+    `${order.customer_name} · ${order.mobile}`,
+    itemsSummary(order),
+    `Payable: ${payableLabel(order)}`,
+    `${order.city}, ${order.state} ${order.pin}`,
+  ].join("\n");
+}
+
+export async function whatsappOrderAlert(order: StoredOrder): Promise<boolean> {
+  const token = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+  const to = (process.env.WHATSAPP_ALERT_TO || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(
+    /\D/g,
+    "",
+  );
+  if (!token || !phoneNumberId || !to) return false;
+
+  const send = async (payload: Record<string, unknown>) => {
+    const response = await fetch(`https://graph.facebook.com/v21.0/${phoneNumberId}/messages`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+    const detail = await response.text();
+    if (!response.ok) {
+      console.error("WhatsApp order alert failed:", detail);
+      return false;
+    }
+    return true;
+  };
+
+  const textPayload = {
+    messaging_product: "whatsapp",
+    to,
+    type: "text",
+    text: { preview_url: false, body: orderAlertText(order) },
+  };
+
+  if (await send(textPayload)) return true;
+
+  const template = process.env.WHATSAPP_TEMPLATE_NAME?.trim() || "hello_world";
+  const language = process.env.WHATSAPP_TEMPLATE_LANG?.trim() || "en_US";
+  const templatePayload: Record<string, unknown> = {
+    messaging_product: "whatsapp",
+    to,
+    type: "template",
+    template: {
+      name: template,
+      language: { code: language },
+    },
+  };
+  return send(templatePayload);
+}
+
+export async function appendOrderSheet(order: StoredOrder): Promise<boolean> {
+  const webhook = process.env.ORDER_SHEET_WEBHOOK_URL?.trim();
+  if (!webhook) return false;
+  const response = await fetch(webhook, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(process.env.ORDER_SHEET_WEBHOOK_SECRET
+        ? { Authorization: `Bearer ${process.env.ORDER_SHEET_WEBHOOK_SECRET}` }
+        : {}),
+    },
+    body: JSON.stringify(orderSheetPayload(order)),
+  });
+  return response.ok;
+}

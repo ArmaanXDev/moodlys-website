@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 900" role="img" aria-labelledby="packTitle packDesc">
+  <title id="packTitle">MOODLYS Study Survivor pack</title>
+  <desc id="packDesc">Replace this placeholder with product photography. 58% dark chocolate, Vietnamese coffee flavour, 50g.</desc>
+  <rect width="720" height="900" fill="#2B1712"/>
+  <rect x="48" y="48" width="624" height="804" fill="none" stroke="#C8A66A" stroke-width="1.25" opacity="0.7"/>
+  <text x="360" y="150" text-anchor="middle" fill="#E7D7C5" font-family="Georgia, serif" font-size="22" letter-spacing="10">MOODLYS</text>
+  <line x1="250" y1="178" x2="470" y2="178" stroke="#C8A66A" stroke-width="1"/>
+  <text x="360" y="430" text-anchor="middle" fill="#F7F0E5" font-family="Georgia, serif" font-size="64">Study Survivor</text>
+  <text x="360" y="490" text-anchor="middle" fill="#C8A66A" font-family="Georgia, serif" font-size="20" letter-spacing="4">58% DARK CHOCOLATE</text>
+  <text x="360" y="530" text-anchor="middle" fill="#E7D7C5" font-family="system-ui, sans-serif" font-size="18" letter-spacing="2">VIETNAMESE COFFEE FLAVOUR</text>
+  <rect x="300" y="700" width="120" height="36" fill="none" stroke="#C8A66A" stroke-width="1"/>
+  <text x="360" y="724" text-anchor="middle" fill="#F7F0E5" font-family="system-ui, sans-serif" font-size="16">50g</text>
+  <text x="360" y="790" text-anchor="middle" fill="#E7D7C5" font-family="Georgia, serif" font-size="16" letter-spacing="3">YOUR MOOD. YOUR MOMENT.</text>
+</svg>

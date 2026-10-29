@@ -1,0 +1,22 @@
+import type { ReactNode } from "react";
+import { DiwaliAtmosphere } from "@/components/festive/DiwaliAtmosphere";
+import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
+import { Footer } from "@/components/layout/Footer";
+import { Header } from "@/components/layout/Header";
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+
+export function SiteShell({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
+      <DiwaliAtmosphere />
+      <AnnouncementBar />
+      <Header />
+      <main id="main">{children}</main>
+      <Footer />
+      <WhatsAppButton />
+    </>
+  );
+}

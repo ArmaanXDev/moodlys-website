@@ -1,0 +1,100 @@
+import { NextResponse } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { emailOrderAlert, whatsappOrderAlert } from "@/lib/orders-notify";
+import { verifyRazorpaySignature } from "@/lib/razorpay";
+import type { StoredOrder } from "@/lib/orders";
+
+export async function POST(request: Request) {
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ ok: false, paid: false, message: "Invalid payment payload." }, { status: 400 });
+  }
+
+  const orderId = typeof body.razorpay_order_id === "string" ? body.razorpay_order_id : "";
+  const paymentId = typeof body.razorpay_payment_id === "string" ? body.razorpay_payment_id : "";
+  const signature = typeof body.razorpay_signature === "string" ? body.razorpay_signature : "";
+  const moodlysId = typeof body.moodlys_order_id === "string" ? body.moodlys_order_id : "";
+
+  if (!orderId || !paymentId || !signature || !moodlysId) {
+    return NextResponse.json({ ok: false, paid: false, message: "Missing Razorpay fields." }, { status: 400 });
+  }
+
+  if (!verifyRazorpaySignature({ orderId, paymentId, signature })) {
+    return NextResponse.json({
+      ok: false,
+      paid: false,
+      message: "Payment signature did not match. The order was not marked paid.",
+    });
+  }
+
+  const supabase = createAdminClient();
+  if (!supabase) {
+    return NextResponse.json({
+      ok: false,
+      paid: false,
+      message: "Database is not connected. Payment may have succeeded at Razorpay but was not recorded here.",
+    });
+  }
+
+  const { data: existing } = await supabase
+    .from("orders")
+    .select(
+      "id, status, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at, razorpay_order_id",
+    )
+    .eq("id", moodlysId)
+    .maybeSingle();
+
+  if (!existing || existing.razorpay_order_id !== orderId) {
+    return NextResponse.json({
+      ok: false,
+      paid: false,
+      message: "No matching MOODLYS order for this Razorpay payment.",
+    });
+  }
+
+  if (existing.status === "paid") {
+    return NextResponse.json({ ok: true, paid: true, message: "This order was already marked paid." });
+  }
+
+  const { data, error } = await supabase
+    .from("orders")
+    .update({
+      status: "paid",
+      razorpay_payment_id: paymentId,
+      payment_provider: "razorpay",
+    })
+    .eq("id", moodlysId)
+    .select(
+      "id, status, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at",
+    )
+    .single();
+
+  if (error || !data) {
+    return NextResponse.json({
+      ok: false,
+      paid: false,
+      message: "Payment verified, but the database update failed. Check Razorpay dashboard and the orders table.",
+    });
+  }
+
+  const order = data as StoredOrder;
+  try {
+    await emailOrderAlert(order);
+  } catch {
+    /* already paid */
+  }
+  try {
+    await whatsappOrderAlert(order);
+  } catch {
+    /* already paid */
+  }
+
+  return NextResponse.json({
+    ok: true,
+    paid: true,
+    id: order.id,
+    message: "Payment verified. This order is marked paid.",
+  });
+}
