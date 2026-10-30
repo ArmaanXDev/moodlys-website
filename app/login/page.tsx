@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { LoginButtons } from "@/components/auth/LoginButtons";
+import { createClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/lib/config/site";
 
 export const metadata: Metadata = {
@@ -9,26 +11,48 @@ export const metadata: Metadata = {
 };
 
 type PageProps = {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; msg?: string }>;
 };
 
 export default async function LoginPage({ searchParams }: PageProps) {
-  const { next, error } = await searchParams;
+  const { next, error, msg } = await searchParams;
   const redirectTo = next && next.startsWith("/") && !next.startsWith("//") ? next : "/account";
+
+  const supabase = await createClient();
+  if (supabase) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      redirect(redirectTo);
+    }
+  }
 
   return (
     <div className="container-wide py-16 sm:py-24">
       <div className="mx-auto max-w-md text-center">
-        <p className="eyebrow">Account</p>
-        <h1 className="mt-3 font-display text-[clamp(2rem,5vw,3rem)] text-cocoa">Sign in to MOODLYS</h1>
+        <p className="text-sm font-medium tracking-[0.12em] text-gold">Welcome to MOODLYS</p>
+        <p className="eyebrow mt-4">Account</p>
+        <h1 className="mt-3 font-display text-[clamp(2rem,5vw,3rem)] text-cocoa">Sign in to continue</h1>
         <p className="mt-4 text-sm leading-7 text-ink/70">
           Browse the shop without an account. To complete checkout and pay, sign in here first. Your
           orders appear on your account page after purchase.
         </p>
-        <div className="mx-auto mt-10 border border-cocoa/10 bg-white/50 p-6 text-left sm:p-8">
+        <div className="relative z-10 mx-auto mt-10 border border-cocoa/10 bg-white/50 p-6 text-left sm:p-8">
           {error === "auth_callback" ? (
             <p className="mb-4 text-sm text-red-800" role="alert">
-              Sign-in could not be completed. Try again or check Supabase redirect URLs.
+              Sign-in could not be completed.
+              {msg ? (
+                <>
+                  {" "}
+                  <span className="mt-2 block text-xs text-red-900/90">{msg}</span>
+                </>
+              ) : (
+                <> Add this URL in Supabase → Authentication → URL configuration → Redirect URLs:{" "}
+                  <code className="text-[11px]">http://localhost:3000/auth/callback</code> and your
+                  live site <code className="text-[11px]">https://www.moodlys.com/auth/callback</code>.
+                </>
+              )}
             </p>
           ) : null}
           <LoginButtons redirectTo={redirectTo} />

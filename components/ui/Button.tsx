@@ -13,7 +13,11 @@ const variants: Record<Variant, string> = {
 };
 
 const base =
-  "btn-shimmer inline-flex min-h-11 items-center justify-center gap-2 px-6 py-3 text-sm tracking-[0.14em] uppercase transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 motion-safe:hover:-translate-y-0.5";
+  "inline-flex min-h-11 items-center justify-center gap-2 px-6 py-3 text-sm tracking-[0.14em] uppercase transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 motion-safe:hover:-translate-y-0.5";
+
+function shimmerClass(variant: Variant) {
+  return variant === "primary" || variant === "gold" ? "btn-shimmer" : "";
+}
 
 type Common = {
   children: ReactNode;
@@ -28,7 +32,7 @@ export function Button({
   ...props
 }: Common & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button className={`${base} ${variants[variant]} ${className}`} {...props}>
+    <button className={`${base} ${shimmerClass(variant)} ${variants[variant]} ${className}`} {...props}>
       {children}
     </button>
   );
@@ -41,7 +45,7 @@ export function ButtonLink({
   variant = "primary",
   external = false,
 }: Common & { href: string; external?: boolean }) {
-  const classes = `${base} ${variants[variant]} ${className}`;
+  const classes = `${base} ${shimmerClass(variant)} ${variants[variant]} ${className}`;
   if (external) {
     return (
       <a href={href} className={classes} target="_blank" rel="noreferrer">

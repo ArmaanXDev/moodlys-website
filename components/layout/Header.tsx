@@ -4,20 +4,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, ShoppingBag, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { navigation, siteConfig } from "@/lib/config/site";
+import { isNavItemActive, resolveNavHref } from "@/lib/nav/items";
 import { useCart } from "@/components/cart/CartProvider";
 import { AuthNav } from "@/components/auth/AuthNav";
+import { useAuthSession } from "@/components/auth/useAuthSession";
 
 function MobileMenu({
   open,
   onClose,
   pathname,
+  signedIn,
 }: {
   open: boolean;
   onClose: () => void;
   pathname: string;
+  signedIn: boolean;
 }) {
   const [mounted, setMounted] = useState(false);
   const [render, setRender] = useState(false);
@@ -85,11 +89,12 @@ function MobileMenu({
         </div>
         <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-5 pb-8 pt-4">
           {navigation.map((item) => {
-            const active = item.href === "/" ? pathname === "/" : pathname === item.href;
+            const active = isNavItemActive(item, pathname);
+            const href = resolveNavHref(item, signedIn);
             return (
               <Link
                 key={item.href}
-                href={item.href}
+                href={href}
                 onClick={onClose}
                 className={`border-b border-cream/10 py-3.5 font-display text-2xl sm:text-3xl ${
                   active ? "text-gold" : "text-cream"
@@ -109,6 +114,7 @@ function MobileMenu({
 export function Header() {
   const pathname = usePathname();
   const { itemCount, hydrated } = useCart();
+  const { signedIn } = useAuthSession();
   const [open, setOpen] = useState(false);
 
   return (
@@ -133,11 +139,12 @@ export function Header() {
             aria-label="Primary"
           >
             {navigation.map((item) => {
-              const active = item.href === "/" ? pathname === "/" : pathname === item.href;
+              const active = isNavItemActive(item, pathname);
+              const href = resolveNavHref(item, signedIn);
               return (
                 <Link
                   key={item.href}
-                  href={item.href}
+                  href={href}
                   prefetch
                   className={`whitespace-nowrap text-[11px] tracking-[0.14em] uppercase transition-colors xl:text-xs ${
                     active ? "text-cocoa" : "text-ink/60 hover:text-cocoa"
@@ -176,7 +183,7 @@ export function Header() {
         </div>
       </header>
 
-      <MobileMenu open={open} onClose={() => setOpen(false)} pathname={pathname} />
+      <MobileMenu open={open} onClose={() => setOpen(false)} pathname={pathname} signedIn={signedIn} />
     </>
   );
 }

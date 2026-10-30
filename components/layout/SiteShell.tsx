@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { DiwaliAtmosphere } from "@/components/festive/DiwaliAtmosphere";
+import { HeaderWelcome } from "@/components/auth/HeaderWelcome";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";

@@ -9,7 +9,8 @@ export function Hero() {
     <section className="diya-glow bg-cocoa">
       <div className="container-wide grid items-center gap-8 py-12 sm:gap-10 sm:py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
         <Reveal initialShown>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-gold sm:text-xs sm:tracking-[0.24em]">
+          <p className="text-sm font-medium tracking-[0.1em] text-gold/95">Welcome to MOODLYS</p>
+          <p className="mt-3 text-[11px] uppercase tracking-[0.22em] text-gold sm:text-xs sm:tracking-[0.24em]">
             {siteConfig.tagline}
           </p>
           <h1 className="mt-4 font-display text-[clamp(2.4rem,8vw,4.6rem)] leading-[1.08] text-cream">

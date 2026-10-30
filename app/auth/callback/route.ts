@@ -3,15 +3,25 @@ import { type NextRequest, NextResponse } from "next/server";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/env";
 
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url);
+  const requestUrl = new URL(request.url);
+  const { searchParams, origin } = requestUrl;
   const code = searchParams.get("code");
   const nextParam = searchParams.get("next") ?? "/account";
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/account";
 
+  const oauthError = searchParams.get("error");
+  const oauthDescription = searchParams.get("error_description");
+  if (oauthError) {
+    const msg = oauthDescription || oauthError;
+    return NextResponse.redirect(
+      `${origin}/login?error=auth_callback&msg=${encodeURIComponent(msg.slice(0, 240))}`,
+    );
+  }
+
   const url = getSupabaseUrl();
   const key = getSupabaseAnonKey();
   if (!code || !url || !key) {
-    return NextResponse.redirect(`${origin}/login?error=auth_callback`);
+    return NextResponse.redirect(`${origin}/login?error=auth_callback&msg=missing_code`);
   }
 
   const redirectUrl = `${origin}${next}`;
@@ -33,7 +43,9 @@ export async function GET(request: NextRequest) {
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
     console.error("auth callback exchangeCodeForSession:", error.message);
-    return NextResponse.redirect(`${origin}/login?error=auth_callback`);
+    return NextResponse.redirect(
+      `${origin}/login?error=auth_callback&msg=${encodeURIComponent(error.message.slice(0, 240))}`,
+    );
   }
 
   return response;

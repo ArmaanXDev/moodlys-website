@@ -1,3 +1,20 @@
+const defaultContactPhone = "+918168339815";
+
+function digitsOnly(value: string) {
+  return value.replace(/[^\d]/g, "");
+}
+
+/** Vercel often has contact phone but not NEXT_PUBLIC_WHATSAPP_NUMBER — fall back so the widget still shows. */
+function resolveWhatsAppNumber() {
+  const explicit = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim();
+  if (explicit) return explicit;
+  const fromPhone = digitsOnly(
+    process.env.NEXT_PUBLIC_CONTACT_PHONE || defaultContactPhone,
+  );
+  if (fromPhone.length >= 10) return fromPhone;
+  return "918168339815";
+}
+
 export const siteConfig = {
   name: "MOODLYS",
   legalName: "MOODLYS",
@@ -10,10 +27,10 @@ export const siteConfig = {
   instagramUrl:
     process.env.NEXT_PUBLIC_INSTAGRAM_URL ||
     "https://www.instagram.com/hey.moodlys/",
-  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "",
+  whatsappNumber: resolveWhatsAppNumber(),
   contactEmail:
     process.env.NEXT_PUBLIC_CONTACT_EMAIL || "officialmoodlys@gmail.com",
-  contactPhone: process.env.NEXT_PUBLIC_CONTACT_PHONE || "+918168339815",
+  contactPhone: process.env.NEXT_PUBLIC_CONTACT_PHONE || defaultContactPhone,
   currency: "INR" as const,
   locale: "en-IN",
 } as const;
@@ -23,6 +40,7 @@ export const navigation = [
   { href: "/shop", label: "Shop" },
   { href: "/our-story", label: "Our Story" },
   { href: "/#diwali-offers", label: "Diwali Offers" },
+  { href: "/track-order", label: "Track order", signInRequired: true },
   { href: "/wholesale", label: "Wholesale" },
   { href: "/contact", label: "Contact" },
 ] as const;
@@ -30,6 +48,7 @@ export const navigation = [
 export const footerNavigation = [
   { href: "/shop", label: "Shop" },
   { href: "/our-story", label: "Our Story" },
+  { href: "/track-order", label: "Track order", signInRequired: true },
   { href: "/#diwali-offers", label: "Diwali Offers" },
   { href: "/wholesale", label: "Wholesale Enquiries" },
   { href: "/contact", label: "Contact" },

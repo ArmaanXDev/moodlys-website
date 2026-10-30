@@ -1,9 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import Link from "next/link";
 import { isSupabaseAuthConfigured } from "@/lib/supabase/env";
-import { Button } from "@/components/ui/Button";
 import { AppleIcon, FacebookIcon, GoogleIcon } from "@/components/auth/OAuthProviderIcons";
 
 type Provider = "google" | "apple" | "facebook";
@@ -18,14 +16,14 @@ const providers: {
   { id: "facebook", label: "Continue with Facebook", Icon: FacebookIcon },
 ];
 
+const buttonClass =
+  "relative z-10 inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-3 border border-cocoa/20 bg-white/80 px-6 py-3 text-sm tracking-[0.14em] uppercase text-cocoa transition-colors duration-200 hover:border-cocoa hover:bg-beige/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
+
 type LoginButtonsProps = {
   redirectTo?: string;
 };
 
 export function LoginButtons({ redirectTo = "/account" }: LoginButtonsProps) {
-  const [loading, setLoading] = useState<Provider | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
   if (!isSupabaseAuthConfigured()) {
     return (
       <p className="text-sm leading-7 text-ink/70">
@@ -36,49 +34,20 @@ export function LoginButtons({ redirectTo = "/account" }: LoginButtonsProps) {
     );
   }
 
-  async function signIn(provider: Provider) {
-    setError(null);
-    setLoading(provider);
-    try {
-      const supabase = createClient();
-      const origin = window.location.origin;
-      const next = redirectTo.startsWith("/") ? redirectTo : "/account";
-      const { error: oauthError } = await supabase.auth.signInWithOAuth({
-        provider,
-        options: {
-          redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(next)}`,
-        },
-      });
-      if (oauthError) {
-        setError(oauthError.message);
-        setLoading(null);
-      }
-    } catch {
-      setError("Could not start sign-in. Try again.");
-      setLoading(null);
-    }
-  }
+  const next = redirectTo.startsWith("/") ? redirectTo : "/account";
 
   return (
-    <div className="space-y-3">
+    <div className="relative z-10 space-y-3">
       {providers.map(({ id, label, Icon }) => (
-        <Button
+        <Link
           key={id}
-          type="button"
-          variant="secondary"
-          className="min-h-11 w-full justify-center gap-3 border-cocoa/20 bg-white/80 text-cocoa hover:bg-beige/80"
-          disabled={loading !== null}
-          onClick={() => signIn(id)}
+          href={`/auth/oauth?provider=${id}&next=${encodeURIComponent(next)}`}
+          className={buttonClass}
         >
           <Icon size={22} className={id === "apple" ? "text-cocoa" : undefined} />
-          {loading === id ? "Redirecting…" : label}
-        </Button>
+          {label}
+        </Link>
       ))}
-      {error ? (
-        <p className="text-sm text-red-800" role="alert">
-          {error}
-        </p>
-      ) : null}
     </div>
   );
 }

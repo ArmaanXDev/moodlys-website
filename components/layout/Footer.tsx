@@ -59,7 +59,9 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <WhatsAppIcon size={18} variant="brand" className="shrink-0" />
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white">
+                    <WhatsAppIcon size={16} variant="mono" className="text-white" />
+                  </span>
                   Chat on WhatsApp
                 </a>
               </li>
