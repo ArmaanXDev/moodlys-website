@@ -233,7 +233,28 @@ export function CheckoutForm() {
                 })),
               }),
             });
-            const data = (await response.json()) as OrderSubmitResult;
+            const raw = await response.text();
+            let data: OrderSubmitResult;
+            try {
+              data = JSON.parse(raw) as OrderSubmitResult;
+            } catch {
+              setResult({
+                ok: false,
+                stored: false,
+                emailed: false,
+                whatsapped: false,
+                sheeted: false,
+                paid: false,
+                razorpay: null,
+                id: null,
+                message:
+                  response.status >= 500
+                    ? "The server took too long or returned an error. Try again in a moment."
+                    : "The enquiry could not be sent. Check your connection and try again.",
+                errors: [`Unexpected response (${response.status}).`],
+              });
+              return;
+            }
             setResult(data);
             if (data.ok && data.razorpay && data.id) {
               const payment = await startRazorpayPay({

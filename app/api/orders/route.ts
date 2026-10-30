@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { calculateTotals, clampQuantity, type CartItem } from "@/lib/cart";
 import { products } from "@/lib/config/product";
 import { isRazorpayServerReady, paymentConfig } from "@/lib/config/payments";
@@ -50,6 +50,29 @@ function validate(input: CheckoutEnquiryInput) {
 }
 
 export async function POST(request: Request) {
+  try {
+    return await handleOrderPost(request);
+  } catch (error) {
+    console.error("POST /api/orders failed:", error);
+    return NextResponse.json(
+      {
+        ok: false,
+        stored: false,
+        emailed: false,
+        whatsapped: false,
+        sheeted: false,
+        paid: false,
+        razorpay: null,
+        id: null,
+        message: "Something went wrong while saving your enquiry. Please try again.",
+        errors: ["Server error."],
+      } satisfies OrderSubmitResult,
+      { status: 500 },
+    );
+  }
+}
+
+async function handleOrderPost(request: Request) {
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;
@@ -151,13 +174,17 @@ export async function POST(request: Request) {
   const canCharge =
     isRazorpayServerReady() && totals.totalPaise != null && totals.totalPaise > 0;
 
-  const authClient = await createAuthClient();
   let userId: string | null = null;
-  if (authClient) {
-    const {
-      data: { user },
-    } = await authClient.auth.getUser();
-    userId = user?.id ?? null;
+  try {
+    const authClient = await createAuthClient();
+    if (authClient) {
+      const {
+        data: { user },
+      } = await authClient.auth.getUser();
+      userId = user?.id ?? null;
+    }
+  } catch (error) {
+    console.error("Order auth lookup failed:", error);
   }
 
   const { data, error } = await supabase
@@ -228,24 +255,23 @@ export async function POST(request: Request) {
     }
   }
 
-  let emailed = false;
-  let whatsapped = false;
-  let sheeted = false;
-  try {
-    emailed = await emailOrderAlert(order);
-  } catch {
-    emailed = false;
-  }
-  try {
-    whatsapped = await whatsappOrderAlert(order);
-  } catch {
-    whatsapped = false;
-  }
-  try {
-    sheeted = await appendOrderSheet(order);
-  } catch {
-    sheeted = false;
-  }
+  after(async () => {
+    try {
+      await emailOrderAlert(order);
+    } catch (error) {
+      console.error("Order email alert failed:", error);
+    }
+    try {
+      await whatsappOrderAlert(order);
+    } catch (error) {
+      console.error("Order WhatsApp alert failed:", error);
+    }
+    try {
+      await appendOrderSheet(order);
+    } catch (error) {
+      console.error("Order sheet webhook failed:", error);
+    }
+  });
 
   const parts = [
     razorpay
@@ -255,24 +281,14 @@ export async function POST(request: Request) {
   if (!razorpay && isRazorpayServerReady() && totals.totalPaise == null) {
     parts.push("Payment was not started because delivery is not quoted yet. Enter a valid PIN.");
   }
-  if (emailed) parts.push("An alert email was sent.");
-  else parts.push("No alert email was sent — add RESEND_API_KEY and ORDER_ALERT_EMAIL.");
-  if (whatsapped) parts.push("A WhatsApp alert was sent to the business number.");
-  else if (process.env.WHATSAPP_ACCESS_TOKEN?.trim()) {
-    parts.push("WhatsApp alert failed. Check the Cloud API token, phone number ID, and template.");
-  } else {
-    parts.push("No WhatsApp alert — add WHATSAPP_ACCESS_TOKEN and WHATSAPP_PHONE_NUMBER_ID.");
-  }
-  if (process.env.ORDER_SHEET_WEBHOOK_URL?.trim()) {
-    parts.push(sheeted ? "A row was sent to your sheet webhook." : "The sheet webhook did not accept the row.");
-  }
+  parts.push("The team is being notified in the background.");
 
   return NextResponse.json({
     ok: true,
     stored: true,
-    emailed,
-    whatsapped,
-    sheeted,
+    emailed: false,
+    whatsapped: false,
+    sheeted: false,
     paid: false,
     razorpay,
     id: order.id,
