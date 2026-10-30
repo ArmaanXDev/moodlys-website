@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { getProductById } from "@/lib/config/product";
-import { isPaymentReady } from "@/lib/config/payments";
+import { isPaymentReady, RAZORPAY_CHECKOUT_SCRIPT } from "@/lib/config/payments";
 import { isWhatsAppConfigured, whatsappLink } from "@/lib/config/site";
 import { indiaStates } from "@/lib/india-states";
 import { formatInrFromPaise } from "@/lib/money";
@@ -27,9 +27,16 @@ function loadRazorpayScript() {
   return new Promise<boolean>((resolve) => {
     if (typeof window === "undefined") return resolve(false);
     if (window.Razorpay) return resolve(true);
+    const existing = document.querySelector(`script[src="${RAZORPAY_CHECKOUT_SCRIPT}"]`);
+    if (existing) {
+      existing.addEventListener("load", () => resolve(Boolean(window.Razorpay)), { once: true });
+      existing.addEventListener("error", () => resolve(false), { once: true });
+      return;
+    }
     const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/checkout.js";
-    script.onload = () => resolve(true);
+    script.src = RAZORPAY_CHECKOUT_SCRIPT;
+    script.async = true;
+    script.onload = () => resolve(Boolean(window.Razorpay));
     script.onerror = () => resolve(false);
     document.body.appendChild(script);
   });
@@ -46,20 +53,21 @@ async function startRazorpayPay(input: {
   if (!loaded || !window.Razorpay) {
     throw new Error("Razorpay checkout could not be loaded.");
   }
-  return new Promise<{ ok: boolean; paid: boolean; message: string }>((resolve) => {
-    const rzp = new window.Razorpay!({
-      key: input.payload.keyId,
-      amount: input.payload.amount,
-      currency: input.payload.currency,
-      name: siteConfig.name,
-      description: "Study Survivor",
-      order_id: input.payload.orderId,
-      prefill: {
-        name: input.name,
-        email: input.email,
-        contact: input.mobile,
-      },
-      theme: { color: "#2b1712" },
+  return new Promise<{ ok: boolean; paid: boolean; message: string }>((resolve, reject) => {
+    let rzp: InstanceType<NonNullable<typeof window.Razorpay>>;
+    try {
+      rzp = new window.Razorpay!({
+        key: input.payload.keyId,
+        currency: input.payload.currency,
+        name: siteConfig.name,
+        description: "Study Survivor",
+        order_id: input.payload.orderId,
+        prefill: {
+          name: input.name,
+          email: input.email,
+          contact: input.mobile.length === 10 ? `+91${input.mobile}` : input.mobile,
+        },
+        theme: { color: "#2b1712" },
       handler: async (response: {
         razorpay_order_id: string;
         razorpay_payment_id: string;
@@ -73,16 +81,20 @@ async function startRazorpayPay(input: {
         const data = (await verify.json()) as { ok: boolean; paid: boolean; message: string };
         resolve(data);
       },
-      modal: {
-        ondismiss: () => {
-          resolve({
-            ok: true,
-            paid: false,
-            message: "Payment window closed. The order is saved as pending payment, not paid.",
-          });
+        modal: {
+          ondismiss: () => {
+            resolve({
+              ok: true,
+              paid: false,
+              message: "Payment window closed. The order is saved as pending payment, not paid.",
+            });
+          },
         },
-      },
-    });
+      });
+    } catch (error) {
+      reject(error instanceof Error ? error : new Error("Razorpay checkout could not start."));
+      return;
+    }
     rzp.on("payment.failed", (response) => {
       resolve({
         ok: false,
@@ -124,6 +136,10 @@ export function CheckoutForm() {
   useEffect(() => {
     setForm((current) => (current.pin ? current : { ...current, pin: destinationPin }));
   }, [destinationPin]);
+
+  useEffect(() => {
+    if (isPaymentReady()) void loadRazorpayScript();
+  }, []);
 
   const lines = useMemo(
     () =>
@@ -257,20 +273,41 @@ export function CheckoutForm() {
             }
             setResult(data);
             if (data.ok && data.razorpay && data.id) {
-              const payment = await startRazorpayPay({
-                payload: data.razorpay,
-                moodlysId: data.id,
-                name: form.name,
-                email: form.email,
-                mobile: form.mobile,
-              });
+              try {
+                const payment = await startRazorpayPay({
+                  payload: data.razorpay,
+                  moodlysId: data.id,
+                  name: form.name,
+                  email: form.email,
+                  mobile: form.mobile,
+                });
+                setResult({
+                  ...data,
+                  paid: payment.paid,
+                  message: payment.message,
+                });
+                if (payment.paid) clear();
+              } catch (paymentError) {
+                setResult({
+                  ...data,
+                  paid: false,
+                  message:
+                    paymentError instanceof Error
+                      ? `${paymentError.message} Your order is saved${data.id ? ` (ref ${data.id.slice(0, 8)})` : ""}. Try pay again from email or contact us.`
+                      : "Razorpay could not open. Your order is saved but not paid.",
+                });
+              }
+              return;
+            }
+            if (data.ok && isPaymentReady() && !data.razorpay) {
               setResult({
                 ...data,
-                paid: payment.paid,
-                message: payment.message,
+                message:
+                  "Your details were saved, but Razorpay could not be started. Check Razorpay keys on the server and try again.",
               });
-              if (payment.paid) clear();
-            } else if (data.ok && isWhatsAppConfigured()) {
+              return;
+            }
+            if (data.ok && isWhatsAppConfigured() && !isPaymentReady()) {
               window.open(whatsappLink(message), "_blank", "noreferrer");
             }
           } catch {
