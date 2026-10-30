@@ -22,7 +22,7 @@ export const siteConfig = {
   announcement: "MOODLYS DIWALI SPECIAL — A LITTLE LUXURY, A LITTLE MOOD.",
   description:
     "MOODLYS is a premium Indian chocolate brand built around moods. Study Survivor is 58% dark chocolate with Vietnamese coffee flavour.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://moodlys.com",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.moodlys.com",
   instagramHandle: "@hey.moodlys",
   instagramUrl:
     process.env.NEXT_PUBLIC_INSTAGRAM_URL ||
