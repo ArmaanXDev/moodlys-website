@@ -75,7 +75,8 @@ body {
   background: #c8a66a;
   border-radius: 999px;
   opacity: 0;
-  animation: sparkle-drift 5.5s ease-in-out infinite;
+  will-change: transform, opacity;
+  animation: sparkle-drift 6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 .diya-glow {
@@ -237,14 +238,17 @@ body {
 @keyframes sparkle-drift {
   0% {
     opacity: 0;
-    transform: translateY(8px) scale(0.6);
+    transform: translate3d(0, 10px, 0) scale(0.5);
   }
-  20% {
-    opacity: 0.9;
+  18% {
+    opacity: 0.85;
+  }
+  55% {
+    opacity: 0.5;
   }
   100% {
     opacity: 0;
-    transform: translateY(-28px) scale(1);
+    transform: translate3d(0, -32px, 0) scale(1.05);
   }
 }
 

@@ -10,12 +10,26 @@ type Particle = {
   vx: number;
   vy: number;
   life: number;
-  max: number;
+  maxLife: number;
   color: string;
   size: number;
 };
 
-const COLORS = ["#C8A66A", "#F7F0E5", "#E7D7C5", "#ffcf6b", "#ff8a3c"];
+type Flash = {
+  x: number;
+  y: number;
+  life: number;
+  maxLife: number;
+  radius: number;
+};
+
+const COLORS = ["#C8A66A", "#F7F0E5", "#E7D7C5", "#ffcf6b", "#ff8a3c", "#fff6d6"];
+
+const MAX_PARTICLES = 220;
+
+function easeOutQuad(t: number) {
+  return 1 - (1 - t) * (1 - t);
+}
 
 export function DiwaliAtmosphere() {
   const pathname = usePathname();
@@ -40,24 +54,25 @@ export function DiwaliAtmosphere() {
     if (!diwaliOffers.festiveEffects || !animate || !onHome) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
     let width = 0;
     let height = 0;
-    let frame = 0;
-    let nextBurst = 40;
     let raf = 0;
-    const particles: Particle[] = [];
     let running = true;
+    let lastTime = performance.now();
+    let nextBurstAt = 0;
+    const particles: Particle[] = [];
+    const flashes: Flash[] = [];
 
     let resizeTimer = 0;
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, width <= 768 ? 1.25 : 1.5);
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -68,65 +83,106 @@ export function DiwaliAtmosphere() {
     };
 
     const burst = (x: number, y: number) => {
-      const count = width <= 768 ? 14 + Math.floor(Math.random() * 10) : 28 + Math.floor(Math.random() * 18);
+      flashes.push({ x, y, life: 0, maxLife: 0.35, radius: 8 });
+      const count = 32 + Math.floor(Math.random() * 20);
       for (let i = 0; i < count; i += 1) {
-        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
-        const speed = 1.2 + Math.random() * 3.4;
+        if (particles.length >= MAX_PARTICLES) break;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.8 + Math.random() * 4.2;
         particles.push({
           x,
           y,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.4,
           life: 0,
-          max: 50 + Math.random() * 30,
+          maxLife: 0.55 + Math.random() * 0.45,
           color: COLORS[Math.floor(Math.random() * COLORS.length)],
-          size: 1.2 + Math.random() * 2,
+          size: 1 + Math.random() * 2.2,
         });
       }
     };
 
-    const tick = () => {
+    const scheduleBurst = (now: number) => {
+      nextBurstAt = now + 2200 + Math.random() * 2800;
+    };
+
+    const tick = (now: number) => {
       if (!running) return;
-      frame += 1;
-      ctx.clearRect(0, 0, width, height);
-      if (frame >= nextBurst) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (now >= nextBurstAt) {
         const side = Math.random();
         const x =
           side < 0.5
-            ? 16 + Math.random() * Math.min(72, width * 0.12)
-            : width - 16 - Math.random() * Math.min(72, width * 0.12);
+            ? 20 + Math.random() * Math.min(80, width * 0.14)
+            : width - 20 - Math.random() * Math.min(80, width * 0.14);
         const y =
-          Math.random() < 0.55
-            ? 88 + Math.random() * 90
-            : height * 0.72 + Math.random() * height * 0.2;
+          Math.random() < 0.5
+            ? height * 0.62 + Math.random() * height * 0.28
+            : height * 0.78 + Math.random() * Math.min(120, height * 0.12);
         burst(x, y);
-        nextBurst = frame + 90 + Math.floor(Math.random() * 110);
+        scheduleBurst(now);
       }
+
+      ctx.clearRect(0, 0, width, height);
+
+      for (let i = flashes.length - 1; i >= 0; i -= 1) {
+        const f = flashes[i];
+        f.life += dt;
+        const t = f.life / f.maxLife;
+        if (t >= 1) {
+          flashes.splice(i, 1);
+          continue;
+        }
+        const alpha = (1 - easeOutQuad(t)) * 0.35;
+        const r = f.radius + t * 28;
+        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+        grad.addColorStop(0, `rgba(255, 246, 214, ${alpha})`);
+        grad.addColorStop(0.45, `rgba(200, 166, 106, ${alpha * 0.5})`);
+        grad.addColorStop(1, "rgba(200, 166, 106, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       for (let i = particles.length - 1; i >= 0; i -= 1) {
         const p = particles[i];
-        p.life += 1;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.04;
-        const alpha = 1 - p.life / p.max;
+        p.life += dt;
+        if (p.life >= p.maxLife) {
+          particles.splice(i, 1);
+          continue;
+        }
+        p.vx *= 0.985;
+        p.vy = p.vy * 0.985 + 0.12 * dt * 60;
+        p.x += p.vx * dt * 60;
+        p.y += p.vy * dt * 60;
+        const t = p.life / p.maxLife;
+        const alpha = 1 - easeOutQuad(t);
         ctx.globalAlpha = Math.max(0, alpha);
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.size * (1 - t * 0.35), 0, Math.PI * 2);
         ctx.fill();
-        if (p.life >= p.max) particles.splice(i, 1);
       }
       ctx.globalAlpha = 1;
+
       raf = requestAnimationFrame(tick);
     };
 
     const onVisibility = () => {
       running = document.visibilityState === "visible";
-      if (running) raf = requestAnimationFrame(tick);
-      else cancelAnimationFrame(raf);
+      if (running) {
+        lastTime = performance.now();
+        raf = requestAnimationFrame(tick);
+      } else {
+        cancelAnimationFrame(raf);
+      }
     };
 
     resize();
+    scheduleBurst(performance.now());
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
     raf = requestAnimationFrame(tick);
@@ -144,7 +200,7 @@ export function DiwaliAtmosphere() {
 
   return (
     <div
-      className="pointer-events-none fixed inset-0 z-[15] overflow-hidden mix-blend-screen"
+      className="pointer-events-none fixed inset-0 z-[15] overflow-hidden opacity-90"
       aria-hidden
       suppressHydrationWarning
     >

@@ -1,11 +1,31 @@
-import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createServerClient } from "@supabase/ssr";
+import { type NextRequest, NextResponse } from "next/server";
+import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/env";
 
-export async function POST(request: Request) {
-  const supabase = await createClient();
-  if (supabase) {
-    await supabase.auth.signOut();
-  }
+export async function POST(request: NextRequest) {
   const { origin } = new URL(request.url);
-  return NextResponse.redirect(`${origin}/`, { status: 303 });
+  const url = getSupabaseUrl();
+  const key = getSupabaseAnonKey();
+
+  const response = NextResponse.redirect(`${origin}/`, { status: 303 });
+
+  if (!url || !key) {
+    return response;
+  }
+
+  const supabase = createServerClient(url, key, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value, options }) => {
+          response.cookies.set(name, value, options);
+        });
+      },
+    },
+  });
+
+  await supabase.auth.signOut();
+  return response;
 }

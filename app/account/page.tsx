@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { formatInrFromPaise } from "@/lib/money";
+import { getUserDisplayName, getUserFirstName } from "@/lib/auth/display-name";
 import { createClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/lib/config/site";
 
@@ -48,18 +49,16 @@ export default async function AccountPage() {
     .order("created_at", { ascending: false })
     .limit(50);
 
-  const displayName =
-    (user.user_metadata?.full_name as string | undefined) ||
-    (user.user_metadata?.name as string | undefined) ||
-    user.email ||
-    "MOODLYS customer";
+  const displayName = getUserDisplayName(user);
+  const firstName = getUserFirstName(user);
 
   return (
     <div className="container-wide py-16 sm:py-24">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="eyebrow">Account</p>
-          <h1 className="mt-3 font-display text-[clamp(2rem,5vw,3rem)] text-cocoa">{displayName}</h1>
+          <p className="mt-3 text-sm text-gold">Welcome back, {firstName}</p>
+          <h1 className="mt-2 font-display text-[clamp(2rem,5vw,3rem)] text-cocoa">{displayName}</h1>
           {user.email ? <p className="mt-2 text-sm text-ink/60">{user.email}</p> : null}
         </div>
         <form action="/auth/signout" method="post">
