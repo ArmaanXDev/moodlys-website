@@ -347,14 +347,16 @@ export function CheckoutForm() {
 
         {!isPaymentReady() ? (
           <p className="text-sm leading-7 text-ink/60">
-            Add <code>NEXT_PUBLIC_RAZORPAY_KEY_ID</code>, <code>RAZORPAY_KEY_ID</code>, and{" "}
-            <code>RAZORPAY_KEY_SECRET</code> from a Razorpay test account to take payment. Until then,
-            checkout will not mark anything as paid.
+            Online payment is not connected on this deployment yet.
+          </p>
+        ) : process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.startsWith("rzp_live_") ? (
+          <p className="text-sm leading-7 text-ink/60">
+            You will pay securely through Razorpay (UPI, cards, and other methods enabled on your
+            account).
           </p>
         ) : (
           <p className="text-sm leading-7 text-ink/60">
-            Use Razorpay test cards while the key starts with <code>rzp_test_</code>. Live keys start with{" "}
-            <code>rzp_live_</code> and charge real money.
+            Test mode: use Razorpay test cards while the key starts with <code>rzp_test_</code>.
           </p>
         )}
       </form>

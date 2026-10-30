@@ -5,6 +5,7 @@ import { isRazorpayServerReady, paymentConfig } from "@/lib/config/payments";
 import { normalizePinCode } from "@/lib/config/shipping";
 import { indiaStates } from "@/lib/india-states";
 import { createAdminClient, isOrdersDatabaseConfigured } from "@/lib/supabase/admin";
+import { createClient as createAuthClient } from "@/lib/supabase/server";
 import { appendOrderSheet, emailOrderAlert, whatsappOrderAlert } from "@/lib/orders-notify";
 import { getRazorpay, razorpayPublicKey } from "@/lib/razorpay";
 import type {
@@ -149,11 +150,22 @@ export async function POST(request: Request) {
 
   const canCharge =
     isRazorpayServerReady() && totals.totalPaise != null && totals.totalPaise > 0;
+
+  const authClient = await createAuthClient();
+  let userId: string | null = null;
+  if (authClient) {
+    const {
+      data: { user },
+    } = await authClient.auth.getUser();
+    userId = user?.id ?? null;
+  }
+
   const { data, error } = await supabase
     .from("orders")
     .insert({
       status: canCharge ? "pending_payment" : "enquiry",
       source: "checkout",
+      user_id: userId,
       customer_name: input.name,
       mobile: input.mobile,
       email: input.email,

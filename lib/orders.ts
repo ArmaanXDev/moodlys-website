@@ -24,6 +24,7 @@ export type CheckoutEnquiryInput = {
 export type StoredOrder = {
   id: string;
   status: OrderStatus;
+  user_id?: string | null;
   customer_name: string;
   mobile: string;
   email: string;

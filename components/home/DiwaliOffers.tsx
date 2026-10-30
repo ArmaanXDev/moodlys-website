@@ -48,9 +48,11 @@ export function DiwaliOffers() {
                   MRP {formatInrFromPaise(diwaliOffers.mrpPaisePerBar * bundle.quantity)} · Save{" "}
                   {formatInrFromPaise(savings)}
                 </p>
-                <p className={`mt-4 text-sm leading-6 ${bundle.featured ? "text-gold" : "text-cocoa"}`}>
-                  {bundle.deliveryNote}
-                </p>
+                {bundle.deliveryNote ? (
+                  <p className={`mt-4 text-sm leading-6 ${bundle.featured ? "text-gold" : "text-cocoa"}`}>
+                    {bundle.deliveryNote}
+                  </p>
+                ) : null}
                 <Button
                   type="button"
                   variant={bundle.featured ? "gold" : "primary"}

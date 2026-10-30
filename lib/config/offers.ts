@@ -27,7 +27,7 @@ export const diwaliOffers = {
       title: "Try Your First Mood",
       subtitle: "1 chocolate",
       cta: "Shop 1 Bar",
-      deliveryNote: "Delivery charges apply after you enter a PIN code.",
+      deliveryNote: "",
       featured: false,
     },
     {
@@ -37,7 +37,7 @@ export const diwaliOffers = {
       title: "Share the Mood",
       subtitle: "2 chocolates",
       cta: "Shop 2 Bars",
-      deliveryNote: "Delivery charges apply after you enter a PIN code.",
+      deliveryNote: "",
       featured: false,
     },
     {

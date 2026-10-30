@@ -91,6 +91,44 @@ function orderAlertText(order: StoredOrder) {
   ].join("\n");
 }
 
+/** Meta rejects some language codes for built-in templates (e.g. hello_world needs en_US). */
+function whatsappTemplateLanguage(templateName: string) {
+  const configured = process.env.WHATSAPP_TEMPLATE_LANG?.trim();
+  if (templateName === "hello_world") return "en_US";
+  return configured || "en_US";
+}
+
+function whatsappTemplatePayload(order: StoredOrder): Record<string, unknown> {
+  const templateName = process.env.WHATSAPP_TEMPLATE_NAME?.trim() || "hello_world";
+  const language = whatsappTemplateLanguage(templateName);
+  const base: Record<string, unknown> = {
+    type: "template",
+    template: {
+      name: templateName,
+      language: { code: language },
+    },
+  };
+
+  if (templateName !== "hello_world") {
+    base.template = {
+      ...(base.template as object),
+      components: [
+        {
+          type: "body",
+          parameters: [
+            { type: "text", text: order.customer_name.slice(0, 200) },
+            { type: "text", text: itemsSummary(order).slice(0, 200) },
+            { type: "text", text: payableLabel(order).slice(0, 200) },
+            { type: "text", text: order.pin.slice(0, 200) },
+          ],
+        },
+      ],
+    };
+  }
+
+  return base;
+}
+
 export async function whatsappOrderAlert(order: StoredOrder): Promise<boolean> {
   const token = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
   const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
@@ -98,7 +136,10 @@ export async function whatsappOrderAlert(order: StoredOrder): Promise<boolean> {
     /\D/g,
     "",
   );
-  if (!token || !phoneNumberId || !to) return false;
+  if (!token || !phoneNumberId || !to) {
+    console.error("WhatsApp order alert skipped: missing token, phone number ID, or alert recipient.");
+    return false;
+  }
 
   const send = async (payload: Record<string, unknown>) => {
     const response = await fetch(`https://graph.facebook.com/v21.0/${phoneNumberId}/messages`, {
@@ -111,33 +152,30 @@ export async function whatsappOrderAlert(order: StoredOrder): Promise<boolean> {
     });
     const detail = await response.text();
     if (!response.ok) {
-      console.error("WhatsApp order alert failed:", detail);
+      console.error(`WhatsApp order alert failed (${response.status}):`, detail);
       return false;
     }
     return true;
   };
 
-  const textPayload = {
+  const baseMessage = {
     messaging_product: "whatsapp",
     to,
+  };
+
+  // Business-initiated alerts must use an approved template (free text only works in the 24h reply window).
+  const templatePayload = {
+    ...baseMessage,
+    ...whatsappTemplatePayload(order),
+  };
+  if (await send(templatePayload)) return true;
+
+  const textPayload = {
+    ...baseMessage,
     type: "text",
     text: { preview_url: false, body: orderAlertText(order) },
   };
-
-  if (await send(textPayload)) return true;
-
-  const template = process.env.WHATSAPP_TEMPLATE_NAME?.trim() || "hello_world";
-  const language = process.env.WHATSAPP_TEMPLATE_LANG?.trim() || "en_US";
-  const templatePayload: Record<string, unknown> = {
-    messaging_product: "whatsapp",
-    to,
-    type: "template",
-    template: {
-      name: template,
-      language: { code: language },
-    },
-  };
-  return send(templatePayload);
+  return send(textPayload);
 }
 
 export async function appendOrderSheet(order: StoredOrder): Promise<boolean> {

@@ -7,6 +7,7 @@ import { Menu, ShoppingBag, X } from "lucide-react";
 import { useState } from "react";
 import { navigation, siteConfig } from "@/lib/config/site";
 import { useCart } from "@/components/cart/CartProvider";
+import { AuthNav } from "@/components/auth/AuthNav";
 
 export function Header() {
   const pathname = usePathname();
@@ -42,6 +43,7 @@ export function Header() {
               </Link>
             );
           })}
+          <AuthNav />
         </nav>
 
         <div className="flex shrink-0 items-center gap-1">
@@ -92,6 +94,7 @@ export function Header() {
                 {item.label}
               </Link>
             ))}
+            <AuthNav mobile onNavigate={() => setOpen(false)} />
           </nav>
         </div>
       ) : null}

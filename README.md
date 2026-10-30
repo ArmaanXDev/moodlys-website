@@ -42,6 +42,8 @@ See `.env.example`.
 | `NEXT_PUBLIC_INSTAGRAM_URL` | Defaults to @hey.moodlys |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Footer and contact |
 | `NEXT_PUBLIC_CONTACT_PHONE` | Optional |
+| `NEXT_PUBLIC_SUPABASE_URL` | Same as `SUPABASE_URL`; required for sign-in |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key; safe in browser |
 | `FORM_WEBHOOK_URL` | Wholesale and contact form delivery |
 | `FORM_WEBHOOK_SECRET` | Optional bearer token for the webhook |
 
@@ -53,6 +55,7 @@ No payment keys are included. Do not invent them.
 - Greedy 1/2/4-bar bundle pricing, PIN-quoted delivery, persisted cart
 - WhatsApp message preview via `wa.me` when a number is set
 - SEO titles, Open Graph, product JSON-LD, sitemap, robots.txt
+- Sign-in with Google, Apple, or Facebook (Supabase Auth); `/account` order history when logged in
 
 ## What needs an external service
 
@@ -76,6 +79,24 @@ Checkout POSTs to `/api/orders`. Totals are recalculated on the server. Rows are
 7. WhatsApp owner alerts: Meta Developer App → WhatsApp → copy **Phone number ID** and a permanent **access token** into `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_ACCESS_TOKEN`. Add your number as a test recipient. Optional: approve a template named in `WHATSAPP_TEMPLATE_NAME` with four body variables (name, items, payable, PIN). `wa.me` on checkout is still the customer draft, not this owner ping.
 
 Without those env vars, checkout stays honest: the form validates, but nothing is stored or emailed.
+
+8. Run `supabase/migrations/002_auth_orders.sql` in the SQL Editor if you use sign-in (adds `user_id` and order read policy for logged-in customers).
+
+## Sign-in (Google, Apple, Facebook)
+
+Optional account area at `/account`. Guest checkout still works. Orders placed while signed in are linked to your Supabase user and listed on `/account`.
+
+1. Supabase → Settings → API: copy **Project URL** into `NEXT_PUBLIC_SUPABASE_URL` (same value as `SUPABASE_URL`) and the **anon public** key into `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+2. Authentication → URL configuration:
+   - Site URL: your live site (e.g. `https://www.moodlys.com`)
+   - Redirect URLs: `http://localhost:3000/auth/callback`, `https://www.moodlys.com/auth/callback`, `https://moodlys.com/auth/callback`
+3. Authentication → Providers: enable **Google**, **Apple**, and **Facebook**. Each provider’s OAuth app must allow Supabase’s callback URL: `https://<project-ref>.supabase.co/auth/v1/callback`.
+4. **Google:** Cloud Console → OAuth client → authorized redirect URI = Supabase callback above.
+5. **Apple:** Developer → Services ID + key; paste Team ID, Key ID, and `.p8` into Supabase Apple provider.
+6. **Facebook:** Meta app → Facebook Login → Valid OAuth Redirect URIs = same Supabase callback.
+7. Add the public Supabase env vars on Vercel and redeploy.
+
+Phone OTP sign-in is not enabled yet (requires an SMS provider in Supabase, e.g. Twilio).
 
 ## Razorpay
 
