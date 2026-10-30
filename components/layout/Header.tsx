@@ -111,7 +111,7 @@ function MobileMenu({
   );
 }
 
-export function Header() {
+export function Header({ welcome }: { welcome?: ReactNode }) {
   const pathname = usePathname();
   const { itemCount, hydrated } = useCart();
   const { signedIn } = useAuthSession();
@@ -156,7 +156,12 @@ export function Header() {
             })}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
+            {welcome ? (
+              <div className="hidden min-w-0 sm:block" aria-label="Account greeting">
+                {welcome}
+              </div>
+            ) : null}
             <AuthNav />
             <Link
               href="/cart"

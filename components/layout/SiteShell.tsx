@@ -15,7 +15,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       </a>
       <DiwaliAtmosphere />
       <AnnouncementBar />
-      <Header />
+      <Header welcome={<HeaderWelcome />} />
       <main id="main">
         <PageTransition>{children}</PageTransition>
       </main>
