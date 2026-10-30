@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { diwaliOffers } from "@/lib/config/offers";
 
@@ -17,19 +18,26 @@ type Particle = {
 const COLORS = ["#C8A66A", "#F7F0E5", "#E7D7C5", "#ffcf6b", "#ff8a3c"];
 
 export function DiwaliAtmosphere() {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [animate, setAnimate] = useState(false);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setAnimate(!media.matches);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const narrow = window.matchMedia("(max-width: 768px)");
+    const sync = () => setAnimate(!reduceMotion.matches && !narrow.matches);
     sync();
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
+    reduceMotion.addEventListener("change", sync);
+    narrow.addEventListener("change", sync);
+    return () => {
+      reduceMotion.removeEventListener("change", sync);
+      narrow.removeEventListener("change", sync);
+    };
   }, []);
 
   useEffect(() => {
-    if (!diwaliOffers.festiveEffects || !animate) return;
+    if (!diwaliOffers.festiveEffects || !animate || !onHome) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -43,19 +51,24 @@ export function DiwaliAtmosphere() {
     const particles: Particle[] = [];
     let running = true;
 
+    let resizeTimer = 0;
     const resize = () => {
       width = window.innerWidth;
       height = window.innerHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, width <= 768 ? 1.25 : 1.5);
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(resize, 120);
+    };
 
     const burst = (x: number, y: number) => {
-      const count = 28 + Math.floor(Math.random() * 18);
+      const count = width <= 768 ? 14 + Math.floor(Math.random() * 10) : 28 + Math.floor(Math.random() * 18);
       for (let i = 0; i < count; i += 1) {
         const angle = (Math.PI * 2 * i) / count + Math.random() * 0.2;
         const speed = 1.2 + Math.random() * 3.4;
@@ -114,19 +127,20 @@ export function DiwaliAtmosphere() {
     };
 
     resize();
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
     raf = requestAnimationFrame(tick);
 
     return () => {
       running = false;
       cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
+      window.clearTimeout(resizeTimer);
+      window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [animate]);
+  }, [animate, onHome]);
 
-  if (!diwaliOffers.festiveEffects) return null;
+  if (!diwaliOffers.festiveEffects || !onHome) return null;
 
   return (
     <div
@@ -137,7 +151,7 @@ export function DiwaliAtmosphere() {
       {animate ? (
         <>
           <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-          <div className="sparkle-field">
+          <div className="sparkle-field hidden md:block">
             {Array.from({ length: 10 }).map((_, index) => {
               const edge = index % 2 === 0;
               return (

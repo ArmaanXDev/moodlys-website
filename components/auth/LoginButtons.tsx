@@ -4,13 +4,18 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseAuthConfigured } from "@/lib/supabase/env";
 import { Button } from "@/components/ui/Button";
+import { AppleIcon, FacebookIcon, GoogleIcon } from "@/components/auth/OAuthProviderIcons";
 
 type Provider = "google" | "apple" | "facebook";
 
-const providers: { id: Provider; label: string }[] = [
-  { id: "google", label: "Continue with Google" },
-  { id: "apple", label: "Continue with Apple" },
-  { id: "facebook", label: "Continue with Facebook" },
+const providers: {
+  id: Provider;
+  label: string;
+  Icon: typeof GoogleIcon;
+}[] = [
+  { id: "google", label: "Continue with Google", Icon: GoogleIcon },
+  { id: "apple", label: "Continue with Apple", Icon: AppleIcon },
+  { id: "facebook", label: "Continue with Facebook", Icon: FacebookIcon },
 ];
 
 type LoginButtonsProps = {
@@ -56,21 +61,19 @@ export function LoginButtons({ redirectTo = "/account" }: LoginButtonsProps) {
 
   return (
     <div className="space-y-3">
-      {providers.map(({ id, label }) => (
+      {providers.map(({ id, label, Icon }) => (
         <Button
           key={id}
           type="button"
           variant="secondary"
-          className="min-h-11 w-full justify-center border-cocoa/20 bg-white/80 text-cocoa hover:bg-beige/80"
+          className="min-h-11 w-full justify-center gap-3 border-cocoa/20 bg-white/80 text-cocoa hover:bg-beige/80"
           disabled={loading !== null}
           onClick={() => signIn(id)}
         >
+          <Icon size={22} className={id === "apple" ? "text-cocoa" : undefined} />
           {loading === id ? "Redirecting…" : label}
         </Button>
       ))}
-      <p className="border border-cocoa/10 bg-beige/40 px-4 py-3 text-sm leading-6 text-ink/55">
-        Phone sign-in is coming soon after SMS is configured in Supabase.
-      </p>
       {error ? (
         <p className="text-sm text-red-800" role="alert">
           {error}

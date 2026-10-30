@@ -47,7 +47,7 @@ export const diwaliOffers = {
       title: "Gift the Mood",
       subtitle: "4 chocolates",
       cta: "Get the 4-Bar Offer",
-      deliveryNote: "Free delivery on this 4-bar offer when the campaign is enabled.",
+      deliveryNote: "",
       featured: true,
     },
   ] satisfies BundleOffer[],

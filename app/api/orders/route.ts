@@ -126,6 +126,37 @@ async function handleOrderPost(request: Request) {
     );
   }
 
+  let userId: string | null = null;
+  try {
+    const authClient = await createAuthClient();
+    if (authClient) {
+      const {
+        data: { user },
+      } = await authClient.auth.getUser();
+      userId = user?.id ?? null;
+    }
+  } catch (error) {
+    console.error("Order auth lookup failed:", error);
+  }
+
+  if (!userId) {
+    return NextResponse.json(
+      {
+        ok: false,
+        stored: false,
+        emailed: false,
+        whatsapped: false,
+        sheeted: false,
+        paid: false,
+        razorpay: null,
+        id: null,
+        message: "Sign in to place an order.",
+        errors: ["Authentication required."],
+      } satisfies OrderSubmitResult,
+      { status: 401 },
+    );
+  }
+
   const totals = calculateTotals(input.items, products, input.pin);
   const lines: OrderLine[] = input.items.flatMap((item) => {
     const product = products.find((entry) => entry.id === item.productId);
@@ -173,19 +204,6 @@ async function handleOrderPost(request: Request) {
 
   const canCharge =
     isRazorpayServerReady() && totals.totalPaise != null && totals.totalPaise > 0;
-
-  let userId: string | null = null;
-  try {
-    const authClient = await createAuthClient();
-    if (authClient) {
-      const {
-        data: { user },
-      } = await authClient.auth.getUser();
-      userId = user?.id ?? null;
-    }
-  } catch (error) {
-    console.error("Order auth lookup failed:", error);
-  }
 
   const { data, error } = await supabase
     .from("orders")

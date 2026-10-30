@@ -104,10 +104,6 @@ export function quotePinRate(raw: string): PinQuote {
     };
   }
 
-  const estimateLabel = shippingConfig.ratesVerified
-    ? ""
-    : " Configured estimate — update lib/config/shipping.ts after you confirm courier rates.";
-
   if (pin in shippingConfig.pinOverrides) {
     const ratePaise = shippingConfig.pinOverrides[pin];
     return {
@@ -117,7 +113,7 @@ export function quotePinRate(raw: string): PinQuote {
       zoneName: "PIN-specific rate",
       ratePaise,
       estimate: !shippingConfig.ratesVerified,
-      message: `Delivery to ${pin} is ${formatRupees(ratePaise)}.${estimateLabel}`,
+      message: `Delivery to ${pin} is ${formatRupees(ratePaise)}.`,
     };
   }
 
@@ -130,7 +126,7 @@ export function quotePinRate(raw: string): PinQuote {
     zoneName: zone.name,
     ratePaise: zone.ratePaise,
     estimate: !shippingConfig.ratesVerified,
-    message: `Estimated ${zone.name} delivery: ${formatRupees(zone.ratePaise)}.${estimateLabel}`,
+    message: `Delivery (${zone.name}): ${formatRupees(zone.ratePaise)}.`,
   };
 }
 

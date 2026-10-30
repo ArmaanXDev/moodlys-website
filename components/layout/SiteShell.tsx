@@ -4,6 +4,7 @@ import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { PageTransition } from "@/components/layout/PageTransition";
 
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
@@ -14,7 +15,9 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <DiwaliAtmosphere />
       <AnnouncementBar />
       <Header />
-      <main id="main">{children}</main>
+      <main id="main">
+        <PageTransition>{children}</PageTransition>
+      </main>
       <Footer />
       <WhatsAppButton />
     </>

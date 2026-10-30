@@ -382,7 +382,8 @@ export function CheckoutForm() {
           </p>
         ) : null}
 
-        <Button type="submit" className="min-h-11 w-full sm:w-auto" disabled={submitting}>
+        <div className="flex flex-col items-center gap-3">
+          <Button type="submit" className="min-h-11 w-full max-w-md sm:w-auto" disabled={submitting}>
           {submitting
             ? isPaymentReady()
               ? "Opening payment…"
@@ -394,29 +395,23 @@ export function CheckoutForm() {
               : isWhatsAppConfigured()
                 ? "Save enquiry and review on WhatsApp"
                 : "Save enquiry"}
-        </Button>
+          </Button>
 
-        {!isWhatsAppConfigured() ? (
-          <p className="text-sm leading-7 text-ink/60">
-            WhatsApp follow-up is ready in code. Add <code>NEXT_PUBLIC_WHATSAPP_NUMBER</code> to also
-            open a draft message after the enquiry is saved.
-          </p>
-        ) : null}
-
-        {!isPaymentReady() ? (
-          <p className="text-sm leading-7 text-ink/60">
-            Online payment is not connected on this deployment yet.
-          </p>
-        ) : process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.startsWith("rzp_live_") ? (
-          <p className="text-sm leading-7 text-ink/60">
-            You will pay securely through Razorpay (UPI, cards, and other methods enabled on your
-            account).
-          </p>
-        ) : (
-          <p className="text-sm leading-7 text-ink/60">
-            Test mode: use Razorpay test cards while the key starts with <code>rzp_test_</code>.
-          </p>
-        )}
+          {!isPaymentReady() ? (
+            <p className="max-w-md text-center text-sm leading-7 text-ink/60">
+              Online payment is not connected on this deployment yet.
+            </p>
+          ) : process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.startsWith("rzp_live_") ? (
+            <p className="max-w-md text-center text-sm leading-7 text-ink/60">
+              You will pay securely through Razorpay (UPI, cards, and other methods enabled on your
+              account).
+            </p>
+          ) : (
+            <p className="max-w-md text-center text-sm leading-7 text-ink/60">
+              Test mode: use Razorpay test cards while the key starts with <code>rzp_test_</code>.
+            </p>
+          )}
+        </div>
       </form>
 
       <aside className="h-fit border border-cocoa/10 bg-white/50 p-5 sm:p-6 lg:sticky lg:top-24">
@@ -471,7 +466,6 @@ export function CheckoutForm() {
             </dd>
           </div>
         </dl>
-        <p className="mt-4 text-xs leading-6 text-ink/55">{totals.deliveryLabel}</p>
       </aside>
     </div>
   );

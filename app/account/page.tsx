@@ -75,8 +75,7 @@ export default async function AccountPage() {
       <section className="mt-12">
         <h2 className="font-display text-2xl text-cocoa">Your orders</h2>
         <p className="mt-2 max-w-2xl text-sm leading-7 text-ink/60">
-          Only orders placed while signed in appear here. Guest checkouts stay in our fulfilment inbox
-          by email.
+          Orders you place while signed in appear here with payment status and delivery details.
         </p>
 
         {!orders?.length ? (

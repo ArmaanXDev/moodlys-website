@@ -1,9 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import {
   footerNavigation,
+  isWhatsAppConfigured,
   policyLinks,
   siteConfig,
+  whatsappLink,
 } from "@/lib/config/site";
 
 export function Footer() {
@@ -12,7 +15,7 @@ export function Footer() {
       <div className="container-wide grid gap-12 py-16 md:grid-cols-4">
         <div className="md:col-span-2">
           <Image
-            src="/brand/moodlys-logo.png"
+            src="/brand/moodlys-logo-light.svg"
             alt="MOODLYS"
             width={160}
             height={40}
@@ -48,6 +51,19 @@ export function Footer() {
                 {siteConfig.contactEmail}
               </a>
             </li>
+            {isWhatsAppConfigured() ? (
+              <li>
+                <a
+                  href={whatsappLink()}
+                  className="inline-flex items-center gap-2 hover:text-gold"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <WhatsAppIcon size={18} variant="brand" className="shrink-0" />
+                  Chat on WhatsApp
+                </a>
+              </li>
+            ) : null}
             {siteConfig.contactPhone ? (
               <li>
                 <a href={`tel:${siteConfig.contactPhone}`} className="hover:text-gold">

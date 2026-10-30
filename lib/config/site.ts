@@ -42,6 +42,9 @@ export const policyLinks = [
   { href: "/terms", label: "Terms and conditions" },
 ] as const;
 
+export const defaultWhatsAppMessage = `Hello MOODLYS,
+I'd like to ask about Study Survivor, Diwali offers, delivery charges, or wholesale.`;
+
 export function isWhatsAppConfigured() {
   return Boolean(siteConfig.whatsappNumber.trim());
 }
@@ -49,6 +52,7 @@ export function isWhatsAppConfigured() {
 export function whatsappLink(message?: string) {
   const number = siteConfig.whatsappNumber.replace(/[^\d]/g, "");
   if (!number) return "";
-  const params = message ? `?text=${encodeURIComponent(message)}` : "";
+  const text = message ?? defaultWhatsAppMessage;
+  const params = text ? `?text=${encodeURIComponent(text)}` : "";
   return `https://wa.me/${number}${params}`;
 }

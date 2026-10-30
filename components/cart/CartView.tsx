@@ -110,7 +110,6 @@ export function CartView() {
             </dd>
           </div>
         </dl>
-        <p className="mt-4 text-xs leading-6 text-ink/55">{totals.deliveryLabel}</p>
         <div className="mt-5">
           <PinChecker />
         </div>

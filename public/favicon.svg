@@ -1,4 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#2B1712"/>
-  <text x="32" y="40" text-anchor="middle" fill="#F7F0E5" font-family="Georgia, serif" font-size="18">m</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MOODLYS">
+  <circle cx="32" cy="32" r="32" fill="#F7F0E5" />
+  <text
+    x="32"
+    y="43.5"
+    text-anchor="middle"
+    fill="#2B1712"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="36"
+    font-weight="500"
+  >
+    m
+  </text>
+  <!-- Star accent above the right arch of the m (mascot laptop sticker) -->
+  <path
+    fill="#2B1712"
+    d="M41.2 18.4l.85 1.7 1.9.28-1.38 1.34.26 1.88-1.68-.86-1.68.86.26-1.88-1.38-1.34 1.9-.28.85-1.7z"
+  />
 </svg>

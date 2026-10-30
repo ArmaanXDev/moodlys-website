@@ -2,12 +2,16 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { User } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseAuthConfigured } from "@/lib/supabase/env";
-import type { User } from "@supabase/supabase-js";
+import type { User as SupabaseUser } from "@supabase/supabase-js";
 
-export function AuthNav({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate?: () => void }) {
-  const [user, setUser] = useState<User | null>(null);
+const iconLinkClass =
+  "relative flex h-11 w-11 shrink-0 items-center justify-center text-cocoa focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold";
+
+export function AuthNav() {
+  const [user, setUser] = useState<SupabaseUser | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -31,22 +35,15 @@ export function AuthNav({ mobile = false, onNavigate }: { mobile?: boolean; onNa
   if (!isSupabaseAuthConfigured()) return null;
 
   const href = user ? "/account" : "/login";
-  const label = user ? "Account" : "Sign in";
-  const className = mobile
-    ? "border-b border-cream/10 py-4 font-display text-3xl text-cream"
-    : `whitespace-nowrap text-[11px] tracking-[0.14em] uppercase transition-colors xl:text-xs text-ink/60 hover:text-cocoa`;
-
-  if (!ready && !mobile) {
-    return (
-      <span className="hidden whitespace-nowrap text-[11px] tracking-[0.14em] uppercase text-ink/30 lg:inline xl:text-xs">
-        ···
-      </span>
-    );
-  }
+  const ariaLabel = user ? "Your account" : "Sign in";
 
   return (
-    <Link href={href} className={mobile ? className : `hidden lg:inline ${className}`} onClick={onNavigate}>
-      {label}
+    <Link
+      href={href}
+      className={`${iconLinkClass} ${!ready ? "opacity-40" : ""}`}
+      aria-label={ariaLabel}
+    >
+      <User size={20} strokeWidth={1.75} />
     </Link>
   );
 }

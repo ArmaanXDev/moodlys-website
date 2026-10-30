@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient as createAuthClient } from "@/lib/supabase/server";
 import { emailOrderAlert, whatsappOrderAlert } from "@/lib/orders-notify";
 import { verifyRazorpaySignature } from "@/lib/razorpay";
 import type { StoredOrder } from "@/lib/orders";
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
   const { data: existing } = await supabase
     .from("orders")
     .select(
-      "id, status, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at, razorpay_order_id",
+      "id, status, user_id, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at, razorpay_order_id",
     )
     .eq("id", moodlysId)
     .maybeSingle();
@@ -52,6 +53,25 @@ export async function POST(request: Request) {
       paid: false,
       message: "No matching MOODLYS order for this Razorpay payment.",
     });
+  }
+
+  try {
+    const authClient = await createAuthClient();
+    if (authClient) {
+      const {
+        data: { user },
+      } = await authClient.auth.getUser();
+      const orderUserId = existing.user_id as string | null | undefined;
+      if (user && orderUserId && orderUserId !== user.id) {
+        return NextResponse.json({
+          ok: false,
+          paid: false,
+          message: "This payment does not match your signed-in account.",
+        });
+      }
+    }
+  } catch {
+    /* continue if session unavailable */
   }
 
   if (existing.status === "paid") {

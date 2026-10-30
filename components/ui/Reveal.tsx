@@ -6,15 +6,19 @@ export function Reveal({
   children,
   className = "",
   delay = 0,
+  initialShown = false,
 }: {
   children: ReactNode;
   className?: string;
   delay?: number;
+  /** Set on above-the-fold blocks (e.g. hero) to avoid a hidden-then-reveal flash. */
+  initialShown?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useState(initialShown);
 
   useEffect(() => {
+    if (initialShown) return;
     const node = ref.current;
     if (!node) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -33,11 +37,11 @@ export function Reveal({
           observer.disconnect();
         }
       },
-      { threshold: 0.08, rootMargin: "0px 0px -40px 0px" },
+      { threshold: 0.06, rootMargin: "0px 0px -8% 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, []);
+  }, [initialShown]);
 
   return (
     <div

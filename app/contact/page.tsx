@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/forms/ContactForm";
 import { Reveal } from "@/components/ui/Reveal";
-import { siteConfig } from "@/lib/config/site";
+import { isWhatsAppConfigured, siteConfig, whatsappLink } from "@/lib/config/site";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -31,6 +31,19 @@ export default function ContactPage() {
               {siteConfig.contactEmail}
             </a>
           </li>
+          {isWhatsAppConfigured() ? (
+            <li>
+              WhatsApp:{" "}
+              <a
+                className="text-cocoa underline decoration-gold underline-offset-4"
+                href={whatsappLink()}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Message us on WhatsApp
+              </a>
+            </li>
+          ) : null}
           {siteConfig.contactPhone ? (
             <li>
               Call:{" "}
