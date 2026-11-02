@@ -15,6 +15,25 @@ function resolveWhatsAppNumber() {
   return "918168339815";
 }
 
+function resolvePublicSiteUrl() {
+  const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (fromEnv) {
+    try {
+      const host = new URL(fromEnv).hostname.toLowerCase();
+      if (host.endsWith(".vercel.app") || host === "vercel.app") {
+        return "https://www.moodlys.com";
+      }
+      if (host === "moodlys.com") {
+        return "https://www.moodlys.com";
+      }
+      return fromEnv.replace(/\/$/, "");
+    } catch {
+      /* fall through */
+    }
+  }
+  return "https://www.moodlys.com";
+}
+
 export const siteConfig = {
   name: "MOODLYS",
   legalName: "MOODLYS",
@@ -22,7 +41,7 @@ export const siteConfig = {
   announcement: "MOODLYS DIWALI SPECIAL — A LITTLE LUXURY, A LITTLE MOOD.",
   description:
     "MOODLYS is a premium Indian chocolate brand built around moods. Study Survivor is 58% dark chocolate with Vietnamese coffee flavour.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://www.moodlys.com",
+  url: resolvePublicSiteUrl(),
   instagramHandle: "@hey.moodlys",
   instagramUrl:
     process.env.NEXT_PUBLIC_INSTAGRAM_URL ||

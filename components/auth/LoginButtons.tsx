@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { isSupabaseAuthConfigured } from "@/lib/supabase/env";
-import { siteConfig } from "@/lib/config/site";
 import { GoogleIcon } from "@/components/auth/OAuthProviderIcons";
 
 const buttonClass =
@@ -23,23 +22,11 @@ export function LoginButtons({ redirectTo = "/account" }: LoginButtonsProps) {
   }
 
   const next = redirectTo.startsWith("/") ? redirectTo : "/account";
-  const path = `/auth/oauth?provider=google&next=${encodeURIComponent(next)}`;
-
-  const href = (() => {
-    try {
-      const base = new URL(siteConfig.url);
-      if (base.hostname.includes("moodlys.com")) {
-        return `${base.origin}${path}`;
-      }
-    } catch {
-      /* relative path */
-    }
-    return path;
-  })();
+  const href = `/auth/oauth?provider=google&next=${encodeURIComponent(next)}`;
 
   return (
     <div className="relative z-10">
-      <Link href={href} className={buttonClass}>
+      <Link href={href} className={buttonClass} prefetch={false}>
         <GoogleIcon size={22} />
         Continue with Google
       </Link>

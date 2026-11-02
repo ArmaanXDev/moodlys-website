@@ -1,21 +1,43 @@
 import { type NextRequest, NextResponse } from "next/server";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+const LIVE_SITE_HOST = "www.moodlys.com";
+
+function normalizeMoodlysHost(hostname: string) {
+  const host = hostname.toLowerCase();
+  if (host === "moodlys.com" || host === LIVE_SITE_HOST) {
+    return LIVE_SITE_HOST;
+  }
+  return host;
+}
+
+function isVercelDeploymentHost(hostname: string) {
+  const host = hostname.toLowerCase();
+  return host.endsWith(".vercel.app") || host === "vercel.app";
+}
 
 export function getCanonicalSiteHost() {
+  if (process.env.VERCEL_ENV === "production") {
+    const vercelProduction = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim().toLowerCase();
+    if (vercelProduction?.includes("moodlys.com")) {
+      return normalizeMoodlysHost(vercelProduction.split(":")[0] ?? LIVE_SITE_HOST);
+    }
+    return LIVE_SITE_HOST;
+  }
+
   const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  let host = "www.moodlys.com";
   if (fromEnv) {
     try {
-      host = new URL(fromEnv).hostname;
+      const host = new URL(fromEnv).hostname;
+      if (!isVercelDeploymentHost(host)) {
+        return normalizeMoodlysHost(host);
+      }
     } catch {
       /* use default */
     }
   }
-  if (host === "moodlys.com") {
-    host = "www.moodlys.com";
-  }
-  return host;
+
+  return LIVE_SITE_HOST;
 }
 
 export function getCanonicalSiteOrigin() {
