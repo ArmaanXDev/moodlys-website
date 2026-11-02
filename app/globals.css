@@ -68,6 +68,36 @@ body {
   inset: 0;
 }
 
+.cracker-anchors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.cracker-anchor {
+  position: absolute;
+  bottom: 18%;
+  width: 3px;
+  height: 28px;
+  border-radius: 2px;
+  background: linear-gradient(to top, #8a5a1a, #ffd700 55%, #fff6d6);
+  box-shadow: 0 0 12px rgba(255, 180, 60, 0.45);
+  opacity: 0;
+  transform-origin: bottom center;
+}
+
+.cracker-anchor-left {
+  left: 6%;
+}
+
+.cracker-anchor-right {
+  right: 6%;
+}
+
+.cracker-pop {
+  animation: cracker-burst 2.4s ease-out infinite;
+}
+
 .sparkle {
   position: absolute;
   width: 4px;
@@ -253,6 +283,35 @@ body {
   }
 }
 
+@keyframes cracker-burst {
+  0%,
+  72% {
+    opacity: 0;
+    transform: scaleY(0.35) scaleX(1);
+  }
+  78% {
+    opacity: 1;
+    transform: scaleY(1.1) scaleX(1);
+    box-shadow:
+      0 0 0 0 rgba(255, 220, 120, 0.9),
+      0 -8px 20px 4px rgba(255, 140, 40, 0.55);
+  }
+  82% {
+    opacity: 0.95;
+    transform: scaleY(0.15) scaleX(2.4);
+    box-shadow:
+      0 0 28px 12px rgba(255, 240, 200, 0.85),
+      -18px -22px 0 6px rgba(255, 200, 80, 0.5),
+      18px -20px 0 5px rgba(255, 120, 40, 0.45),
+      0 -32px 0 4px rgba(255, 255, 255, 0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(0.05) scaleX(3);
+    box-shadow: none;
+  }
+}
+
 @keyframes pack-float {
   0%,
   100% {
@@ -286,6 +345,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .string-bulb,
   .sparkle,
+  .cracker-pop,
   .pack-float,
   .btn-shimmer::after,
   .announce-sheen::after {
