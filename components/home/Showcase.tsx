@@ -1,12 +1,14 @@
 import Image from "next/image";
-import { featuredProduct } from "@/lib/config/product";
+import { homeShowcaseImages } from "@/lib/config/product";
 import { Reveal } from "@/components/ui/Reveal";
+import { FestiveBandSparkles } from "@/components/festive/FestiveBandSparkles";
 
 export function Showcase() {
-  const shots = featuredProduct.images.slice(0, 3);
+  const shots = homeShowcaseImages;
   return (
-    <section className="diya-glow bg-cocoa">
-      <div className="container-wide py-16 sm:py-20 lg:py-28">
+    <section className="diya-glow relative overflow-hidden bg-cocoa" data-festive-band>
+      <FestiveBandSparkles />
+      <div className="container-wide relative z-10 py-16 sm:py-20 lg:py-28">
         <p className="eyebrow">Look closer</p>
         <h2 className="mt-3 font-display text-[clamp(2rem,5vw,3.2rem)] text-cream">The pack. The mood. The mark.</h2>
         <p className="mt-4 max-w-xl text-sm leading-7 text-cream/65">

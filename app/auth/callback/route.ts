@@ -1,10 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { resolveAuthOrigin } from "@/lib/auth/request-origin";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/env";
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
-  const { searchParams, origin } = requestUrl;
+  const { searchParams } = requestUrl;
+  const origin = resolveAuthOrigin(requestUrl.origin);
   const code = searchParams.get("code");
   const nextParam = searchParams.get("next") ?? "/account";
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/account";

@@ -1,9 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { resolveAuthOrigin } from "@/lib/auth/request-origin";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/env";
 
 export async function POST(request: NextRequest) {
-  const { origin } = new URL(request.url);
+  const origin = resolveAuthOrigin(new URL(request.url).origin);
   const url = getSupabaseUrl();
   const key = getSupabaseAnonKey();
 

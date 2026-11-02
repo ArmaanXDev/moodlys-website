@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { isSupabaseAuthConfigured } from "@/lib/supabase/env";
+import { siteConfig } from "@/lib/config/site";
 import { AppleIcon, FacebookIcon, GoogleIcon } from "@/components/auth/OAuthProviderIcons";
 
 type Provider = "google" | "apple" | "facebook";
@@ -36,12 +37,28 @@ export function LoginButtons({ redirectTo = "/account" }: LoginButtonsProps) {
 
   const next = redirectTo.startsWith("/") ? redirectTo : "/account";
 
+  const oauthPath = (provider: Provider) =>
+    `/auth/oauth?provider=${provider}&next=${encodeURIComponent(next)}`;
+
+  const oauthHref = (provider: Provider) => {
+    const path = oauthPath(provider);
+    try {
+      const base = new URL(siteConfig.url);
+      if (base.hostname.includes("moodlys.com")) {
+        return `${base.origin}${path}`;
+      }
+    } catch {
+      /* relative path */
+    }
+    return path;
+  };
+
   return (
     <div className="relative z-10 space-y-3">
       {providers.map(({ id, label, Icon }) => (
         <Link
           key={id}
-          href={`/auth/oauth?provider=${id}&next=${encodeURIComponent(next)}`}
+          href={oauthHref(id)}
           className={buttonClass}
         >
           <Icon size={22} className={id === "apple" ? "text-cocoa" : undefined} />

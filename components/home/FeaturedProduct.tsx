@@ -2,7 +2,7 @@ import Image from "next/image";
 import { AddToCartActions } from "@/components/product/AddToCartActions";
 import { Price } from "@/components/ui/Price";
 import { Reveal } from "@/components/ui/Reveal";
-import { featuredProduct } from "@/lib/config/product";
+import { featuredProduct, homeFeaturedImage } from "@/lib/config/product";
 import { diwaliOffers } from "@/lib/config/offers";
 import { formatInrFromPaise } from "@/lib/money";
 
@@ -13,8 +13,8 @@ export function FeaturedProduct() {
     <section className="container-wide grid items-center gap-8 py-16 sm:gap-12 sm:py-20 lg:grid-cols-2 lg:py-28">
       <Reveal>
         <Image
-          src={product.images[0].src}
-          alt={product.images[0].alt}
+          src={homeFeaturedImage.src}
+          alt={homeFeaturedImage.alt}
           width={722}
           height={968}
           className="pack-float w-full bg-beige object-contain"

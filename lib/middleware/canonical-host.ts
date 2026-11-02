@@ -2,7 +2,6 @@ import { type NextRequest, NextResponse } from "next/server";
 
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-/** Primary production hostname (matches Vercel: www.moodlys.com). */
 export function getCanonicalSiteHost() {
   const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim();
   let host = "www.moodlys.com";
@@ -17,6 +16,10 @@ export function getCanonicalSiteHost() {
     host = "www.moodlys.com";
   }
   return host;
+}
+
+export function getCanonicalSiteOrigin() {
+  return `https://${getCanonicalSiteHost()}`;
 }
 
 /**

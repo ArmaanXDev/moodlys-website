@@ -63,6 +63,10 @@ body {
   animation: bulb-pulse 1.8s ease-in-out infinite;
 }
 
+.festive-band-sparkles {
+  z-index: 0;
+}
+
 .sparkle-field {
   position: absolute;
   inset: 0;

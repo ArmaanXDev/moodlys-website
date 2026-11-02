@@ -54,7 +54,7 @@ export function ButtonLink({
     );
   }
   return (
-    <Link href={href} className={classes}>
+    <Link href={href} prefetch className={classes}>
       {children}
     </Link>
   );

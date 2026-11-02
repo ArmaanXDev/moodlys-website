@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { useCart } from "@/components/cart/CartProvider";
+import { FestiveBandSparkles } from "@/components/festive/FestiveBandSparkles";
 import { diwaliOffers, savingsVsMrpPaise } from "@/lib/config/offers";
 import { featuredProduct } from "@/lib/config/product";
 import { formatInrFromPaise } from "@/lib/money";
@@ -13,8 +14,9 @@ export function DiwaliOffers() {
   const router = useRouter();
 
   return (
-    <section id="diwali-offers" className="diya-glow scroll-mt-24 bg-cocoa">
-      <div className="container-wide py-16 sm:py-20 lg:py-28">
+    <section id="diwali-offers" className="diya-glow relative scroll-mt-24 overflow-hidden bg-cocoa" data-festive-band>
+      <FestiveBandSparkles />
+      <div className="container-wide relative z-10 py-16 sm:py-20 lg:py-28">
         <Reveal>
         <p className="eyebrow">{diwaliOffers.label}</p>
         <h2 className="mt-3 max-w-xl font-display text-[clamp(2rem,5vw,3.2rem)] text-cream">

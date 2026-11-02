@@ -37,7 +37,7 @@ See `.env.example`.
 
 | Variable | Purpose |
 | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Canonical URL (`https://moodlys.com`) for SEO, sitemap, and structured data |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URL (`https://www.moodlys.com`) for SEO, OAuth links, sitemap, and structured data |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | International digits only, e.g. `9198XXXXXXXX` |
 | `NEXT_PUBLIC_INSTAGRAM_URL` | Defaults to @hey.moodlys |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Footer and contact |
@@ -95,6 +95,14 @@ Optional account area at `/account`. Guest checkout still works. Orders placed w
 5. **Apple:** Developer → Services ID + key; paste Team ID, Key ID, and `.p8` into Supabase Apple provider.
 6. **Facebook:** Meta app → Facebook Login → Valid OAuth Redirect URIs = same Supabase callback.
 7. Add the public Supabase env vars on Vercel and redeploy.
+
+**Production checklist (Vercel + Supabase):**
+
+- Vercel Production: `NEXT_PUBLIC_SITE_URL=https://www.moodlys.com`
+- Supabase Site URL: `https://www.moodlys.com`
+- Supabase Redirect URLs: `https://www.moodlys.com/auth/callback`, `http://localhost:3000/auth/callback` (avoid relying on `*.vercel.app` for live sign-in)
+- Razorpay live checkout: register `https://www.moodlys.com` in the Razorpay dashboard
+- After a favicon deploy, browsers may cache the old tab icon — hard refresh or clear site data once
 
 Phone OTP sign-in is not enabled yet (requires an SMS provider in Supabase, e.g. Twilio).
 

@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
 import type { CookieOptions } from "@supabase/ssr";
+import { resolveAuthOrigin } from "@/lib/auth/request-origin";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/env";
 
 const providers = new Set(["google", "apple", "facebook"]);
@@ -8,7 +9,8 @@ const providers = new Set(["google", "apple", "facebook"]);
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
+  const origin = resolveAuthOrigin(new URL(request.url).origin);
   const provider = searchParams.get("provider") ?? "";
   const nextParam = searchParams.get("next") ?? "/account";
   const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/account";

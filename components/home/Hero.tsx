@@ -1,13 +1,15 @@
 import Image from "next/image";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
-import { featuredProduct } from "@/lib/config/product";
+import { FestiveBandSparkles } from "@/components/festive/FestiveBandSparkles";
+import { homeHeroImage } from "@/lib/config/product";
 import { siteConfig } from "@/lib/config/site";
 
 export function Hero() {
   return (
-    <section className="diya-glow bg-cocoa">
-      <div className="container-wide grid items-center gap-8 py-12 sm:gap-10 sm:py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
+    <section className="diya-glow relative overflow-hidden bg-cocoa" data-festive-band>
+      <FestiveBandSparkles />
+      <div className="container-wide relative z-10 grid items-center gap-8 py-12 sm:gap-10 sm:py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
         <Reveal initialShown>
           <p className="text-sm font-medium tracking-[0.1em] text-gold/95">Welcome to MOODLYS</p>
           <p className="mt-3 text-[11px] uppercase tracking-[0.22em] text-gold sm:text-xs sm:tracking-[0.24em]">
@@ -38,8 +40,8 @@ export function Hero() {
         <Reveal delay={120} initialShown className="relative mx-auto w-full max-w-md">
           <div className="absolute -inset-4 hidden rounded-sm bg-[#3a2119] lg:block" aria-hidden />
           <Image
-            src={featuredProduct.images[0].src}
-            alt={featuredProduct.images[0].alt}
+            src={homeHeroImage.src}
+            alt={homeHeroImage.alt}
             width={722}
             height={968}
             priority

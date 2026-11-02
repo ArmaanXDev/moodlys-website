@@ -143,6 +143,10 @@ export const products: Product[] = [
 
 export const featuredProduct = products[0];
 
+export const homeHeroImage = featuredProduct.images[0];
+export const homeFeaturedImage = featuredProduct.images[1] ?? featuredProduct.images[0];
+export const homeShowcaseImages = featuredProduct.images.slice(2, 5);
+
 export function getProductBySlug(slug: string) {
   return products.find((product) => product.slug === slug);
 }
