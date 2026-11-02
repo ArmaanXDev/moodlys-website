@@ -1,3 +1,5 @@
+import "./globals.css";
+
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Cormorant_Garamond, Outfit } from "next/font/google";
@@ -6,7 +8,6 @@ import { SiteShell } from "@/components/layout/SiteShell";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { brandWordmark } from "@/lib/brand/wordmark";
 import { siteConfig } from "@/lib/config/site";
-import "./globals.css";
 
 const display = Cormorant_Garamond({
   subsets: ["latin"],

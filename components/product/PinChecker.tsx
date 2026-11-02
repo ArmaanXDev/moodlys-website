@@ -1,57 +1,42 @@
 "use client";
 
-import { Button } from "@/components/ui/Button";
 import { useCart } from "@/components/cart/CartProvider";
-import { quotePinRate } from "@/lib/config/shipping";
 import { qualifiesForFourBarFreeDelivery } from "@/lib/cart";
+import { isValidIndianPin, normalizePinCode } from "@/lib/config/shipping";
 
 export function PinChecker() {
-  const { destinationPin, setDestinationPin, itemCount } = useCart();
-  const result = destinationPin ? quotePinRate(destinationPin) : null;
-  const fourBarFree = qualifiesForFourBarFreeDelivery(itemCount);
+  const { destinationPin, setDestinationPin, totals } = useCart();
+  const pin = normalizePinCode(destinationPin);
+  const fourBarFree = qualifiesForFourBarFreeDelivery(totals.quantity);
 
   return (
-    <form
-      className="space-y-3"
-      onSubmit={(event) => {
-        event.preventDefault();
-      }}
-    >
+    <div className="space-y-3">
+      <p className="text-sm text-ink/70" role="status">
+        {fourBarFree
+          ? "Free delivery on your 4-bar Diwali order. Enter your delivery PIN so we know where to ship."
+          : totals.deliveryLabel}
+      </p>
       <label htmlFor="delivery-pin" className="block text-sm text-ink/70">
-        Check delivery PIN code
+        Delivery PIN code
       </label>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <input
-          id="delivery-pin"
-          inputMode="numeric"
-          autoComplete="postal-code"
-          value={destinationPin}
-          onChange={(event) => setDestinationPin(event.target.value)}
-          placeholder="Enter 6-digit PIN"
-          className="h-12 min-h-11 flex-1 border border-cocoa/15 bg-white/40 px-4 text-sm text-cocoa outline-none focus:border-gold"
-        />
-        <Button type="submit" className="min-h-11">
-          Check
-        </Button>
-      </div>
-      {fourBarFree ? (
-        <p className="text-sm text-cocoa" role="status">
-          Your cart qualifies for free delivery on the 4-bar Diwali offer. Enter a PIN so we know
-          where to send it.
+      <input
+        id="delivery-pin"
+        inputMode="numeric"
+        autoComplete="postal-code"
+        value={destinationPin}
+        onChange={(event) => setDestinationPin(event.target.value)}
+        placeholder="6-digit PIN"
+        className="h-12 min-h-11 w-full border border-cocoa/15 bg-white/40 px-4 text-sm text-cocoa outline-none focus:border-gold"
+      />
+      {pin && !isValidIndianPin(pin) ? (
+        <p className="text-sm text-red-800" role="status">
+          Enter a valid 6-digit Indian PIN code.
         </p>
-      ) : result ? (
-        <p
-          className={`text-sm ${result.status === "invalid" ? "text-red-800" : "text-ink/70"}`}
-          role="status"
-        >
-          {result.message}
-        </p>
-      ) : (
-        <p className="text-sm text-ink/50">
-          Packed from Bahadurgarh, Haryana. Delivery is quoted from your PIN — never assumed as free
-          on 1- or 2-bar orders.
-        </p>
-      )}
-    </form>
+      ) : null}
+      <p className="text-xs leading-6 text-ink/50">
+        Packed from Bahadurgarh, Haryana. Delivery is ₹60 for 1–2 bars and ₹80 for 3 or more bars
+        (all India), unless your order qualifies for free 4-bar delivery.
+      </p>
+    </div>
   );
 }

@@ -95,7 +95,7 @@ export function CartView() {
             <dt>Delivery</dt>
             <dd>
               {totals.deliveryPaise == null
-                ? "Enter PIN"
+                ? "—"
                 : totals.freeDeliveryApplied
                   ? "Free"
                   : formatInrFromPaise(totals.deliveryPaise)}
@@ -105,7 +105,7 @@ export function CartView() {
             <dt>Total</dt>
             <dd>
               {totals.totalPaise == null
-                ? `${formatInrFromPaise(totals.subtotalPaise)} + delivery`
+                ? formatInrFromPaise(totals.subtotalPaise)
                 : formatInrFromPaise(totals.totalPaise)}
             </dd>
           </div>

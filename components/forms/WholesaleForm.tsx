@@ -82,7 +82,7 @@ export function WholesaleForm() {
         />
       </label>
       <Button type="submit" disabled={pending}>
-        {pending ? "Checking…" : "Request Wholesale Pricing"}
+        {pending ? "Sending…" : "Request Wholesale Pricing"}
       </Button>
       {result ? (
         <p

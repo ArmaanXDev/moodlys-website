@@ -22,11 +22,15 @@ type Flash = {
   radius: number;
 };
 
-type Rocket = {
+type DotLight = {
   x: number;
   y: number;
-  targetY: number;
-  speed: number;
+  vx: number;
+  vy: number;
+  phase: number;
+  pulse: number;
+  size: number;
+  color: string;
 };
 
 type BandRect = { left: number; top: number; width: number; height: number };
@@ -36,14 +40,15 @@ const SPARK_COLORS = [
   "#fff6d6",
   "#ffd700",
   "#ff8a3c",
-  "#ff5500",
   "#C8A66A",
   "#ffcf6b",
   "#e7d7c5",
 ];
 
-function easeOutQuad(t: number) {
-  return 1 - (1 - t) * (1 - t);
+const DOT_COLORS = ["#fff6d6", "#ffd700", "#C8A66A", "#ffcf6b", "#ffffff"];
+
+function easeOutCubic(t: number) {
+  return 1 - (1 - t) ** 3;
 }
 
 function readFestiveBands(): BandRect[] {
@@ -52,6 +57,23 @@ function readFestiveBands(): BandRect[] {
     const r = el.getBoundingClientRect();
     return { left: r.left, top: r.top, width: r.width, height: r.height };
   });
+}
+
+function readBurstZones(): BandRect[] {
+  if (typeof document === "undefined") return [];
+  return Array.from(document.querySelectorAll("[data-festive-burst-zone]")).map((el) => {
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, width: r.width, height: r.height };
+  });
+}
+
+function pointInBand(x: number, y: number, band: BandRect, pad = 0) {
+  return (
+    x >= band.left - pad &&
+    x <= band.left + band.width + pad &&
+    y >= band.top - pad &&
+    y <= band.top + band.height + pad
+  );
 }
 
 export function HomeFestiveCanvas() {
@@ -78,18 +100,39 @@ export function HomeFestiveCanvas() {
     let raf = 0;
     let running = true;
     let lastTime = performance.now();
-    let nextBurstAt = 0;
+    let welcomeBurstDone = false;
     let bands: BandRect[] = [];
     const isMobile = () => window.matchMedia("(max-width: 768px)").matches;
-    const maxParticles = () => (isMobile() ? 120 : 220);
+    const maxParticles = () => (isMobile() ? 90 : 160);
+    const maxDots = () => (isMobile() ? 18 : 36);
 
     const particles: Particle[] = [];
     const flashes: Flash[] = [];
-    const rockets: Rocket[] = [];
+    const dotLights: DotLight[] = [];
 
     let resizeTimer = 0;
     const syncBands = () => {
       bands = readFestiveBands().filter((b) => b.width > 40 && b.height > 40);
+    };
+
+    const seedDotLights = () => {
+      dotLights.length = 0;
+      const cap = maxDots();
+      for (const band of bands) {
+        const count = Math.max(4, Math.floor(cap / Math.max(1, bands.length)));
+        for (let i = 0; i < count; i += 1) {
+          dotLights.push({
+            x: band.left + Math.random() * band.width,
+            y: band.top + Math.random() * band.height,
+            vx: (Math.random() - 0.5) * 0.35,
+            vy: -0.15 - Math.random() * 0.45,
+            phase: Math.random() * Math.PI * 2,
+            pulse: 0.8 + Math.random() * 0.6,
+            size: 1.2 + Math.random() * 2.2,
+            color: DOT_COLORS[Math.floor(Math.random() * DOT_COLORS.length)],
+          });
+        }
+      }
     };
 
     const resize = () => {
@@ -102,6 +145,7 @@ export function HomeFestiveCanvas() {
       canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       syncBands();
+      seedDotLights();
     };
 
     const onResize = () => {
@@ -109,70 +153,42 @@ export function HomeFestiveCanvas() {
       resizeTimer = window.setTimeout(resize, 100);
     };
 
-    const pickBurstPoint = () => {
-      syncBands();
-      if (!bands.length) {
-        return {
-          x: width * 0.12 + Math.random() * width * 0.76,
-          y: height * 0.35 + Math.random() * height * 0.45,
-        };
-      }
-      const band = bands[Math.floor(Math.random() * bands.length)];
-      const padX = Math.min(32, band.width * 0.08);
-      const padY = Math.min(24, band.height * 0.08);
+    const pickWelcomeBurstPoint = () => {
+      const zones = readBurstZones().filter((z) => z.width > 48 && z.height > 48);
+      if (!zones.length) return null;
+      const zone = zones[Math.floor(Math.random() * zones.length)];
+      const padX = Math.min(24, zone.width * 0.12);
+      const padY = Math.min(24, zone.height * 0.12);
       return {
-        x: band.left + padX + Math.random() * Math.max(8, band.width - padX * 2),
-        y: band.top + padY + Math.random() * Math.max(8, band.height - padY * 2),
+        x: zone.left + padX + Math.random() * Math.max(8, zone.width - padX * 2),
+        y: zone.top + padY + Math.random() * Math.max(8, zone.height - padY * 2),
       };
     };
 
     const burst = (x: number, y: number, intensity = 1) => {
-      flashes.push({ x, y, life: 0, maxLife: 0.38, radius: 9 * intensity });
-      const count = Math.floor((isMobile() ? 22 : 34) * intensity + Math.random() * 14);
+      flashes.push({ x, y, life: 0, maxLife: 0.65 + Math.random() * 0.25, radius: 8 * intensity });
+      const count = Math.floor((isMobile() ? 16 : 24) * intensity + Math.random() * 10);
       for (let i = 0; i < count; i += 1) {
         if (particles.length >= maxParticles()) break;
         const angle = Math.random() * Math.PI * 2;
-        const speed = (2 + Math.random() * 4.5) * intensity;
+        const speed = (0.9 + Math.random() * 2.2) * intensity;
         particles.push({
           x,
           y,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.45,
+          vy: Math.sin(angle) * speed - 0.25,
           life: 0,
-          maxLife: 0.45 + Math.random() * 0.5,
+          maxLife: 0.75 + Math.random() * 0.85,
           color: SPARK_COLORS[Math.floor(Math.random() * SPARK_COLORS.length)],
-          size: 1 + Math.random() * 2.4 * intensity,
+          size: 0.9 + Math.random() * 2 * intensity,
         });
       }
     };
 
-    const launchRocket = (x: number, targetY: number, startY: number) => {
-      rockets.push({ x, y: startY, targetY, speed: 6 + Math.random() * 3.5 });
-    };
-
-    const scheduleBurst = (now: number, soon = false) => {
-      nextBurstAt = now + (soon ? 500 : 1100 + Math.random() * 1800);
-    };
-
-    const drawEffectsInClip = (dt: number) => {
+    const update = (dt: number) => {
       for (let i = flashes.length - 1; i >= 0; i -= 1) {
-        const f = flashes[i];
-        f.life += dt;
-        const t = f.life / f.maxLife;
-        if (t >= 1) {
-          flashes.splice(i, 1);
-          continue;
-        }
-        const alpha = (1 - easeOutQuad(t)) * 0.58;
-        const r = f.radius + t * 32;
-        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
-        grad.addColorStop(0, `rgba(255, 255, 240, ${alpha})`);
-        grad.addColorStop(0.4, `rgba(255, 200, 80, ${alpha * 0.55})`);
-        grad.addColorStop(1, "rgba(255, 120, 40, 0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, r, 0, Math.PI * 2);
-        ctx.fill();
+        flashes[i].life += dt;
+        if (flashes[i].life >= flashes[i].maxLife) flashes.splice(i, 1);
       }
 
       for (let i = particles.length - 1; i >= 0; i -= 1) {
@@ -182,80 +198,140 @@ export function HomeFestiveCanvas() {
           particles.splice(i, 1);
           continue;
         }
-        p.vx *= 0.984;
-        p.vy = p.vy * 0.984 + 0.12 * dt * 60;
-        p.x += p.vx * dt * 60;
-        p.y += p.vy * dt * 60;
-        const t = p.life / p.maxLife;
-        ctx.globalAlpha = Math.max(0, 1 - easeOutQuad(t));
-        ctx.fillStyle = p.color;
-        ctx.shadowBlur = isMobile() ? 3 : 6;
-        ctx.shadowColor = p.color;
+        p.vx *= 0.988;
+        p.vy = p.vy * 0.988 + 0.06 * dt * 60;
+        p.x += p.vx * dt * 45;
+        p.y += p.vy * dt * 45;
+      }
+
+      for (const dot of dotLights) {
+        dot.x += dot.vx * dt * 28;
+        dot.y += dot.vy * dt * 28;
+        dot.phase += dt * dot.pulse;
+        const band = bands.find((b) => pointInBand(dot.x, dot.y, b));
+        if (!band && bands.length > 0) {
+          const b = bands[Math.floor(Math.random() * bands.length)];
+          dot.x = b.left + Math.random() * b.width;
+          dot.y = b.top + b.height * (0.65 + Math.random() * 0.3);
+          dot.vx = (Math.random() - 0.5) * 0.32;
+          dot.vy = -0.1 - Math.random() * 0.32;
+          continue;
+        }
+        if (!band) continue;
+        if (dot.x < band.left + 6 || dot.x > band.left + band.width - 6) {
+          dot.vx *= -0.9;
+        }
+        if (dot.y < band.top + 10) {
+          dot.y = band.top + 12;
+          dot.vy = Math.abs(dot.vy) * 0.4;
+        }
+        if (dot.y > band.top + band.height - 6) {
+          dot.y = band.top + band.height - 8;
+          dot.vy = -0.1 - Math.random() * 0.28;
+        }
+      }
+    };
+
+    const drawInBand = (band: BandRect, now: number) => {
+      const tSec = now / 1000;
+
+      for (const dot of dotLights) {
+        if (!pointInBand(dot.x, dot.y, band, 4)) continue;
+        const twinkle = 0.35 + 0.65 * ((Math.sin(dot.phase + tSec * 1.2) + 1) / 2);
+        ctx.globalAlpha = twinkle * 0.85;
+        ctx.fillStyle = dot.color;
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = dot.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * (1 - t * 0.2), 0, Math.PI * 2);
+        ctx.arc(dot.x, dot.y, dot.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(dot.x, dot.y, dot.size * 2.2, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 246, 214, ${twinkle * 0.12})`;
         ctx.fill();
       }
+
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+    };
+
+    const drawWelcomeSparks = () => {
+      const zones = readBurstZones().filter((z) => z.width > 48 && z.height > 48);
+      if (!zones.length || (particles.length === 0 && flashes.length === 0)) return;
+
+      for (const zone of zones) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(zone.left, zone.top, zone.width, zone.height);
+        ctx.clip();
+
+        for (const f of flashes) {
+          if (
+            f.x < zone.left - 20 ||
+            f.x > zone.left + zone.width + 20 ||
+            f.y < zone.top - 20 ||
+            f.y > zone.top + zone.height + 20
+          ) {
+            continue;
+          }
+          const t = f.life / f.maxLife;
+          const alpha = (1 - easeOutCubic(t)) * 0.48;
+          const r = f.radius + t * 26;
+          const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+          grad.addColorStop(0, `rgba(255, 255, 240, ${alpha})`);
+          grad.addColorStop(0.45, `rgba(255, 200, 80, ${alpha * 0.5})`);
+          grad.addColorStop(1, "rgba(255, 120, 40, 0)");
+          ctx.fillStyle = grad;
+          ctx.globalAlpha = 1;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (const p of particles) {
+          if (
+            p.x < zone.left - 6 ||
+            p.x > zone.left + zone.width + 6 ||
+            p.y < zone.top - 6 ||
+            p.y > zone.top + zone.height + 6
+          ) {
+            continue;
+          }
+          const t = p.life / p.maxLife;
+          ctx.globalAlpha = Math.max(0, 1 - easeOutCubic(t));
+          ctx.fillStyle = p.color;
+          ctx.shadowBlur = isMobile() ? 4 : 7;
+          ctx.shadowColor = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * (1 - t * 0.15), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
       ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
     };
 
     const tick = (now: number) => {
       if (!running) return;
-      const dt = Math.min(0.045, (now - lastTime) / 1000);
+      const dt = Math.min(0.032, (now - lastTime) / 1000);
       lastTime = now;
 
-      if (now >= nextBurstAt && bands.length > 0) {
-        const { x, y } = pickBurstPoint();
-        if (Math.random() < 0.5) {
-          const band = bands.find((b) => x >= b.left && x <= b.left + b.width) ?? bands[0];
-          launchRocket(x, y, band.top + band.height - 4);
-        } else {
-          burst(x, y, 0.8 + Math.random() * 0.3);
-        }
-        scheduleBurst(now);
-      }
-
-      for (let r = rockets.length - 1; r >= 0; r -= 1) {
-        const rocket = rockets[r];
-        rocket.y -= rocket.speed * dt * 60;
-        if (rocket.y <= rocket.targetY) {
-          burst(rocket.x, rocket.targetY, 1);
-          rockets.splice(r, 1);
-        }
-      }
+      syncBands();
+      update(dt);
 
       ctx.clearRect(0, 0, width, height);
 
-      syncBands();
-      if (bands.length === 0) {
-        raf = requestAnimationFrame(tick);
-        return;
-      }
-
-      for (const rocket of rockets) {
-        ctx.save();
-        const band = bands.find(
-          (b) => rocket.x >= b.left && rocket.x <= b.left + b.width,
-        );
-        if (band) {
-          ctx.beginPath();
-          ctx.rect(band.left, band.top, band.width, band.height);
-          ctx.clip();
-        }
-        ctx.globalAlpha = 0.9;
-        ctx.fillStyle = "#ffd700";
-        ctx.beginPath();
-        ctx.arc(rocket.x, rocket.y, 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
+      drawWelcomeSparks();
 
       for (const band of bands) {
         ctx.save();
         ctx.beginPath();
         ctx.rect(band.left, band.top, band.width, band.height);
         ctx.clip();
-        drawEffectsInClip(dt);
+        drawInBand(band, now);
         ctx.restore();
       }
 
@@ -277,12 +353,15 @@ export function HomeFestiveCanvas() {
     resize();
     window.setTimeout(() => {
       syncBands();
-      if (bands.length) {
-        const start = pickBurstPoint();
-        burst(start.x, start.y, 1);
-        scheduleBurst(performance.now(), true);
+      seedDotLights();
+      if (!welcomeBurstDone) {
+        const start = pickWelcomeBurstPoint();
+        if (start) {
+          burst(start.x, start.y, 0.85);
+          welcomeBurstDone = true;
+        }
       }
-    }, 200);
+    }, 480);
 
     window.addEventListener("resize", onResize);
     window.addEventListener("scroll", onScroll, { passive: true });

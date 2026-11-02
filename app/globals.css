@@ -99,7 +99,7 @@ body {
 }
 
 .cracker-pop {
-  animation: cracker-burst 2.4s ease-out infinite;
+  animation: cracker-burst 4.2s ease-in-out infinite;
 }
 
 .sparkle {
@@ -110,7 +110,19 @@ body {
   border-radius: 999px;
   opacity: 0;
   will-change: transform, opacity;
-  animation: sparkle-drift 6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: sparkle-drift 11s cubic-bezier(0.33, 1, 0.38, 1) infinite;
+}
+
+.festive-dot-light {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #fff6d6 0%, #ffd700 45%, rgba(200, 166, 106, 0.4) 100%);
+  box-shadow: 0 0 10px 2px rgba(255, 220, 140, 0.45);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: festive-dot-float 10s ease-in-out infinite;
 }
 
 .diya-glow {
@@ -273,45 +285,65 @@ body {
 @keyframes sparkle-drift {
   0% {
     opacity: 0;
-    transform: translate3d(0, 10px, 0) scale(0.5);
+    transform: translate3d(0, 12px, 0) scale(0.45);
   }
-  18% {
-    opacity: 0.85;
+  20% {
+    opacity: 0.75;
   }
   55% {
-    opacity: 0.5;
+    opacity: 0.45;
   }
   100% {
     opacity: 0;
-    transform: translate3d(0, -32px, 0) scale(1.05);
+    transform: translate3d(0, -48px, 0) scale(1.05);
+  }
+}
+
+@keyframes festive-dot-float {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.6);
+  }
+  15% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.55;
+    transform: translate3d(12px, -22px, 0) scale(1);
+  }
+  85% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-8px, -52px, 0) scale(0.85);
   }
 }
 
 @keyframes cracker-burst {
   0%,
-  72% {
-    opacity: 0;
-    transform: scaleY(0.35) scaleX(1);
-  }
   78% {
-    opacity: 1;
-    transform: scaleY(1.1) scaleX(1);
-    box-shadow:
-      0 0 0 0 rgba(255, 220, 120, 0.9),
-      0 -8px 20px 4px rgba(255, 140, 40, 0.55);
+    opacity: 0;
+    transform: scaleY(0.4) scaleX(1);
   }
-  82% {
-    opacity: 0.95;
-    transform: scaleY(0.15) scaleX(2.4);
+  84% {
+    opacity: 0.85;
+    transform: scaleY(1.05) scaleX(1);
     box-shadow:
-      0 0 28px 12px rgba(255, 240, 200, 0.85),
-      -18px -22px 0 6px rgba(255, 200, 80, 0.5),
-      18px -20px 0 5px rgba(255, 120, 40, 0.45),
-      0 -32px 0 4px rgba(255, 255, 255, 0.35);
+      0 0 0 0 rgba(255, 220, 120, 0.75),
+      0 -6px 16px 3px rgba(255, 140, 40, 0.4);
+  }
+  90% {
+    opacity: 0.7;
+    transform: scaleY(0.2) scaleX(2.1);
+    box-shadow:
+      0 0 22px 10px rgba(255, 240, 200, 0.65),
+      -14px -18px 0 5px rgba(255, 200, 80, 0.35),
+      14px -16px 0 4px rgba(255, 120, 40, 0.3);
   }
   100% {
     opacity: 0;
-    transform: scaleY(0.05) scaleX(3);
+    transform: scaleY(0.08) scaleX(2.5);
     box-shadow: none;
   }
 }
@@ -349,6 +381,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .string-bulb,
   .sparkle,
+  .festive-dot-light,
   .cracker-pop,
   .pack-float,
   .btn-shimmer::after,

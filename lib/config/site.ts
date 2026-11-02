@@ -56,7 +56,7 @@ export const footerNavigation = [
 
 export const policyLinks = [
   { href: "/shipping-policy", label: "Shipping policy" },
-  { href: "/returns", label: "Return and refund policy" },
+  { href: "/returns", label: "Returns policy" },
   { href: "/privacy", label: "Privacy policy" },
   { href: "/terms", label: "Terms and conditions" },
 ] as const;

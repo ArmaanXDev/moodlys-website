@@ -37,7 +37,7 @@ export function Hero() {
             </ButtonLink>
           </div>
         </Reveal>
-        <Reveal delay={120} initialShown className="relative mx-auto w-full max-w-md">
+        <Reveal delay={120} initialShown className="relative mx-auto w-full max-w-md" data-festive-burst-zone>
           <div className="absolute -inset-4 hidden rounded-sm bg-[#3a2119] lg:block" aria-hidden />
           <Image
             src={homeHeroImage.src}

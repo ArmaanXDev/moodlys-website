@@ -12,13 +12,15 @@ export function FeaturedProduct() {
   return (
     <section className="container-wide grid items-center gap-8 py-16 sm:gap-12 sm:py-20 lg:grid-cols-2 lg:py-28">
       <Reveal>
-        <Image
-          src={homeFeaturedImage.src}
-          alt={homeFeaturedImage.alt}
-          width={722}
-          height={968}
-          className="pack-float w-full bg-beige object-contain"
-        />
+        <div className="bg-beige p-4 sm:p-6" data-festive-burst-zone>
+          <Image
+            src={homeFeaturedImage.src}
+            alt={homeFeaturedImage.alt}
+            width={722}
+            height={968}
+            className="pack-float w-full object-contain"
+          />
+        </div>
       </Reveal>
       <Reveal delay={80}>
         <p className="eyebrow">Featured bar</p>

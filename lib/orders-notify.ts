@@ -1,4 +1,5 @@
 import { Resend } from "resend";
+import { getResendFromAddress } from "@/lib/forms-notify";
 import { formatInrFromPaise } from "@/lib/money";
 import type { StoredOrder } from "@/lib/orders";
 import { siteConfig } from "@/lib/config/site";
@@ -46,11 +47,11 @@ export async function emailOrderAlert(order: StoredOrder): Promise<boolean> {
   const to = process.env.ORDER_ALERT_EMAIL?.trim() || siteConfig.contactEmail;
   if (!apiKey || !to) return false;
 
-  const from = process.env.ORDER_ALERT_FROM?.trim() || "MOODLYS <beth.t@example.com>";
+  const from = getResendFromAddress();
   const resend = new Resend(apiKey);
   const payable = payableLabel(order);
   const paid = order.status === "paid";
-  const { error } = await resend.emails.send({
+  const { data, error } = await resend.emails.send({
     from,
     to,
     subject: `MOODLYS ${paid ? "PAID order" : "enquiry"} ${order.id.slice(0, 8)} — ${order.customer_name} — ${payable}`,
@@ -73,8 +74,8 @@ export async function emailOrderAlert(order: StoredOrder): Promise<boolean> {
       "Export this row from Supabase (CSV / Excel) or the Google Sheet webhook if configured.",
     ].join("\n"),
   });
-  if (error) {
-    console.error("Resend order alert failed:", error.message);
+  if (error || !data?.id) {
+    console.error("Resend order alert failed:", error?.message ?? "no message id");
     return false;
   }
   return true;

@@ -174,9 +174,9 @@ export function CheckoutForm() {
     if (form.address.trim().length < 8) next.push("Enter house number and street.");
     if (!form.city.trim()) next.push("Enter your city.");
     if (!form.state) next.push("Select your state.");
-    if (!/^[1-9][0-9]{5}$/.test(form.pin)) next.push("Enter a valid PIN code.");
+    if (!/^[1-9][0-9]{5}$/.test(form.pin)) next.push("Enter a valid delivery PIN code.");
     if (isPaymentReady() && totals.totalPaise == null) {
-      next.push("Enter a PIN that returns a delivery quote before paying.");
+      next.push("Add items to your cart before paying.");
     }
     setErrors(next);
     return next.length === 0;
@@ -193,10 +193,10 @@ export function CheckoutForm() {
     `Subtotal: ${formatInrFromPaise(totals.subtotalPaise)}`,
     totals.savingsPaise > 0 ? `Saved vs MRP: ${formatInrFromPaise(totals.savingsPaise)}` : "",
     totals.deliveryPaise == null
-      ? "Delivery: enter PIN to quote"
+      ? "Delivery: see cart"
       : totals.freeDeliveryApplied
         ? "Delivery: free (4-bar Diwali offer)"
-        : `Delivery: ${formatInrFromPaise(totals.deliveryPaise)} (${totals.deliveryLabel})`,
+        : `Delivery: ${formatInrFromPaise(totals.deliveryPaise)}`,
     totals.totalPaise == null
       ? `Payable: ${formatInrFromPaise(totals.subtotalPaise)} + delivery`
       : `Payable: ${formatInrFromPaise(totals.totalPaise)}`,

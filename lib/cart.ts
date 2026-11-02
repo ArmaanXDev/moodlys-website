@@ -1,6 +1,12 @@
 import type { Product } from "@/lib/config/product";
 import { diwaliOffers } from "@/lib/config/offers";
-import { quotePinRate, shippingConfig } from "@/lib/config/shipping";
+import {
+  deliveryChargeLabel,
+  deliveryChargePaise,
+  isValidIndianPin,
+  normalizePinCode,
+  shippingConfig,
+} from "@/lib/config/shipping";
 
 export const CART_STORAGE_KEY = "moodlys-cart-v2";
 
@@ -27,6 +33,7 @@ export type CartTotals = {
   freeDeliveryApplied: boolean;
   totalPaise: number | null;
   pin: string;
+  pinValid: boolean;
 };
 
 export function clampQuantity(quantity: number) {
@@ -104,28 +111,26 @@ export function calculateTotals(
     return sum + product.mrpPaise * item.quantity;
   }, 0);
 
-  const pinQuote = quotePinRate(destinationPin);
+  const pin = normalizePinCode(destinationPin);
+  const pinValid = pin ? isValidIndianPin(pin) : false;
+
   let deliveryPaise: number | null = null;
-  let deliveryLabel = pinQuote.message;
+  let deliveryLabel = deliveryChargeLabel(quantity);
   let freeDeliveryApplied = false;
 
   if (quantity === 0) {
     deliveryLabel = "Add bars to see delivery.";
-  } else if (qualifiesForFourBarFreeDelivery(quantity) && pinQuote.status !== "invalid") {
+  } else if (qualifiesForFourBarFreeDelivery(quantity)) {
     deliveryPaise = 0;
     freeDeliveryApplied = true;
-    deliveryLabel = pinQuote.status === "need-pin"
-      ? "Free delivery on this 4-bar Diwali offer. Enter a PIN so we still know where to send it."
-      : "Free delivery on this 4-bar Diwali offer.";
-  } else if (pinQuote.status === "quoted") {
-    deliveryPaise = pinQuote.ratePaise;
-    deliveryLabel = pinQuote.message;
+    deliveryLabel = "Free delivery on the 4-bar Diwali offer.";
   } else {
-    deliveryPaise = null;
+    deliveryPaise = deliveryChargePaise(quantity);
+    deliveryLabel = deliveryChargeLabel(quantity);
   }
 
   const totalPaise =
-    deliveryPaise == null ? null : subtotalPaise + deliveryPaise;
+    quantity === 0 || deliveryPaise == null ? null : subtotalPaise + deliveryPaise;
 
   return {
     quantity,
@@ -138,5 +143,6 @@ export function calculateTotals(
     freeDeliveryApplied,
     totalPaise,
     pin: destinationPin,
+    pinValid,
   };
 }

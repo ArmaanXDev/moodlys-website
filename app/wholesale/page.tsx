@@ -14,9 +14,8 @@ export default function WholesalePage() {
         <p className="eyebrow">Partners</p>
         <h1 className="mt-3 font-display text-5xl text-cocoa">Wholesale enquiry.</h1>
         <p className="mt-4 max-w-md leading-8 text-ink/70">
-          MOODLYS works with retailers and resellers. Tell us about your business and the quantity
-          you have in mind. We will only mark an enquiry as sent when a real form backend is
-          connected.
+          MOODLYS works with retailers and resellers. Share your business details and the quantity
+          you have in mind. We reply after reviewing your enquiry.
         </p>
       </Reveal>
       <Reveal delay={80}>

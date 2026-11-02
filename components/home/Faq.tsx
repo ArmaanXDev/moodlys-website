@@ -33,15 +33,15 @@ const faqs = [
   },
   {
     q: "When is delivery free?",
-    a: "Only on the 4-bar Diwali offer (4, 8, 12 bars, and so on) while that rule is enabled. One-bar and two-bar orders always pay the PIN-based delivery estimate. Enter your PIN to see the charge before checkout.",
+    a: "Only on the 4-bar Diwali offer (4, 8, 12 bars, and so on) while that rule is enabled. Otherwise delivery is ₹60 for 1–2 bars and ₹80 for 3 or more bars, anywhere in India.",
   },
   {
     q: "How can I place an order?",
-    a: "Add Study Survivor to your cart, enter a PIN for delivery, and continue to checkout. You can also send the order summary on WhatsApp once the business number is configured. Online payment is not connected until a payment gateway is added.",
+    a: "Add Study Survivor to your cart and continue to checkout. Enter your delivery PIN and address. Pay online when Razorpay is enabled, or follow the checkout instructions shown on the page.",
   },
   {
     q: "How can retailers enquire about wholesale pricing?",
-    a: "Use the wholesale page. We do not publish invented wholesale rates. Enquiries are delivered only when a form backend is configured.",
+    a: "Use the wholesale page on this site. We reply after reviewing your enquiry.",
   },
 ];
 

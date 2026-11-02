@@ -14,7 +14,7 @@ export function Showcase() {
         <p className="mt-4 max-w-xl text-sm leading-7 text-cream/65">
           Real Study Survivor packaging — 58% dark chocolate with Vietnamese coffee flavour.
         </p>
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2">
           {shots.map((image, index) => (
             <Reveal key={image.src} delay={index * 80}>
             <figure className="offer-card overflow-hidden bg-[#3a2119]">
@@ -23,7 +23,7 @@ export function Showcase() {
                 alt={image.alt}
                 width={722}
                 height={968}
-                className="h-64 w-full object-contain sm:h-80"
+                className="h-72 w-full object-contain sm:h-96 lg:h-[26rem]"
               />
             </figure>
             </Reveal>

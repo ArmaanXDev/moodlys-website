@@ -34,7 +34,7 @@ export function ContactForm() {
         <textarea name="message" required rows={5} className="mt-2 w-full border border-cocoa/15 bg-white/50 p-4 outline-none focus:border-gold" />
       </label>
       <Button type="submit" disabled={pending}>
-        {pending ? "Checking…" : "Send message"}
+        {pending ? "Sending…" : "Send message"}
       </Button>
       {result ? (
         <p className="text-sm leading-7 text-cocoa" role="status">

@@ -4,7 +4,7 @@ import type { CookieOptions } from "@supabase/ssr";
 import { resolveAuthOrigin } from "@/lib/auth/request-origin";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/env";
 
-const providers = new Set(["google", "apple", "facebook"]);
+const providers = new Set(["google"]);
 
 type CookieToSet = { name: string; value: string; options: CookieOptions };
 
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
   });
 
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: provider as "google" | "apple" | "facebook",
+    provider: "google",
     options: {
       redirectTo: callbackUrl,
     },

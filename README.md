@@ -20,7 +20,7 @@ Edit these files only:
 - `lib/config/product.ts` — name, flavour, weight, MRP, images, stock, ingredients, allergens, nutrition, storage
 - `lib/config/offers.ts` — Diwali bundles, campaign dates, free-delivery flag, festive effects toggle
 - `lib/config/site.ts` — tagline, Instagram, contact, WhatsApp (via env)
-- `lib/config/shipping.ts` — Bahadurgarh origin, zone rates, PIN prefixes, PIN overrides
+- `lib/config/shipping.ts` — Bahadurgarh origin, flat delivery (₹60 for 1–2 bars, ₹80 for 3+), free 4-bar rule
 - `lib/config/payments.ts` — payment provider flag
 
 Prices are stored in **paise** (₹149 = `14900`).
@@ -29,9 +29,7 @@ Pack photographs live in `public/products/study-survivor/` (`front.jpg`, `front-
 
 Brand wordmark PNGs live in `public/brand/` (`moodlys-wordmark-brown.png`, `moodlys-wordmark-cream.png`). To regenerate from a new arch source PNG, run `node scripts/process-logo.mjs path/to/source.png`.
 
-To set a PIN-specific courier charge, add it to `pinOverrides` in `lib/config/shipping.ts`. Zone prefixes cover local / Delhi NCR / rest of India. Set `ratesVerified: true` only after those rupee amounts match your courier.
-
-Free delivery applies only to 4-bar (and 8, 12, …) orders while `freeDeliveryOnFourBarOffer` is true.
+Delivery is ₹60 for orders of 1–2 bars and ₹80 for 3 or more bars (all India), set in `lib/config/shipping.ts`. Free delivery applies only to 4-bar (and 8, 12, …) orders while `freeDeliveryOnFourBarOffer` is true.
 
 ## Environment variables
 
@@ -57,12 +55,12 @@ No payment keys are included. Do not invent them.
 - Greedy 1/2/4-bar bundle pricing, PIN-quoted delivery, persisted cart
 - WhatsApp message preview via `wa.me` when a number is set
 - SEO titles, Open Graph, product JSON-LD, sitemap, robots.txt
-- Sign-in with Google, Apple, or Facebook (Supabase Auth); `/account` order history when logged in
+- Sign-in with Google (Supabase Auth); `/account` order history when logged in
 
 ## What needs an external service
 
 - **WhatsApp**: business number
-- **Forms**: `FORM_WEBHOOK_URL` (Formspree, Make, Zapier, or your API)
+- **Forms**: saved to Supabase `form_enquiries` when configured; optional `FORM_WEBHOOK_URL`; email via Resend (`RESEND_API_KEY`, `ORDER_ALERT_EMAIL`)
 - **Orders database**: Supabase Postgres (`orders` table)
 - **Order alerts**: Resend email + WhatsApp Cloud API (owner ping)
 - **Excel / Google Sheet**: optional `ORDER_SHEET_WEBHOOK_URL` (Make/Zapier → Sheet)
@@ -76,15 +74,16 @@ Checkout POSTs to `/api/orders`. Totals are recalculated on the server. Rows are
 2. SQL Editor → run `supabase/migrations/001_orders.sql`.
 3. Settings → API: copy Project URL into `SUPABASE_URL`.
 4. Settings → API: copy the **service_role** key into `SUPABASE_SERVICE_ROLE_KEY` (server only).
-5. Create a [Resend](https://resend.com) API key. Set `RESEND_API_KEY` and `ORDER_ALERT_EMAIL`. Until you verify moodlys.com, Resend only sends from `beth.t@example.com`.
-6. In Supabase Table Editor, open `orders` → Export CSV for Excel. Or connect Zapier/Make to `ORDER_SHEET_WEBHOOK_URL` so each enquiry appends a Google Sheet row (then File → Download Excel).
-7. WhatsApp owner alerts: Meta Developer App → WhatsApp → copy **Phone number ID** and a permanent **access token** into `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_ACCESS_TOKEN`. Add your number as a test recipient. Optional: approve a template named in `WHATSAPP_TEMPLATE_NAME` with four body variables (name, items, payable, PIN). `wa.me` on checkout is still the customer draft, not this owner ping.
+5. Create a [Resend](https://resend.com) API key. Set `RESEND_API_KEY` and `ORDER_ALERT_EMAIL=officialmoodlys@gmail.com`. Verify **moodlys.com** in Resend and set `ORDER_ALERT_FROM` to e.g. `MOODLYS <hello@moodlys.com>`. Until the domain is verified, use the default sender `onboarding@resend.dev` and Resend may only deliver to the email on your Resend account.
+6. Run `supabase/migrations/003_form_enquiries.sql` so wholesale and contact forms are stored in `form_enquiries`.
+7. In Supabase Table Editor, open `orders` → Export CSV for Excel. Or connect Zapier/Make to `ORDER_SHEET_WEBHOOK_URL` so each enquiry appends a Google Sheet row (then File → Download Excel).
+8. WhatsApp owner alerts: Meta Developer App → WhatsApp → copy **Phone number ID** and a permanent **access token** into `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_ACCESS_TOKEN`. Add your number as a test recipient. Optional: approve a template named in `WHATSAPP_TEMPLATE_NAME` with four body variables (name, items, payable, PIN). `wa.me` on checkout is still the customer draft, not this owner ping.
 
 Without those env vars, checkout stays honest: the form validates, but nothing is stored or emailed.
 
 8. Run `supabase/migrations/002_auth_orders.sql` in the SQL Editor if you use sign-in (adds `user_id` and order read policy for logged-in customers).
 
-## Sign-in (Google, Apple, Facebook)
+## Sign-in (Google)
 
 Optional account area at `/account`. Guest checkout still works. Orders placed while signed in are linked to your Supabase user and listed on `/account`.
 
@@ -92,11 +91,9 @@ Optional account area at `/account`. Guest checkout still works. Orders placed w
 2. Authentication → URL configuration:
    - Site URL: your live site (e.g. `https://www.moodlys.com`)
    - Redirect URLs: `http://localhost:3000/auth/callback`, `https://www.moodlys.com/auth/callback`, `https://moodlys.com/auth/callback`
-3. Authentication → Providers: enable **Google**, **Apple**, and **Facebook**. Each provider’s OAuth app must allow Supabase’s callback URL: `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. Authentication → Providers: enable **Google** only. OAuth redirect URI: `https://<project-ref>.supabase.co/auth/v1/callback`.
 4. **Google:** Cloud Console → OAuth client → authorized redirect URI = Supabase callback above.
-5. **Apple:** Developer → Services ID + key; paste Team ID, Key ID, and `.p8` into Supabase Apple provider.
-6. **Facebook:** Meta app → Facebook Login → Valid OAuth Redirect URIs = same Supabase callback.
-7. Add the public Supabase env vars on Vercel and redeploy.
+5. Add the public Supabase env vars on Vercel and redeploy.
 
 **Production checklist (Vercel + Supabase):**
 

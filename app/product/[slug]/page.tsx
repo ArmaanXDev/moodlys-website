@@ -70,7 +70,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             },
           }}
         />
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-12">
+        <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
           <ProductGallery images={product.images} />
           <div>
             <p className="eyebrow">{product.collectionLabel}</p>
@@ -134,16 +134,22 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           <section className="border-t border-cocoa/10 py-6">
             <h2 className="font-display text-2xl text-cocoa">Shipping and returns</h2>
             <p className="mt-3 max-w-2xl text-sm leading-7 text-ink/70">
-              Packed from {shippingConfig.origin.city}, {shippingConfig.origin.state}.{" "}
-              {shippingConfig.estimatedDeliveryCopy} Review the{" "}
+              Packed from {shippingConfig.origin.city}, {shippingConfig.origin.state}. Delivery is ₹
+              {shippingConfig.deliveryOneOrTwoBarsPaise / 100} for 1–2 bars and ₹
+              {shippingConfig.deliveryThreeOrMoreBarsPaise / 100} for 3 or more bars (all India). See
+              our{" "}
               <a className="underline decoration-gold underline-offset-4" href="/shipping-policy">
                 shipping policy
-              </a>{" "}
-              and{" "}
-              <a className="underline decoration-gold underline-offset-4" href="/returns">
-                return policy
               </a>
-              . Those pages are drafts until you approve the legal wording.
+              ,{" "}
+              <a className="underline decoration-gold underline-offset-4" href="/returns">
+                returns policy
+              </a>
+              , and{" "}
+              <a className="underline decoration-gold underline-offset-4" href="/terms">
+                terms
+              </a>
+              .
             </p>
           </section>
         </div>

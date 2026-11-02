@@ -5,6 +5,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
 import type { ProductImage } from "@/lib/config/product";
 
+function galleryCompanion(images: ProductImage[], activeIndex: number): ProductImage | null {
+  const current = images[activeIndex];
+  if (!current) return null;
+  if (current.src.includes("nutrition")) {
+    return images.find((image) => image.src.includes("/back.jpg")) ?? images[2] ?? null;
+  }
+  if (current.src.includes("/back.jpg") && !current.src.includes("angle")) {
+    return images.find((image) => image.src.includes("nutrition")) ?? null;
+  }
+  return null;
+}
+
 export function ProductGallery({ images }: { images: ProductImage[] }) {
   const [active, setActive] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -12,6 +24,16 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const dragRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const current = images[active] ?? images[0];
+  const companion = galleryCompanion(images, active);
+  const dualPreview = companion !== null;
+
+  const previewImageClass = dualPreview
+    ? "h-auto max-h-[min(78vh,820px)] w-full flex-1 object-contain object-center transition-opacity group-hover:opacity-95"
+    : "mx-auto h-auto max-h-[min(85vh,920px)] w-full object-contain object-center transition-opacity group-hover:opacity-95";
+
+  const lightboxImageClass = companion
+    ? "h-[min(85vh,900px)] w-full flex-1 select-none object-contain"
+    : "max-h-[85vh] max-w-[min(96vw,960px)] select-none object-contain";
 
   const resetZoom = useCallback(() => {
     setScale(1);
@@ -44,7 +66,11 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
       <button
         type="button"
         onClick={() => setLightboxOpen(true)}
-        className="group relative w-full bg-cream py-6 sm:py-8 lg:min-h-[28rem]"
+        className={`group relative w-full bg-cream ${
+          dualPreview
+            ? "grid grid-cols-1 gap-2 py-4 sm:grid-cols-2 sm:gap-3 lg:min-h-[32rem]"
+            : "py-6 sm:py-8 lg:min-h-[28rem]"
+        }`}
         aria-label="Open product image gallery"
       >
         <Image
@@ -53,10 +79,21 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
           width={722}
           height={968}
           quality={92}
-          sizes="(max-width: 1024px) 100vw, 50vw"
+          sizes={dualPreview ? "(max-width: 640px) 100vw, 50vw" : "(max-width: 1024px) 100vw, 50vw"}
           priority
-          className="mx-auto h-auto max-h-[min(85vh,900px)] w-full object-contain object-center transition-opacity group-hover:opacity-95"
+          className={previewImageClass}
         />
+        {companion ? (
+          <Image
+            src={companion.src}
+            alt={companion.alt}
+            width={722}
+            height={968}
+            quality={92}
+            sizes="(max-width: 640px) 100vw, 50vw"
+            className={previewImageClass}
+          />
+        ) : null}
         <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1 text-[10px] uppercase tracking-wider text-cocoa opacity-0 drop-shadow-[0_1px_2px_rgba(247,240,229,0.95)] transition-opacity group-hover:opacity-100 sm:opacity-100">
           <ZoomIn size={14} strokeWidth={2.25} /> Tap to zoom
         </span>
@@ -135,7 +172,7 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
             </div>
           </div>
           <div
-            className="relative flex flex-1 cursor-grab items-center justify-center overflow-hidden active:cursor-grabbing"
+            className="relative flex flex-1 cursor-grab flex-col items-stretch justify-center gap-3 overflow-hidden px-3 active:cursor-grabbing sm:flex-row sm:gap-4 sm:px-6"
             onClick={(e) => e.stopPropagation()}
             onWheel={onWheel}
             onPointerDown={(e) => {
@@ -158,13 +195,22 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
             <img
               src={current.src}
               alt={current.alt}
-              className="max-h-[85vh] max-w-[min(96vw,900px)] select-none object-contain"
+              className={lightboxImageClass}
               style={{
                 transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${scale})`,
                 transition: dragRef.current ? "none" : "transform 0.15s ease-out",
               }}
               draggable={false}
             />
+            {companion ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={companion.src}
+                alt={companion.alt}
+                className={lightboxImageClass}
+                draggable={false}
+              />
+            ) : null}
           </div>
           <div className="flex justify-center gap-2 px-4 pb-6 pt-2">
             <button
