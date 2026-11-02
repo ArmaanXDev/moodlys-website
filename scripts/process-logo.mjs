@@ -13,29 +13,62 @@ const brandDir = path.join(root, "public", "brand");
 const COCOA = { r: 0x2b, g: 0x17, b: 0x12 };
 const CREAM = { r: 0xf7, g: 0xf0, b: 0xe5 };
 
+function sampleBackgroundLum(data, width, height, channels) {
+  const points = [
+    [2, 2],
+    [width - 3, 2],
+    [2, height - 3],
+    [width - 3, height - 3],
+  ];
+  let sum = 0;
+  for (const [x, y] of points) {
+    const i = (y * width + x) * channels;
+    sum += (data[i] + data[i + 1] + data[i + 2]) / 3;
+  }
+  return sum / points.length;
+}
+
 async function wordmarkFromArch(inputPath, outputPath, rgb) {
   const { data, info } = await sharp(inputPath)
     .ensureAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
 
+  const bgLum = sampleBackgroundLum(data, info.width, info.height, 4);
+  const lightBackground = bgLum > 140;
+
   for (let i = 0; i < data.length; i += 4) {
     const r = data[i];
     const g = data[i + 1];
     const b = data[i + 2];
+    const aIn = data[i + 3];
     const lum = (r + g + b) / 3;
-    if (lum < 28) {
+    const rgbMax = Math.max(r, g, b);
+
+    let alpha = 0;
+
+    if (rgbMax === 0 && aIn > 0) {
+      alpha = aIn;
+    } else if (lightBackground) {
+      if (lum < 210) {
+        alpha = Math.min(255, Math.round(((255 - lum) / 255) * 255));
+      }
+    } else if (lum > 28) {
+      alpha = Math.min(255, Math.round((lum / 255) * 255));
+    }
+
+    if (alpha < 12) {
       data[i + 3] = 0;
       continue;
     }
     data[i] = rgb.r;
     data[i + 1] = rgb.g;
     data[i + 2] = rgb.b;
-    data[i + 3] = Math.min(255, Math.round((lum / 255) * 255));
+    data[i + 3] = alpha;
   }
 
   await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
-    .trim()
+    .trim({ threshold: 10 })
     .png()
     .toFile(outputPath);
 
@@ -70,4 +103,7 @@ const svgLight = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://ww
 await fs.writeFile(path.join(brandDir, "moodlys-logo.svg"), svgBrown, "utf8");
 await fs.writeFile(path.join(brandDir, "moodlys-logo-light.svg"), svgLight, "utf8");
 
-console.log(`Wordmark ${w}x${h} → public/brand/`);
+const stats = await sharp(path.join(brandDir, "moodlys-wordmark-brown.png")).stats();
+console.log(
+  `Wordmark ${w}x${h} → public/brand/ (alpha max ${stats.channels[3]?.max ?? 0})`,
+);
