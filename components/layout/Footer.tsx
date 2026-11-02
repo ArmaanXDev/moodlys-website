@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import { brandWordmark } from "@/lib/brand/wordmark";
 import {
   footerNavigation,
   isWhatsAppConfigured,
@@ -15,11 +16,11 @@ export function Footer() {
       <div className="container-wide grid gap-12 py-16 md:grid-cols-4">
         <div className="md:col-span-2">
           <Image
-            src="/brand/moodlys-logo-light.svg"
+            src={brandWordmark.footer.src}
             alt="MOODLYS"
-            width={160}
-            height={40}
-            className="h-9 w-auto"
+            width={brandWordmark.footer.width}
+            height={brandWordmark.footer.height}
+            className="h-9 w-auto max-w-[10rem]"
           />
           <p className="mt-5 max-w-sm text-sm leading-7 text-cream/75">
             Chocolate for your moods, moments, study breaks, and everyday

@@ -4,6 +4,7 @@ import { Cormorant_Garamond, Outfit } from "next/font/google";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { brandWordmark } from "@/lib/brand/wordmark";
 import { siteConfig } from "@/lib/config/site";
 import "./globals.css";
 
@@ -34,7 +35,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/brand/moodlys-logo.svg",
+        url: brandWordmark.openGraph,
         alt: "MOODLYS",
       },
     ],

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, ShoppingBag, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { brandWordmark } from "@/lib/brand/wordmark";
 import { navigation, siteConfig } from "@/lib/config/site";
 import { isNavItemActive, resolveNavHref } from "@/lib/nav/items";
 import { useCart } from "@/components/cart/CartProvider";
@@ -123,13 +124,13 @@ export function Header({ welcome }: { welcome?: ReactNode }) {
         <div className="container-wide flex min-h-16 items-center justify-between gap-2 py-2 sm:min-h-[4.5rem] sm:gap-3">
           <Link href="/" className="flex min-w-0 shrink-0 items-center" aria-label="MOODLYS home">
             <Image
-              src="/brand/moodlys-logo.svg"
+              src={brandWordmark.header.src}
               alt="MOODLYS"
-              width={160}
-              height={40}
-              sizes="(max-width: 640px) 120px, 160px"
+              width={brandWordmark.header.width}
+              height={brandWordmark.header.height}
+              sizes="(max-width: 640px) 114px, 143px"
               quality={95}
-              className="h-8 w-auto sm:h-10"
+              className="h-8 w-auto max-w-[9.5rem] sm:h-10 sm:max-w-[11rem]"
               priority
             />
           </Link>

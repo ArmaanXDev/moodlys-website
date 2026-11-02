@@ -27,6 +27,8 @@ Prices are stored in **paise** (₹149 = `14900`).
 
 Pack photographs live in `public/products/study-survivor/` (`front.jpg`, `front-angle.jpg`, `back.jpg`, `back-angle.jpg`, `nutrition.jpg`).
 
+Brand wordmark PNGs live in `public/brand/` (`moodlys-wordmark-brown.png`, `moodlys-wordmark-cream.png`). To regenerate from a new arch source PNG, run `node scripts/process-logo.mjs path/to/source.png`.
+
 To set a PIN-specific courier charge, add it to `pinOverrides` in `lib/config/shipping.ts`. Zone prefixes cover local / Delhi NCR / rest of India. Set `ratesVerified: true` only after those rupee amounts match your courier.
 
 Free delivery applies only to 4-bar (and 8, 12, …) orders while `freeDeliveryOnFourBarOffer` is true.
