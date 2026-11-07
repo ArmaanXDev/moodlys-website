@@ -9,11 +9,13 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        cocoa: "#2B1712",
-        cream: "#F7F0E5",
-        gold: "#C8A66A",
-        beige: "#E7D7C5",
-        ink: "#241713",
+        cocoa: "#24140F",
+        cream: "#FFF5E8",
+        gold: "#B87945",
+        beige: "#F0E4D6",
+        ink: "#3D2A24",
+        burgundy: "#8B2635",
+        panel: "#2E1A14",
       },
       fontFamily: {
         display: ["var(--font-display)", "Georgia", "serif"],
@@ -25,10 +27,13 @@ const config: Config = {
       maxWidth: {
         content: "72rem",
       },
+      transitionDuration: {
+        premium: "250ms",
+      },
       keyframes: {
         "pack-float": {
           "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-10px)" },
+          "50%": { transform: "translateY(-8px)" },
         },
       },
       animation: {

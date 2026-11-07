@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { diwaliOffers } from "@/lib/config/offers";
+import { showFestiveUi } from "@/lib/config/offers";
 
 type Particle = {
   x: number;
@@ -89,7 +89,7 @@ export function HomeFestiveCanvas() {
   }, []);
 
   useEffect(() => {
-    if (!diwaliOffers.festiveEffects || !animate) return;
+    if (!showFestiveUi() || !animate) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d", { alpha: true });
@@ -378,7 +378,7 @@ export function HomeFestiveCanvas() {
     };
   }, [animate]);
 
-  if (!diwaliOffers.festiveEffects || !animate) return null;
+  if (!showFestiveUi() || !animate) return null;
 
   return (
     <canvas

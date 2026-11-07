@@ -81,11 +81,12 @@ Checkout POSTs to `/api/orders`. Totals are recalculated on the server. Rows are
 
 Without those env vars, checkout stays honest: the form validates, but nothing is stored or emailed.
 
-8. Run `supabase/migrations/002_auth_orders.sql` in the SQL Editor if you use sign-in (adds `user_id` and order read policy for logged-in customers).
+8. Run `supabase/migrations/002_auth_orders.sql` in the SQL Editor (adds nullable `user_id` and order read policy for logged-in customers). Guest checkout stores `user_id` as null.
+9. Optional guest tracking audit: `supabase/migrations/004_guest_verification.sql`.
 
 ## Sign-in (Google)
 
-Optional account area at `/account`. Guest checkout still works. Orders placed while signed in are linked to your Supabase user and listed on `/account`.
+Optional account area at `/account`. Guest checkout is available without Google. Orders placed while signed in are linked to your Supabase user and listed on `/account`. Guest orders can be viewed on `/track-order` after a verification code is emailed to the checkout address. Run optional `supabase/migrations/004_guest_verification.sql` for OTP audit rows. Customer WhatsApp templates are not sent yet; owner alerts remain `WHATSAPP_ALERT_TO`.
 
 1. Supabase → Settings → API: copy **Project URL** into `NEXT_PUBLIC_SUPABASE_URL` (same value as `SUPABASE_URL`) and the **anon public** key into `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 2. Authentication → URL configuration:

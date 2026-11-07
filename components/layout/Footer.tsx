@@ -32,7 +32,7 @@ export function Footer() {
           <ul className="mt-4 space-y-2">
             {footerNavigation.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="text-sm text-cream/80 hover:text-gold">
+                <Link href={item.href} className="text-sm text-cream/80 transition-colors duration-premium hover:text-gold">
                   {item.label}
                 </Link>
               </li>
@@ -85,7 +85,7 @@ export function Footer() {
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {policyLinks.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} className="hover:text-gold">
+                <Link href={item.href} className="transition-colors duration-premium hover:text-gold">
                   {item.label}
                 </Link>
               </li>

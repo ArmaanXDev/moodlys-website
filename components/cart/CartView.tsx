@@ -70,7 +70,7 @@ export function CartView() {
         })}
       </ul>
 
-      <aside className="offer-card h-fit border border-cocoa/10 bg-white/50 p-5 sm:p-6 lg:sticky lg:top-24">
+      <aside className="offer-card h-fit border border-cocoa/10 bg-cream p-5 sm:p-6 lg:sticky lg:top-24">
         <h2 className="font-display text-2xl text-cocoa">Summary</h2>
         <dl className="mt-6 space-y-3 text-sm">
           {totals.bundles.map((line) => (
@@ -117,6 +117,9 @@ export function CartView() {
           <ButtonLink href="/checkout" className="w-full">
             Continue to checkout
           </ButtonLink>
+          <p className="mt-3 text-center text-xs leading-5 text-ink/50">
+            Guest checkout is available. Google sign-in is optional.
+          </p>
         </div>
       </aside>
     </div>

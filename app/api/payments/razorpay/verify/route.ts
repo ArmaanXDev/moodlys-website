@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient as createAuthClient } from "@/lib/supabase/server";
 import { emailOrderAlert, whatsappOrderAlert } from "@/lib/orders-notify";
-import { verifyRazorpaySignature } from "@/lib/razorpay";
+import { getRazorpay, verifyRazorpaySignature } from "@/lib/razorpay";
 import type { StoredOrder } from "@/lib/orders";
 
 export async function POST(request: Request) {
@@ -78,6 +78,53 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, paid: true, message: "This order was already marked paid." });
   }
 
+  const razorpayClient = getRazorpay();
+  if (razorpayClient) {
+    try {
+      const payment = await razorpayClient.payments.fetch(paymentId);
+      const paidAmount = Number(payment.amount);
+      const paidCurrency = String(payment.currency || "").toUpperCase();
+      const paymentOrderId = String(payment.order_id || "");
+      const paymentStatus = String(payment.status || "");
+      if (paymentOrderId !== orderId) {
+        return NextResponse.json({
+          ok: false,
+          paid: false,
+          message: "Payment does not match this Razorpay order.",
+        });
+      }
+      if (paidCurrency && paidCurrency !== "INR") {
+        return NextResponse.json({
+          ok: false,
+          paid: false,
+          message: "Payment currency did not match.",
+        });
+      }
+      if (existing.total_paise != null && paidAmount !== existing.total_paise) {
+        return NextResponse.json({
+          ok: false,
+          paid: false,
+          message: "Payment amount did not match this order.",
+        });
+      }
+      if (paymentStatus && paymentStatus !== "captured" && paymentStatus !== "authorized") {
+        return NextResponse.json({
+          ok: false,
+          paid: false,
+          message: "Payment is not captured.",
+        });
+      }
+    } catch (error) {
+      console.error("Razorpay payment fetch failed:", error);
+      return NextResponse.json({
+        ok: false,
+        paid: false,
+        message:
+          "Payment signature matched, but the charge could not be confirmed with Razorpay yet. Contact us with your payment ID if money was deducted.",
+      });
+    }
+  }
+
   const { data, error } = await supabase
     .from("orders")
     .update({
@@ -86,12 +133,29 @@ export async function POST(request: Request) {
       payment_provider: "razorpay",
     })
     .eq("id", moodlysId)
+    .neq("status", "paid")
     .select(
       "id, status, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at",
     )
-    .single();
+    .maybeSingle();
 
-  if (error || !data) {
+  if (error) {
+    return NextResponse.json({
+      ok: false,
+      paid: false,
+      message: "Payment verified, but the database update failed. Check Razorpay dashboard and the orders table.",
+    });
+  }
+
+  if (!data) {
+    const { data: again } = await supabase
+      .from("orders")
+      .select("id, status")
+      .eq("id", moodlysId)
+      .maybeSingle();
+    if (again?.status === "paid") {
+      return NextResponse.json({ ok: true, paid: true, message: "This order was already marked paid." });
+    }
     return NextResponse.json({
       ok: false,
       paid: false,

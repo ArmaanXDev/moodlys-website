@@ -59,7 +59,7 @@ export const navigation = [
   { href: "/shop", label: "Shop" },
   { href: "/our-story", label: "Our Story" },
   { href: "/#diwali-offers", label: "Diwali Offers" },
-  { href: "/track-order", label: "Track order", signInRequired: true },
+  { href: "/track-order", label: "Track order" },
   { href: "/wholesale", label: "Wholesale" },
   { href: "/contact", label: "Contact" },
 ] as const;
@@ -67,7 +67,7 @@ export const navigation = [
 export const footerNavigation = [
   { href: "/shop", label: "Shop" },
   { href: "/our-story", label: "Our Story" },
-  { href: "/track-order", label: "Track order", signInRequired: true },
+  { href: "/track-order", label: "Track order" },
   { href: "/#diwali-offers", label: "Diwali Offers" },
   { href: "/wholesale", label: "Wholesale Enquiries" },
   { href: "/contact", label: "Contact" },

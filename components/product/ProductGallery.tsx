@@ -23,6 +23,8 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
   const [scale, setScale] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const dragRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLButtonElement>(null);
   const current = images[active] ?? images[0];
   const companion = galleryCompanion(images, active);
   const dualPreview = companion !== null;
@@ -50,9 +52,13 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
     };
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
+    const openerEl = openerRef.current;
+    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 0);
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = "";
       window.removeEventListener("keydown", onKey);
+      openerEl?.focus();
     };
   }, [lightboxOpen, images.length, resetZoom]);
 
@@ -64,12 +70,13 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
   return (
     <div className="w-full">
       <button
+        ref={openerRef}
         type="button"
         onClick={() => setLightboxOpen(true)}
-        className={`group relative w-full bg-cream ${
+        className={`group image-frame relative w-full border border-cocoa/10 bg-cream transition-shadow duration-300 hover:shadow-[0_12px_40px_rgba(36,20,15,0.12)] ${
           dualPreview
-            ? "grid grid-cols-1 gap-2 py-4 sm:grid-cols-2 sm:gap-3 lg:min-h-[32rem]"
-            : "py-6 sm:py-8 lg:min-h-[28rem]"
+            ? "grid grid-cols-1 gap-2 p-3 sm:grid-cols-2 sm:gap-3 lg:min-h-[32rem]"
+            : "p-4 py-6 sm:py-8 lg:min-h-[28rem]"
         }`}
         aria-label="Open product image gallery"
       >
@@ -105,8 +112,8 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
             key={image.src}
             type="button"
             onClick={() => setActive(index)}
-            className={`min-h-11 border p-1.5 transition-colors ${
-              index === active ? "border-gold" : "border-transparent hover:border-cocoa/20"
+            className={`min-h-11 border p-1.5 transition-colors duration-premium ${
+              index === active ? "border-gold bg-cream/80" : "border-transparent hover:border-cocoa/25"
             }`}
             aria-label={`Show image ${index + 1}`}
             aria-pressed={index === active}
@@ -159,6 +166,7 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
                 <ZoomIn size={20} />
               </button>
               <button
+                ref={closeRef}
                 type="button"
                 className="flex h-11 w-11 items-center justify-center rounded-sm hover:bg-cream/10"
                 onClick={(e) => {

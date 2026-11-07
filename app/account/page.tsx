@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { OrderHistoryList } from "@/components/account/OrderHistoryList";
+import { ButtonLink } from "@/components/ui/Button";
 import { getUserDisplayName, getUserFirstName } from "@/lib/auth/display-name";
 import { createClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/lib/config/site";
@@ -38,22 +39,31 @@ export default async function AccountPage() {
   const firstName = getUserFirstName(user);
 
   return (
-    <div className="container-wide py-16 sm:py-24">
+    <div className="container-wide section-pad pt-10 sm:pt-16">
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="eyebrow">Account</p>
           <p className="mt-3 text-sm text-gold">Welcome back, {firstName}</p>
           <h1 className="mt-2 font-display text-[clamp(2rem,5vw,3rem)] text-cocoa">{displayName}</h1>
           {user.email ? <p className="mt-2 text-sm text-ink/60">{user.email}</p> : null}
+          <p className="mt-4 max-w-xl text-sm leading-7 text-ink/65">
+            Orders you place while signed in with Google appear below. Guest orders stay on the
+            confirmation screen and guest tracking page.
+          </p>
         </div>
-        <form action="/auth/signout" method="post">
-          <button
-            type="submit"
-            className="min-h-11 border border-cocoa/20 px-5 text-xs uppercase tracking-[0.14em] text-cocoa transition-colors hover:bg-beige/60"
-          >
-            Sign out
-          </button>
-        </form>
+        <div className="flex flex-col gap-3 sm:items-end">
+          <ButtonLink href="/shop" variant="gold">
+            Shop again
+          </ButtonLink>
+          <form action="/auth/signout" method="post">
+            <button
+              type="submit"
+              className="min-h-11 border border-cocoa/20 px-5 text-xs uppercase tracking-[0.14em] text-cocoa transition-colors duration-premium hover:bg-beige/60"
+            >
+              Sign out
+            </button>
+          </form>
+        </div>
       </div>
 
       <section className="mt-12">
@@ -66,9 +76,6 @@ export default async function AccountPage() {
             Track order
           </Link>
         </div>
-        <p className="mt-2 max-w-2xl text-sm leading-7 text-ink/60">
-          Orders you place while signed in appear here with payment status and delivery details.
-        </p>
         <OrderHistoryList orders={(orders ?? []) as OrderRow[]} />
       </section>
     </div>
