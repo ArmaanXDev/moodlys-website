@@ -7,6 +7,7 @@ import { VerifiedSection } from "@/components/product/VerifiedSection";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Price } from "@/components/ui/Price";
 import { DiwaliOffers } from "@/components/home/DiwaliOffers";
+import { ProductPurchaseFaq } from "@/components/product/ProductPurchaseFaq";
 import {
   getProductBySlug,
   products,
@@ -14,7 +15,6 @@ import {
 import { shippingConfig } from "@/lib/config/shipping";
 import { siteConfig } from "@/lib/config/site";
 import { diwaliOffers } from "@/lib/config/offers";
-import { formatInrFromPaise } from "@/lib/money";
 
 type Params = { slug: string };
 
@@ -49,7 +49,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
 
   return (
     <>
-      <section className="container-wide py-10 sm:py-12 lg:py-20">
+      <section className="container-wide section-pad pt-10 sm:pt-12">
         <JsonLd
           data={{
             "@context": "https://schema.org",
@@ -79,11 +79,14 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             <p className="mt-4 text-sm text-ink/55">
               {product.cocoaPercent}% dark chocolate · {product.flavour} · {product.netWeightGrams}g
             </p>
-            <p className="mt-6 text-[11px] uppercase tracking-[0.18em] text-gold">{diwaliOffers.label}</p>
+            <p className="mt-6 text-[11px] uppercase tracking-[0.18em] text-burgundy">{diwaliOffers.label}</p>
             <Price className="mt-2" pricePaise={oneBar.pricePaise} mrpPaise={product.mrpPaise} />
             <p className="mt-2 text-sm text-ink/55">
-              2 bars {formatInrFromPaise(diwaliOffers.bundles[1].pricePaise)} · 4 bars{" "}
-              {formatInrFromPaise(diwaliOffers.bundles[2].pricePaise)} with free delivery when enabled.
+              2- and 4-bar bundle pricing is listed{" "}
+              <a href="#product-bundles" className="text-cocoa underline decoration-gold underline-offset-4">
+                below
+              </a>
+              .
             </p>
             <ul className="mt-4 space-y-1 text-sm text-ink/60">
               {product.packClaims.map((claim) => (
@@ -100,17 +103,17 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           </div>
         </div>
 
-        <div className="mt-8">
+        <div className="mt-14 border-t border-cocoa/10 pt-4">
           <VerifiedSection title="Ingredients" data={product.ingredients} />
           <VerifiedSection title="Allergen information" data={product.allergens} />
           <section className="border-t border-cocoa/10 py-6">
             <h2 className="font-display text-2xl text-cocoa">Nutritional information</h2>
             <p className="mt-3 max-w-2xl text-sm leading-7 text-ink/70">{product.nutrition.text}</p>
-            <div className="mt-4 overflow-x-auto">
+            <div className="mt-4 overflow-x-auto rounded-sm border border-cocoa/10 bg-cream/80">
               <table className="min-w-[32rem] w-full text-left text-sm text-cocoa">
                 <thead>
                   <tr className="border-b border-cocoa/15">
-                    <th className="py-2 pr-4 font-medium">Nutrient</th>
+                    <th className="px-3 py-3 pr-4 font-medium">Nutrient</th>
                     <th className="py-2 pr-4 font-medium">Per 100 g</th>
                     <th className="py-2 pr-4 font-medium">Per serving ({product.nutritionTable.servingSize})</th>
                     <th className="py-2 font-medium">% RDA</th>
@@ -152,9 +155,10 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               .
             </p>
           </section>
+          <ProductPurchaseFaq product={product} />
         </div>
       </section>
-      <DiwaliOffers />
+      <DiwaliOffers variant="product" />
     </>
   );
 }

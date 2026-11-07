@@ -5,15 +5,15 @@ type Variant = "primary" | "secondary" | "ghost" | "gold";
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-cocoa text-cream hover:bg-[#3a2119] focus-visible:outline-gold",
+    "bg-cocoa text-cream hover:bg-panel focus-visible:outline-gold",
   secondary:
     "border border-cocoa/20 bg-transparent text-cocoa hover:border-cocoa hover:bg-cocoa hover:text-cream",
-  ghost: "text-cocoa hover:text-gold",
-  gold: "bg-gold text-cocoa hover:bg-[#d4b57c] focus-visible:outline-cocoa",
+  ghost: "text-cocoa hover:text-burgundy",
+  gold: "bg-gold text-cream hover:bg-cocoa focus-visible:outline-cocoa",
 };
 
 const base =
-  "inline-flex min-h-11 items-center justify-center gap-2 px-6 py-3 text-sm tracking-[0.14em] uppercase transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 motion-safe:hover:-translate-y-0.5";
+  "inline-flex min-h-11 items-center justify-center gap-2 px-6 py-3 text-sm tracking-[0.14em] uppercase transition-[color,background-color,border-color,transform] duration-premium ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 motion-safe:hover:-translate-y-px";
 
 function shimmerClass(variant: Variant) {
   return variant === "primary" || variant === "gold" ? "btn-shimmer" : "";

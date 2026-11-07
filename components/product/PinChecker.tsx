@@ -10,7 +10,7 @@ export function PinChecker() {
   const fourBarFree = qualifiesForFourBarFreeDelivery(totals.quantity);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3 rounded-sm border border-cocoa/10 bg-cream/60 p-4 sm:p-5">
       <p className="text-sm text-ink/70" role="status">
         {fourBarFree
           ? "Free delivery on your 4-bar Diwali order. Enter your delivery PIN so we know where to ship."

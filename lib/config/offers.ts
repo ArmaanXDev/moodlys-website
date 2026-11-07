@@ -62,3 +62,8 @@ export function isDiwaliCampaignActive() {
   const today = new Date().toISOString().slice(0, 10);
   return today >= diwaliOffers.startsAt && today <= diwaliOffers.endsAt;
 }
+
+/** Seasonal festive visuals only — no effect on pricing or cart. */
+export function showFestiveUi() {
+  return diwaliOffers.festiveEffects && isDiwaliCampaignActive();
+}

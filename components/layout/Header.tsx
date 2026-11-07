@@ -120,7 +120,7 @@ export function Header({ welcome }: { welcome?: ReactNode }) {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-cocoa/10 bg-cream/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-cocoa/10 bg-cream/95 shadow-[0_1px_0_rgba(36,20,15,0.06)] backdrop-blur-md">
         <div className="container-wide flex min-h-16 items-center justify-between gap-2 py-2 sm:min-h-[4.5rem] sm:gap-3">
           <Link href="/" className="flex min-w-0 shrink-0 items-center" aria-label="MOODLYS home">
             <Image

@@ -7,11 +7,12 @@ import { Highlights } from "@/components/home/Highlights";
 import { Instagram } from "@/components/home/Instagram";
 import { Showcase } from "@/components/home/Showcase";
 import { HomeFestiveCanvas } from "@/components/festive/HomeFestiveCanvas";
+import { showFestiveUi } from "@/lib/config/offers";
 
 export default function HomePage() {
   return (
     <>
-      <HomeFestiveCanvas />
+      {showFestiveUi() ? <HomeFestiveCanvas /> : null}
       <Hero />
       <FeaturedProduct />
       <DiwaliOffers />

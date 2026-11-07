@@ -5,9 +5,9 @@ import { orderStatusLabel, type OrderRow } from "@/lib/orders/display";
 export function OrderHistoryList({ orders }: { orders: OrderRow[] }) {
   if (!orders.length) {
     return (
-      <p className="mt-8 border border-cocoa/10 bg-white/50 px-5 py-8 text-sm text-ink/70">
-        No orders linked to this account yet.{" "}
-        <Link href="/shop" className="text-cocoa underline-offset-2 hover:underline">
+      <p className="mt-8 border border-cocoa/10 bg-cream px-5 py-8 text-sm leading-7 text-ink/70">
+        No orders linked to this Google account yet. Orders placed while signed in appear here.{" "}
+        <Link href="/shop" className="text-cocoa underline decoration-gold underline-offset-4">
           Shop Study Survivor
         </Link>
       </p>
@@ -15,7 +15,7 @@ export function OrderHistoryList({ orders }: { orders: OrderRow[] }) {
   }
 
   return (
-    <ul className="mt-8 divide-y divide-cocoa/10 border border-cocoa/10 bg-white/50">
+    <ul className="mt-8 divide-y divide-cocoa/10 border border-cocoa/10 bg-cream">
       {orders.map((order) => {
         const items = Array.isArray(order.items)
           ? (order.items as { name?: string; quantity?: number }[])
@@ -34,7 +34,7 @@ export function OrderHistoryList({ orders }: { orders: OrderRow[] }) {
               <p className="font-display text-lg text-cocoa">
                 Ref {String(order.id).slice(0, 8).toUpperCase()}
               </p>
-              <p className="text-xs uppercase tracking-[0.14em] text-gold">
+              <p className="text-xs uppercase tracking-[0.14em] text-burgundy">
                 {orderStatusLabel(String(order.status))}
               </p>
             </div>

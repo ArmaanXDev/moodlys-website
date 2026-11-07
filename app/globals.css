@@ -21,8 +21,8 @@ body {
 }
 
 ::selection {
-  background: #c8a66a;
-  color: #2b1712;
+  background: #b87945;
+  color: #24140f;
 }
 
 .skip-link {
@@ -40,6 +40,26 @@ body {
 
   .display {
     @apply font-display font-medium tracking-tight text-cocoa;
+  }
+
+  .section-pad {
+    @apply py-16 sm:py-20 lg:py-28;
+  }
+
+  .section-title {
+    @apply font-display text-[clamp(2rem,5vw,3.2rem)] leading-tight text-cocoa;
+  }
+
+  .image-frame {
+    @apply relative overflow-hidden bg-cream;
+  }
+
+  .image-frame-inner {
+    @apply transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.03];
+  }
+
+  .accent-rule {
+    @apply mt-4 h-px w-12 bg-gold;
   }
 }
 
@@ -162,6 +182,10 @@ body {
 }
 
 .pack-float {
+  /* enabled via .festive-pack-float when campaign is active */
+}
+
+.festive-pack-float {
   animation: pack-float 6s ease-in-out infinite;
 }
 
@@ -176,34 +200,32 @@ body {
   inset: 0;
   pointer-events: none;
   transform: translateX(-120%);
-  background: linear-gradient(105deg, transparent 30%, rgba(247, 240, 229, 0.35) 50%, transparent 70%);
-  animation: shimmer-sweep 3.2s ease-in-out infinite;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 245, 232, 0.4) 50%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
 @media (hover: hover) {
   .btn-shimmer:hover::after {
-    animation-duration: 2.8s;
+    opacity: 1;
+    animation: shimmer-sweep-once 0.85s ease-out forwards;
   }
 }
 
-.announce-sheen {
-  position: relative;
-  overflow: hidden;
-}
-
-.announce-sheen::after {
+.announce-sheen--festive::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 40%, rgba(200, 166, 106, 0.18) 50%, transparent 60%);
-  animation: sheen-move 6s linear infinite;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 40%, rgba(184, 121, 69, 0.14) 50%, transparent 60%);
+  animation: sheen-move 8s linear infinite;
 }
 
 .offer-card {
   transition:
-    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.35s ease,
-    border-color 0.35s ease;
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
 }
@@ -217,10 +239,10 @@ body {
 
 .reveal {
   opacity: 0;
-  transform: translate3d(0, 16px, 0);
+  transform: translate3d(0, 14px, 0);
   transition:
-    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
@@ -358,13 +380,11 @@ body {
   }
 }
 
-@keyframes shimmer-sweep {
-  0%,
-  55% {
+@keyframes shimmer-sweep-once {
+  from {
     transform: translateX(-120%);
   }
-  80%,
-  100% {
+  to {
     transform: translateX(120%);
   }
 }
@@ -383,9 +403,9 @@ body {
   .sparkle,
   .festive-dot-light,
   .cracker-pop,
-  .pack-float,
+  .festive-pack-float,
   .btn-shimmer::after,
-  .announce-sheen::after {
+  .announce-sheen--festive::after {
     animation: none;
   }
 

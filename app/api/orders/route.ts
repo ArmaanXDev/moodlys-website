@@ -1,4 +1,5 @@
 import { after, NextResponse } from "next/server";
+import crypto from "crypto";
 import { calculateTotals, clampQuantity, type CartItem } from "@/lib/cart";
 import { products } from "@/lib/config/product";
 import { isRazorpayServerReady, paymentConfig } from "@/lib/config/payments";
@@ -8,6 +9,11 @@ import { createAdminClient, isOrdersDatabaseConfigured } from "@/lib/supabase/ad
 import { createClient as createAuthClient } from "@/lib/supabase/server";
 import { appendOrderSheet, emailOrderAlert, whatsappOrderAlert } from "@/lib/orders-notify";
 import { getRazorpay, razorpayPublicKey } from "@/lib/razorpay";
+import {
+  clientIpFromRequest,
+  consumeIdempotency,
+  consumeRateLimit,
+} from "@/lib/security/order-rate-limit";
 import type {
   CheckoutEnquiryInput,
   OrderLine,
@@ -72,10 +78,52 @@ export async function POST(request: Request) {
   }
 }
 
+function failTooMany() {
+  return NextResponse.json(
+    {
+      ok: false,
+      stored: false,
+      emailed: false,
+      whatsapped: false,
+      sheeted: false,
+      paid: false,
+      razorpay: null,
+      id: null,
+      message: "Please wait a moment and try again.",
+      errors: ["Too many requests."],
+    } satisfies OrderSubmitResult,
+    { status: 429 },
+  );
+}
+
 async function handleOrderPost(request: Request) {
+  const ip = clientIpFromRequest(request);
+  const rate = await consumeRateLimit(`orders:${ip}`, 10, 60 * 60 * 1000);
+  if (!rate.ok) return failTooMany();
+
   let body: Record<string, unknown>;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    const raw = await request.text();
+    if (raw.length > 40_000) {
+      return NextResponse.json(
+        {
+          ok: false,
+          stored: false,
+          emailed: false,
+          whatsapped: false,
+          sheeted: false,
+          paid: false,
+          razorpay: null,
+          id: null,
+          message: "The enquiry could not be read.",
+          errors: ["Invalid request body."],
+        } satisfies OrderSubmitResult,
+        { status: 400 },
+      );
+    }
+    body = JSON.parse(raw) as Record<string, unknown>;
+    delete body.user_id;
+    delete body.userId;
   } catch {
     return NextResponse.json(
       {
@@ -92,6 +140,25 @@ async function handleOrderPost(request: Request) {
       } satisfies OrderSubmitResult,
       { status: 400 },
     );
+  }
+
+  if (asString(body.website) || asString(body.companyUrl)) {
+    return NextResponse.json({
+      ok: true,
+      stored: false,
+      emailed: false,
+      whatsapped: false,
+      sheeted: false,
+      paid: false,
+      razorpay: null,
+      id: null,
+      message: "Thank you.",
+    } satisfies OrderSubmitResult);
+  }
+
+  const openedAt = Number(body.formOpenedAt);
+  if (Number.isFinite(openedAt) && Date.now() - openedAt < 1500) {
+    return failTooMany();
   }
 
   const pin = normalizePinCode(asString(body.pin));
@@ -139,22 +206,14 @@ async function handleOrderPost(request: Request) {
     console.error("Order auth lookup failed:", error);
   }
 
-  if (!userId) {
-    return NextResponse.json(
-      {
-        ok: false,
-        stored: false,
-        emailed: false,
-        whatsapped: false,
-        sheeted: false,
-        paid: false,
-        razorpay: null,
-        id: null,
-        message: "Sign in to place an order.",
-        errors: ["Authentication required."],
-      } satisfies OrderSubmitResult,
-      { status: 401 },
-    );
+  const idempotencySeed =
+    request.headers.get("x-moodlys-idempotency")?.trim() ||
+    crypto
+      .createHash("sha256")
+      .update(`${input.email}|${input.mobile}|${JSON.stringify(input.items)}|${input.pin}`)
+      .digest("hex");
+  if (!(await consumeIdempotency(`order:${ip}:${idempotencySeed}`))) {
+    return failTooMany();
   }
 
   const totals = calculateTotals(input.items, products, input.pin);
@@ -209,7 +268,7 @@ async function handleOrderPost(request: Request) {
     .from("orders")
     .insert({
       status: canCharge ? "pending_payment" : "enquiry",
-      source: "checkout",
+      source: userId ? "checkout" : "guest_checkout",
       user_id: userId,
       customer_name: input.name,
       mobile: input.mobile,

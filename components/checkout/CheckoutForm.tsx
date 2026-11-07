@@ -13,6 +13,7 @@ import { normalizePinCode } from "@/lib/config/shipping";
 import { diwaliOffers } from "@/lib/config/offers";
 import type { OrderSubmitResult, RazorpayCheckoutPayload } from "@/lib/orders";
 import { siteConfig } from "@/lib/config/site";
+import { useAuthSession } from "@/components/auth/useAuthSession";
 
 declare global {
   interface Window {
@@ -67,7 +68,7 @@ async function startRazorpayPay(input: {
           email: input.email,
           contact: input.mobile.length === 10 ? `+91${input.mobile}` : input.mobile,
         },
-        theme: { color: "#2b1712" },
+        theme: { color: "#24140F" },
       handler: async (response: {
         razorpay_order_id: string;
         razorpay_payment_id: string;
@@ -128,14 +129,25 @@ const empty: FormState = {
 
 export function CheckoutForm() {
   const { items, totals, hydrated, destinationPin, setDestinationPin, clear } = useCart();
+  const { signedIn, email: sessionEmail, fullName } = useAuthSession();
   const [form, setForm] = useState<FormState>({ ...empty, pin: destinationPin });
   const [errors, setErrors] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<OrderSubmitResult | null>(null);
+  const [formOpenedAt] = useState(() => Date.now());
+  const [website, setWebsite] = useState("");
 
   useEffect(() => {
     setForm((current) => (current.pin ? current : { ...current, pin: destinationPin }));
   }, [destinationPin]);
+
+  useEffect(() => {
+    setForm((current) => ({
+      ...current,
+      email: current.email || sessionEmail,
+      name: current.name || fullName,
+    }));
+  }, [sessionEmail, fullName]);
 
   useEffect(() => {
     if (isPaymentReady()) void loadRazorpayScript();
@@ -215,7 +227,7 @@ export function CheckoutForm() {
     <label className="block text-sm">
       <span className="text-ink/70">{label}</span>
       <input
-        className="mt-2 h-12 w-full border border-cocoa/15 bg-white/50 px-4 text-cocoa outline-none focus:border-gold"
+        className="mt-2 h-12 w-full border border-cocoa/15 bg-cream px-4 text-cocoa outline-none focus:border-gold"
         value={form[key]}
         onChange={(event) => {
           const value = key === "pin" ? normalizePinCode(event.target.value) : event.target.value;
@@ -243,6 +255,8 @@ export function CheckoutForm() {
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 ...form,
+                website,
+                formOpenedAt,
                 items: items.map((item) => ({
                   productId: item.productId,
                   quantity: item.quantity,
@@ -331,8 +345,30 @@ export function CheckoutForm() {
         <h1 className="font-display text-[clamp(2rem,5vw,2.8rem)] text-cocoa">Checkout</h1>
         <p className="text-sm leading-7 text-ink/70">
           {isPaymentReady()
-            ? "Enter your details, then pay with Razorpay. The order is marked paid only after Razorpay verifies the payment."
-            : "This checkout saves an enquiry and alerts the team. Online payment is not connected until Razorpay keys are added."}
+            ? "Guest checkout is available. Enter your details, then pay with Razorpay. The order is marked paid only after Razorpay verifies the payment."
+            : "Guest checkout is available. This form saves an enquiry and alerts the team. Online payment is not connected until Razorpay keys are added."}
+        </p>
+        {!signedIn ? (
+          <p className="text-sm leading-7 text-ink/60">
+            Optional:{" "}
+            <a href="/login?next=/checkout" className="text-cocoa underline decoration-gold underline-offset-4">
+              sign in with Google
+            </a>{" "}
+            to keep this order in your account history.
+          </p>
+        ) : (
+          <p className="text-sm leading-7 text-ink/60">Signed in — this order will appear on your account after checkout.</p>
+        )}
+        <p className="sr-only">
+          <label>
+            Website
+            <input
+              tabIndex={-1}
+              autoComplete="off"
+              value={website}
+              onChange={(event) => setWebsite(event.target.value)}
+            />
+          </label>
         </p>
         {field("name", "Full name", { autoComplete: "name" })}
         {field("mobile", "Mobile number", { inputMode: "tel", autoComplete: "tel" })}
@@ -343,7 +379,7 @@ export function CheckoutForm() {
           <label className="block text-sm">
             <span className="text-ink/70">State</span>
             <select
-              className="mt-2 h-12 w-full border border-cocoa/15 bg-white/50 px-3 text-cocoa outline-none focus:border-gold"
+              className="mt-2 h-12 w-full border border-cocoa/15 bg-cream px-3 text-cocoa outline-none focus:border-gold"
               value={form.state}
               onChange={(event) => setForm((current) => ({ ...current, state: event.target.value }))}
             >
@@ -367,19 +403,51 @@ export function CheckoutForm() {
         ) : null}
 
         {result ? (
-          <p
-            className={`border px-4 py-3 text-sm leading-7 ${
-              result.paid
-                ? "border-cocoa/15 bg-beige/50 text-cocoa"
-                : result.stored
-                  ? "border-cocoa/15 bg-beige/50 text-cocoa"
-                  : "border-cocoa/15 bg-beige/50 text-ink/70"
-            }`}
+          <div
+            className="space-y-3 border border-cocoa/15 bg-beige/50 px-4 py-4 text-sm leading-7 text-cocoa"
             role="status"
           >
-            {result.message}
-            {result.id ? ` Reference ${result.id.slice(0, 8)}.` : ""}
-          </p>
+            <p>{result.message}</p>
+            {result.id ? (
+              <>
+                <p>
+                  Order ID: <code className="break-all text-xs">{result.id}</code>
+                </p>
+                <p>Short reference for support: {result.id.slice(0, 8).toUpperCase()}.</p>
+                <p>
+                  Payment status: {result.paid ? "Paid" : result.stored ? "Saved — payment pending or incomplete" : "Not saved"}
+                </p>
+                <p>
+                  What happens next: we pack from Bahadurgarh after payment is confirmed. Courier
+                  details follow by SMS or email from the courier when dispatched.
+                </p>
+                <p>
+                  Tracking: save the full order ID, then use{" "}
+                  <a href="/track-order" className="underline decoration-gold underline-offset-4">
+                    Track order
+                  </a>{" "}
+                  with the mobile number you entered here. We email a verification code to the
+                  checkout email — we do not send automated WhatsApp order updates yet.
+                </p>
+                <p>
+                  Support:{" "}
+                  <a href={`mailto:${siteConfig.contactEmail}`} className="underline decoration-gold underline-offset-4">
+                    {siteConfig.contactEmail}
+                  </a>
+                  {isWhatsAppConfigured() ? (
+                    <>
+                      {" "}
+                      or{" "}
+                      <a href={whatsappLink()} className="underline decoration-gold underline-offset-4">
+                        WhatsApp
+                      </a>
+                    </>
+                  ) : null}
+                  .
+                </p>
+              </>
+            ) : null}
+          </div>
         ) : null}
 
         <div className="flex flex-col items-center gap-3">
@@ -414,7 +482,7 @@ export function CheckoutForm() {
         </div>
       </form>
 
-      <aside className="h-fit border border-cocoa/10 bg-white/50 p-5 sm:p-6 lg:sticky lg:top-24">
+      <aside className="h-fit border border-cocoa/10 bg-cream p-5 sm:p-6 lg:sticky lg:top-24">
         <h2 className="font-display text-2xl text-cocoa">Order summary</h2>
         <p className="mt-1 text-xs uppercase tracking-[0.16em] text-gold">{diwaliOffers.label}</p>
         <ul className="mt-6 space-y-4">
