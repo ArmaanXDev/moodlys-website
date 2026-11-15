@@ -56,12 +56,17 @@ export const products: Product[] = [
     flavour: "Vietnamese coffee",
     netWeightGrams: 50,
     mrpPaise: 19900,
-    pricePaise: 14900,
+    pricePaise: 17900,
     currency: "INR",
     sku: "MDLY-SS-50",
     inStock: true,
     fssaiLicense: "20826007001998",
-    packClaims: ["No added sugar (sweetened with maltitol)", "No palm oil", "Premium couverture"],
+    packClaims: [
+      "58% dark chocolate with a distinctive Vietnamese coffee flavour",
+      "No Sugar",
+      "Premium Couverture",
+      "Coffee Infused",
+    ],
     shortDescription:
       "58% dark chocolate with a distinctive Vietnamese coffee flavour.",
     description:

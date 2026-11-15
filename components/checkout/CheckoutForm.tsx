@@ -4,15 +4,17 @@ import { useEffect, useMemo, useState, type InputHTMLAttributes } from "react";
 import Image from "next/image";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button, ButtonLink } from "@/components/ui/Button";
+import { QuantitySelector } from "@/components/ui/QuantitySelector";
 import { getProductById } from "@/lib/config/product";
 import { isPaymentReady, RAZORPAY_CHECKOUT_SCRIPT } from "@/lib/config/payments";
 import { isWhatsAppConfigured, whatsappLink } from "@/lib/config/site";
 import { indiaStates } from "@/lib/india-states";
 import { formatInrFromPaise } from "@/lib/money";
 import { normalizePinCode } from "@/lib/config/shipping";
-import { diwaliOffers } from "@/lib/config/offers";
+import { diwaliOffers, presetBundleTitle } from "@/lib/config/offers";
 import type { OrderSubmitResult, RazorpayCheckoutPayload } from "@/lib/orders";
 import { siteConfig } from "@/lib/config/site";
+import { Reveal } from "@/components/ui/Reveal";
 
 declare global {
   interface Window {
@@ -127,7 +129,7 @@ const empty: FormState = {
 };
 
 export function CheckoutForm() {
-  const { items, totals, hydrated, destinationPin, setDestinationPin, clear } = useCart();
+  const { items, totals, hydrated, destinationPin, setDestinationPin, setQuantity, clear } = useCart();
   const [form, setForm] = useState<FormState>({ ...empty, pin: destinationPin });
   const [errors, setErrors] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -160,7 +162,7 @@ export function CheckoutForm() {
       <div className="py-10">
         <h1 className="font-display text-4xl text-cocoa">Nothing to check out yet.</h1>
         <div className="mt-8">
-          <ButtonLink href="/shop">Return to shop</ButtonLink>
+          <ButtonLink href="/product/study-survivor">Return to shop</ButtonLink>
         </div>
       </div>
     );
@@ -187,15 +189,14 @@ export function CheckoutForm() {
     "",
     ...lines.map(({ product, quantity }) => `${product.name} x ${quantity}`),
     ...totals.bundles.map(
-      (line) =>
-        `${line.count} × ${line.quantity}-bar Diwali offer — ${formatInrFromPaise(line.linePaise)}`,
+      (line) => `${presetBundleTitle(line.quantity)} — ${formatInrFromPaise(line.linePaise)}`,
     ),
     `Subtotal: ${formatInrFromPaise(totals.subtotalPaise)}`,
     totals.savingsPaise > 0 ? `Saved vs MRP: ${formatInrFromPaise(totals.savingsPaise)}` : "",
     totals.deliveryPaise == null
       ? "Delivery: see cart"
       : totals.freeDeliveryApplied
-        ? "Delivery: free (4-bar Diwali offer)"
+        ? "Delivery: free (4+ bars)"
         : `Delivery: ${formatInrFromPaise(totals.deliveryPaise)}`,
     totals.totalPaise == null
       ? `Payable: ${formatInrFromPaise(totals.subtotalPaise)} + delivery`
@@ -215,7 +216,7 @@ export function CheckoutForm() {
     <label className="block text-sm">
       <span className="text-ink/70">{label}</span>
       <input
-        className="mt-2 h-12 w-full border border-cocoa/15 bg-white/50 px-4 text-cocoa outline-none focus:border-gold"
+        className="mt-2 h-12 w-full border border-cocoa/15 bg-cream px-4 text-cocoa outline-none focus:border-gold"
         value={form[key]}
         onChange={(event) => {
           const value = key === "pin" ? normalizePinCode(event.target.value) : event.target.value;
@@ -229,6 +230,7 @@ export function CheckoutForm() {
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+      <Reveal>
       <form
         className="space-y-5"
         onSubmit={async (event) => {
@@ -328,11 +330,20 @@ export function CheckoutForm() {
           }
         }}
       >
-        <h1 className="font-display text-[clamp(2rem,5vw,2.8rem)] text-cocoa">Checkout</h1>
-        <p className="text-sm leading-7 text-ink/70">
-          {isPaymentReady()
-            ? "Enter your details, then pay with Razorpay. The order is marked paid only after Razorpay verifies the payment."
-            : "This checkout saves an enquiry and alerts the team. Online payment is not connected until Razorpay keys are added."}
+        <h1 className="font-display text-[clamp(2rem,5vw,2.8rem)] text-cocoa">Guest checkout</h1>
+        <p className="text-sm leading-7 text-cocoa/75">
+          Accounts are optional — no sign-in before payment. Enter delivery details
+          {isPaymentReady() ? ", then pay securely with Razorpay." : " and submit your enquiry."}{" "}
+          {!isPaymentReady()
+            ? "Online payment is not connected until Razorpay keys are added."
+            : "The order is marked paid only after Razorpay verifies the payment."}
+        </p>
+        <p className="text-sm leading-7 text-cocoa/60">
+          Optional:{" "}
+          <a href="/login?next=/checkout" className="text-gold underline underline-offset-4">
+            Sign in with Google
+          </a>{" "}
+          to save this order to your account history.
         </p>
         {field("name", "Full name", { autoComplete: "name" })}
         {field("mobile", "Mobile number", { inputMode: "tel", autoComplete: "tel" })}
@@ -343,7 +354,7 @@ export function CheckoutForm() {
           <label className="block text-sm">
             <span className="text-ink/70">State</span>
             <select
-              className="mt-2 h-12 w-full border border-cocoa/15 bg-white/50 px-3 text-cocoa outline-none focus:border-gold"
+              className="mt-2 h-12 w-full border border-cocoa/15 bg-cream px-3 text-cocoa outline-none focus:border-gold"
               value={form.state}
               onChange={(event) => setForm((current) => ({ ...current, state: event.target.value }))}
             >
@@ -413,17 +424,25 @@ export function CheckoutForm() {
           )}
         </div>
       </form>
+      </Reveal>
 
-      <aside className="h-fit border border-cocoa/10 bg-white/50 p-5 sm:p-6 lg:sticky lg:top-24">
+      <Reveal delay={80}>
+      <aside className="card-panel h-fit p-5 sm:p-6 lg:sticky lg:top-24">
         <h2 className="font-display text-2xl text-cocoa">Order summary</h2>
         <p className="mt-1 text-xs uppercase tracking-[0.16em] text-gold">{diwaliOffers.label}</p>
         <ul className="mt-6 space-y-4">
           {lines.map(({ product, quantity }) => (
             <li key={product.id} className="flex gap-3">
               <Image src={product.images[0].src} alt="" width={56} height={70} className="h-16 w-12 bg-beige object-contain" />
-              <div className="flex-1 text-sm">
+              <div className="min-w-0 flex-1 text-sm">
                 <p className="text-cocoa">{product.name}</p>
-                <p className="text-ink/55">Qty {quantity}</p>
+                <div className="mt-2">
+                  <QuantitySelector
+                    value={quantity}
+                    onChange={(value) => setQuantity(product.id, value)}
+                    id={`checkout-qty-${product.id}`}
+                  />
+                </div>
               </div>
             </li>
           ))}
@@ -431,9 +450,7 @@ export function CheckoutForm() {
         <dl className="mt-6 space-y-2 border-t border-cocoa/10 pt-4 text-sm">
           {totals.bundles.map((line) => (
             <div key={`${line.quantity}-${line.count}`} className="flex justify-between gap-3">
-              <dt>
-                {line.count} × {line.quantity}-bar offer
-              </dt>
+              <dt>{presetBundleTitle(line.quantity)}</dt>
               <dd>{formatInrFromPaise(line.linePaise)}</dd>
             </div>
           ))}
@@ -467,6 +484,7 @@ export function CheckoutForm() {
           </div>
         </dl>
       </aside>
+      </Reveal>
     </div>
   );
 }

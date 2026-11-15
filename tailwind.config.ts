@@ -9,15 +9,18 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        espresso: "#2B1712",
         cocoa: "#2B1712",
         cream: "#F7F0E5",
-        gold: "#C8A66A",
+        gold: "#C4A574",
         beige: "#E7D7C5",
-        ink: "#241713",
+        ink: "#2B1712",
+        panel: "#EDE4D8",
       },
       fontFamily: {
         display: ["var(--font-display)", "Georgia", "serif"],
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        script: ["var(--font-script)", "cursive"],
       },
       letterSpacing: {
         brand: "0.22em",
@@ -28,7 +31,7 @@ const config: Config = {
       keyframes: {
         "pack-float": {
           "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-10px)" },
+          "50%": { transform: "translateY(-8px)" },
         },
       },
       animation: {

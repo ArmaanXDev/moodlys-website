@@ -6,6 +6,7 @@ import { getUserDisplayName, getUserFirstName } from "@/lib/auth/display-name";
 import { createClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/lib/config/site";
 import type { OrderRow } from "@/lib/orders/display";
+import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "Your account",
@@ -39,6 +40,7 @@ export default async function AccountPage() {
 
   return (
     <div className="container-wide py-16 sm:py-24">
+      <Reveal>
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="eyebrow">Account</p>
@@ -71,6 +73,7 @@ export default async function AccountPage() {
         </p>
         <OrderHistoryList orders={(orders ?? []) as OrderRow[]} />
       </section>
+      </Reveal>
     </div>
   );
 }

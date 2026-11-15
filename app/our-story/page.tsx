@@ -94,8 +94,8 @@ export default function OurStoryPage() {
       </div>
       <div className="mt-10 flex flex-col gap-3 sm:flex-row">
         <ButtonLink href="/shop">Shop Study Survivor</ButtonLink>
-        <ButtonLink href="/#diwali-offers" variant="secondary">
-          Diwali offers
+        <ButtonLink href="/#bundles" variant="secondary">
+          View bundles
         </ButtonLink>
       </div>
     </article>

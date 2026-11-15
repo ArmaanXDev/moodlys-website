@@ -13,7 +13,7 @@ export function PinChecker() {
     <div className="space-y-3">
       <p className="text-sm text-ink/70" role="status">
         {fourBarFree
-          ? "Free delivery on your 4-bar Diwali order. Enter your delivery PIN so we know where to ship."
+          ? "Free delivery on your order (4 or more bars). Enter your delivery PIN so we know where to ship."
           : totals.deliveryLabel}
       </p>
       <label htmlFor="delivery-pin" className="block text-sm text-ink/70">
@@ -33,10 +33,6 @@ export function PinChecker() {
           Enter a valid 6-digit Indian PIN code.
         </p>
       ) : null}
-      <p className="text-xs leading-6 text-ink/50">
-        Packed from Bahadurgarh, Haryana. Delivery is ₹60 for 1–2 bars and ₹80 for 3 or more bars
-        (all India), unless your order qualifies for free 4-bar delivery.
-      </p>
     </div>
   );
 }

@@ -20,7 +20,7 @@ Edit these files only:
 - `lib/config/product.ts` — name, flavour, weight, MRP, images, stock, ingredients, allergens, nutrition, storage
 - `lib/config/offers.ts` — Diwali bundles, campaign dates, free-delivery flag, festive effects toggle
 - `lib/config/site.ts` — tagline, Instagram, contact, WhatsApp (via env)
-- `lib/config/shipping.ts` — Bahadurgarh origin, flat delivery (₹60 for 1–2 bars, ₹80 for 3+), free 4-bar rule
+- `lib/config/shipping.ts` — PIN-based delivery (₹40/₹60), free delivery at 4+ bars
 - `lib/config/payments.ts` — payment provider flag
 
 Prices are stored in **paise** (₹149 = `14900`).

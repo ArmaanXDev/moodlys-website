@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { shippingConfig } from "@/lib/config/shipping";
 import { diwaliOffers } from "@/lib/config/offers";
+import { DELHI_NCR_PIN_PREFIXES, shippingConfig } from "@/lib/config/shipping";
 import { siteConfig } from "@/lib/config/site";
+import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "Shipping policy",
@@ -11,27 +12,23 @@ export const metadata: Metadata = {
 export default function ShippingPolicyPage() {
   return (
     <article className="container-wide max-w-3xl py-12 sm:py-16">
+      <Reveal>
       <h1 className="font-display text-[clamp(2.2rem,6vw,3.4rem)] text-cocoa">Shipping policy</h1>
       <p className="mt-4 text-sm text-ink/55">Last updated: November 2026</p>
       <div className="mt-8 space-y-4 text-sm leading-7 text-ink/75">
         <p>
-          MOODLYS ({siteConfig.legalName}) packs online orders from {shippingConfig.origin.city},{" "}
-          {shippingConfig.origin.state} (PIN {shippingConfig.origin.pin}).
+          MOODLYS ({siteConfig.legalName}) packs online orders for courier delivery across India.
         </p>
         <h2 className="font-display text-xl text-cocoa">Delivery charges</h2>
         <ul className="list-disc space-y-2 pl-5">
           <li>
-            Orders of <strong>1 or 2 bars</strong>: ₹
-            {shippingConfig.deliveryOneOrTwoBarsPaise / 100} delivery (all India).
+            Orders of <strong>fewer than 4 bars</strong>: ₹{shippingConfig.deliveryNcrPaise / 100} or
+            ₹{shippingConfig.deliveryRestOfIndiaPaise / 100} delivery, depending on your 6-digit PIN
+            (₹{shippingConfig.deliveryNcrPaise / 100} when the PIN starts with{" "}
+            {DELHI_NCR_PIN_PREFIXES.join(", ")}).
           </li>
           <li>
-            Orders of <strong>3 or more bars</strong>: ₹
-            {shippingConfig.deliveryThreeOrMoreBarsPaise / 100} delivery (all India).
-          </li>
-          <li>
-            While the Diwali campaign is active, orders that are{" "}
-            <strong>only 4-bar bundles</strong> (4, 8, 12 bars, and so on) qualify for{" "}
-            <strong>free delivery</strong>
+            Orders of <strong>4 or more bars</strong> (₹716+ subtotal): <strong>free delivery</strong>
             {diwaliOffers.freeDeliveryOnFourBarOffer ? "" : " when that offer is enabled on the site"}.
           </li>
         </ul>
@@ -59,6 +56,7 @@ export default function ShippingPolicyPage() {
           .
         </p>
       </div>
+      </Reveal>
     </article>
   );
 }
