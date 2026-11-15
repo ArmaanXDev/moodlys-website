@@ -1,5 +1,4 @@
 import { BrandStory } from "@/components/home/BrandStory";
-import { DiwaliOffers } from "@/components/home/DiwaliOffers";
 import { Faq } from "@/components/home/Faq";
 import { FeaturedProduct } from "@/components/home/FeaturedProduct";
 import { Hero } from "@/components/home/Hero";
@@ -10,7 +9,6 @@ export default function HomePage() {
     <>
       <Hero />
       <FeaturedProduct />
-      <DiwaliOffers />
       <BrandStory />
       <Highlights />
       <Faq />

@@ -58,7 +58,6 @@ export const navigation = [
   { href: "/", label: "Home" },
   { href: "/product/study-survivor", label: "Shop" },
   { href: "/our-story", label: "Our Story" },
-  { href: "/#bundles", label: "Bundles" },
   { href: "/track-order", label: "Track order", signInRequired: true },
   { href: "/wholesale", label: "Wholesale" },
   { href: "/contact", label: "Contact" },
@@ -68,7 +67,6 @@ export const footerNavigation = [
   { href: "/product/study-survivor", label: "Shop" },
   { href: "/our-story", label: "Our Story" },
   { href: "/track-order", label: "Track order", signInRequired: true },
-  { href: "/#bundles", label: "Bundles" },
   { href: "/wholesale", label: "Wholesale Enquiries" },
   { href: "/contact", label: "Contact" },
 ] as const;
