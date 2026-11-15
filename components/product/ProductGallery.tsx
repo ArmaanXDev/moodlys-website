@@ -66,7 +66,7 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
       <button
         type="button"
         onClick={() => setLightboxOpen(true)}
-        className={`group relative w-full bg-cream ${
+        className={`group relative w-full overflow-hidden rounded-2xl border-2 border-gold/45 bg-cream ${
           dualPreview
             ? "grid grid-cols-1 gap-2 py-4 sm:grid-cols-2 sm:gap-3 lg:min-h-[32rem]"
             : "py-6 sm:py-8 lg:min-h-[28rem]"
@@ -105,8 +105,8 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
             key={image.src}
             type="button"
             onClick={() => setActive(index)}
-            className={`min-h-11 border p-1.5 transition-colors ${
-              index === active ? "border-gold" : "border-transparent hover:border-cocoa/20"
+            className={`min-h-11 overflow-hidden rounded-xl border-2 p-1.5 transition-colors ${
+              index === active ? "border-gold" : "border-gold/25 hover:border-gold/55"
             }`}
             aria-label={`Show image ${index + 1}`}
             aria-pressed={index === active}

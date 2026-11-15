@@ -28,16 +28,16 @@ const faqs = [
     a: "50g.",
   },
   {
-    q: "How do the Diwali offers work?",
-    a: `Limited-period launch prices: 1 bar ${formatInrFromPaise(diwaliOffers.bundles[0].pricePaise)}, 2 bars ${formatInrFromPaise(diwaliOffers.bundles[1].pricePaise)}, 4 bars ${formatInrFromPaise(diwaliOffers.bundles[2].pricePaise)}, against MRP ${formatInrFromPaise(diwaliOffers.mrpPaisePerBar)} per bar. Other quantities use those bundles without stacking extra discounts (3 bars = 2-bar + 1-bar price).`,
+    q: "How do bundles work?",
+    a: `₹179 per bar — choose Try Your Mood, Double the Mood, Moodly Trio, or the Study Survivor Bundle (4 bars, ${formatInrFromPaise(diwaliOffers.bundles.find((b) => b.id === "four")!.pricePaise)}, pre-selected by default; MRP ${formatInrFromPaise(diwaliOffers.mrpPaisePerBar)} per bar). Free delivery from 4 bars.`,
   },
   {
     q: "When is delivery free?",
-    a: "Only on the 4-bar Diwali offer (4, 8, 12 bars, and so on) while that rule is enabled. Otherwise delivery is ₹60 for 1–2 bars and ₹80 for 3 or more bars, anywhere in India.",
+    a: "Nationwide free delivery when your cart has 4 or more bars (₹716+). Below that, delivery is ₹40 (Delhi NCR) or ₹60 (rest of India) depending on your delivery PIN at checkout.",
   },
   {
     q: "How can I place an order?",
-    a: "Add Study Survivor to your cart and continue to checkout. Enter your delivery PIN and address. Pay online when Razorpay is enabled, or follow the checkout instructions shown on the page.",
+    a: "Add Study Survivor to your cart and continue to guest checkout — Google sign-in is optional. Enter your delivery PIN and address, then pay online when Razorpay is enabled.",
   },
   {
     q: "How can retailers enquire about wholesale pricing?",

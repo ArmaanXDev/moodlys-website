@@ -1,19 +1,23 @@
+import { UNIT_PRICE_PAISE } from "@/lib/config/offers";
+
 export const shippingConfig = {
-  origin: {
-    city: "Bahadurgarh",
-    state: "Haryana",
-    pin: "124507",
-  },
-  /** Flat delivery in paise (all India). */
-  deliveryOneOrTwoBarsPaise: 6000,
-  deliveryThreeOrMoreBarsPaise: 8000,
+  deliveryNcrPaise: 4000,
+  deliveryRestOfIndiaPaise: 6000,
+  /** Legacy keys for any imports still referencing old names */
+  deliveryOneOrTwoBarsPaise: 4000,
+  deliveryThreeOrMoreBarsPaise: 6000,
   freeDelivery: {
     enabled: true,
-    when: "four-bar-bundle-only" as const,
+    when: "four-or-more-bars" as const,
+    minBars: 4,
+    minSubtotalPaise: UNIT_PRICE_PAISE * 4,
   },
   estimatedDeliveryCopy:
-    "Orders ship from Bahadurgarh, Haryana. Typical delivery is 3–7 working days after dispatch, depending on your location and courier.",
+    "Typical delivery is 3–7 working days after dispatch, depending on your location and courier.",
 } as const;
+
+/** NCR-adjacent PIN prefixes for ₹40 delivery (110 Delhi, 121 Faridabad, etc.). */
+export const DELHI_NCR_PIN_PREFIXES = ["110", "121", "122", "201", "124"] as const;
 
 export function normalizePinCode(value: string) {
   return value.replace(/\D/g, "").slice(0, 6);
@@ -23,17 +27,31 @@ export function isValidIndianPin(value: string) {
   return /^[1-9][0-9]{5}$/.test(normalizePinCode(value));
 }
 
-/** Delivery charge from bar count only (not PIN zones). */
-export function deliveryChargePaise(barCount: number): number {
-  if (barCount <= 0) return 0;
-  if (barCount <= 2) return shippingConfig.deliveryOneOrTwoBarsPaise;
-  return shippingConfig.deliveryThreeOrMoreBarsPaise;
+export function isDelhiNcrPin(value: string) {
+  const pin = normalizePinCode(value);
+  if (!isValidIndianPin(pin)) return false;
+  return DELHI_NCR_PIN_PREFIXES.some((prefix) => pin.startsWith(prefix));
 }
 
-export function deliveryChargeLabel(barCount: number): string {
+export function deliveryChargePaise(barCount: number, destinationPin = ""): number | null {
+  if (barCount <= 0) return 0;
+  if (barCount >= shippingConfig.freeDelivery.minBars) return 0;
+  const pin = normalizePinCode(destinationPin);
+  if (!isValidIndianPin(pin)) return null;
+  if (isDelhiNcrPin(pin)) return shippingConfig.deliveryNcrPaise;
+  return shippingConfig.deliveryRestOfIndiaPaise;
+}
+
+export function deliveryChargeLabel(barCount: number, destinationPin = ""): string {
   if (barCount <= 0) return "Add bars to see delivery.";
-  if (barCount <= 2) {
-    return `Delivery for ${barCount} bar${barCount === 1 ? "" : "s"}: ₹${shippingConfig.deliveryOneOrTwoBarsPaise / 100} (all India).`;
+  if (barCount >= shippingConfig.freeDelivery.minBars) {
+    return "Free delivery";
   }
-  return `Delivery for ${barCount} bars: ₹${shippingConfig.deliveryThreeOrMoreBarsPaise / 100} (all India).`;
+  const pin = normalizePinCode(destinationPin);
+  if (!isValidIndianPin(pin)) {
+    return "Enter your PIN to see delivery.";
+  }
+  const charge = deliveryChargePaise(barCount, destinationPin);
+  if (charge == null) return "Enter your PIN to see delivery.";
+  return `Delivery: ₹${charge / 100}`;
 }

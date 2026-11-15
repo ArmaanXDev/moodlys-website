@@ -12,7 +12,7 @@ import {
 
 export function Footer() {
   return (
-    <footer className="bg-cocoa text-cream">
+    <footer className="border-t border-cream/10 bg-[var(--color-cocoa)] text-cream">
       <div className="container-wide grid gap-12 py-16 md:grid-cols-4">
         <div className="md:col-span-2">
           <Image

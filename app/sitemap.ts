@@ -5,7 +5,6 @@ import { siteConfig } from "@/lib/config/site";
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "",
-    "/shop",
     "/our-story",
     "/contact",
     "/wholesale",

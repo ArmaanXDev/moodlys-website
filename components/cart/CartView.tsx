@@ -8,7 +8,9 @@ import { ButtonLink } from "@/components/ui/Button";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
 import { PinChecker } from "@/components/product/PinChecker";
 import { getProductById } from "@/lib/config/product";
+import { presetBundleTitle } from "@/lib/config/offers";
 import { formatInrFromPaise } from "@/lib/money";
+import { Reveal } from "@/components/ui/Reveal";
 
 export function CartView() {
   const { items, totals, setQuantity, removeItem, hydrated } = useCart();
@@ -19,20 +21,21 @@ export function CartView() {
 
   if (items.length === 0) {
     return (
-      <div className="max-w-lg py-10">
+      <Reveal className="max-w-lg py-10">
         <h1 className="font-display text-4xl text-cocoa">Your cart is quiet.</h1>
         <p className="mt-4 text-ink/70">
-          Study Survivor is waiting when you are. Diwali launch offers live on the homepage.
+          Study Survivor is waiting when you are. Bundle pricing is on the product page.
         </p>
         <div className="mt-8">
-          <ButtonLink href="/shop">Shop chocolate</ButtonLink>
+          <ButtonLink href="/product/study-survivor">Shop chocolate</ButtonLink>
         </div>
-      </div>
+      </Reveal>
     );
   }
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.4fr_0.8fr]">
+      <Reveal>
       <ul className="space-y-6">
         {items.map((item) => {
           const product = getProductById(item.productId);
@@ -50,7 +53,7 @@ export function CartView() {
                 <Link href={`/product/${product.slug}`} className="font-display text-2xl text-cocoa">
                   {product.name}
                 </Link>
-                <p className="mt-1 text-sm text-ink/55">{product.netWeightGrams}g · Diwali launch pricing</p>
+                <p className="mt-1 text-sm text-ink/55">{product.netWeightGrams}g · bundle pricing at checkout</p>
                 <div className="mt-4 flex flex-wrap items-center gap-4">
                   <QuantitySelector
                     value={item.quantity}
@@ -69,14 +72,17 @@ export function CartView() {
           );
         })}
       </ul>
+      </Reveal>
 
-      <aside className="offer-card h-fit border border-cocoa/10 bg-white/50 p-5 sm:p-6 lg:sticky lg:top-24">
+      <Reveal delay={80}>
+      <aside className="offer-card card-panel h-fit p-5 sm:p-6 lg:sticky lg:top-24">
         <h2 className="font-display text-2xl text-cocoa">Summary</h2>
         <dl className="mt-6 space-y-3 text-sm">
           {totals.bundles.map((line) => (
             <div key={`${line.quantity}-${line.count}`} className="flex justify-between gap-4">
               <dt>
-                {line.count} × {line.quantity}-bar offer
+                {line.count > 1 ? `${line.count} × ` : ""}
+                {presetBundleTitle(line.quantity)}
               </dt>
               <dd>{formatInrFromPaise(line.linePaise)}</dd>
             </div>
@@ -119,6 +125,7 @@ export function CartView() {
           </ButtonLink>
         </div>
       </aside>
+      </Reveal>
     </div>
   );
 }

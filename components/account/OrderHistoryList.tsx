@@ -7,7 +7,7 @@ export function OrderHistoryList({ orders }: { orders: OrderRow[] }) {
     return (
       <p className="mt-8 border border-cocoa/10 bg-white/50 px-5 py-8 text-sm text-ink/70">
         No orders linked to this account yet.{" "}
-        <Link href="/shop" className="text-cocoa underline-offset-2 hover:underline">
+        <Link href="/product/study-survivor" className="text-cocoa underline-offset-2 hover:underline">
           Shop Study Survivor
         </Link>
       </p>

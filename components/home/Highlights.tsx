@@ -9,7 +9,7 @@ export function Highlights() {
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {featuredProduct.highlights.map((item, index) => (
           <Reveal key={item.title} delay={index * 70}>
-          <article className="offer-card h-full border border-cocoa/10 bg-white/40 p-6">
+          <article className="offer-card h-full overflow-hidden rounded-2xl border-2 border-gold/40 bg-white/40 p-6">
             <h3 className="font-display text-2xl text-cocoa">{item.title}</h3>
             <p className="mt-3 text-sm leading-7 text-ink/70">{item.body}</p>
           </article>

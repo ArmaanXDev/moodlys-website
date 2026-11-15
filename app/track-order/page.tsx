@@ -6,6 +6,7 @@ import { getUserFirstName } from "@/lib/auth/display-name";
 import { createClient } from "@/lib/supabase/server";
 import { siteConfig } from "@/lib/config/site";
 import type { OrderRow } from "@/lib/orders/display";
+import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "Track your order",
@@ -38,6 +39,7 @@ export default async function TrackOrderPage() {
 
   return (
     <div className="container-wide py-16 sm:py-24">
+      <Reveal>
       <p className="eyebrow">Orders</p>
       <p className="mt-3 text-sm text-gold">Welcome back, {firstName}</p>
       <h1 className="mt-2 font-display text-[clamp(2rem,5vw,3rem)] text-cocoa">Track your order</h1>
@@ -58,10 +60,11 @@ export default async function TrackOrderPage() {
           Account settings
         </Link>
         {" · "}
-        <Link href="/shop" className="text-cocoa underline-offset-2 hover:underline">
+        <Link href="/product/study-survivor" className="text-cocoa underline-offset-2 hover:underline">
           Shop again
         </Link>
       </p>
+      </Reveal>
     </div>
   );
 }

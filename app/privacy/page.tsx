@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/lib/config/site";
+import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "Privacy policy",
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <article className="container-wide max-w-3xl py-12 sm:py-16">
+      <Reveal>
       <h1 className="font-display text-[clamp(2.2rem,6vw,3.4rem)] text-cocoa">Privacy policy</h1>
       <p className="mt-4 text-sm text-ink/55">Last updated: November 2026</p>
       <div className="mt-8 space-y-4 text-sm leading-7 text-ink/75">
@@ -64,6 +66,7 @@ export default function PrivacyPage() {
           .
         </p>
       </div>
+      </Reveal>
     </article>
   );
 }

@@ -38,7 +38,7 @@ export const siteConfig = {
   name: "MOODLYS",
   legalName: "MOODLYS",
   tagline: "Your mood. Your moment.",
-  announcement: "MOODLYS DIWALI SPECIAL — A LITTLE LUXURY, A LITTLE MOOD.",
+  announcement: "STUDY SURVIVOR — NO SUGAR DARK CHOCOLATE",
   description:
     "MOODLYS is a premium Indian chocolate brand built around moods. Study Survivor is 58% dark chocolate with Vietnamese coffee flavour.",
   url: resolvePublicSiteUrl(),
@@ -56,19 +56,19 @@ export const siteConfig = {
 
 export const navigation = [
   { href: "/", label: "Home" },
-  { href: "/shop", label: "Shop" },
+  { href: "/product/study-survivor", label: "Shop" },
   { href: "/our-story", label: "Our Story" },
-  { href: "/#diwali-offers", label: "Diwali Offers" },
+  { href: "/#bundles", label: "Bundles" },
   { href: "/track-order", label: "Track order", signInRequired: true },
   { href: "/wholesale", label: "Wholesale" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
 export const footerNavigation = [
-  { href: "/shop", label: "Shop" },
+  { href: "/product/study-survivor", label: "Shop" },
   { href: "/our-story", label: "Our Story" },
   { href: "/track-order", label: "Track order", signInRequired: true },
-  { href: "/#diwali-offers", label: "Diwali Offers" },
+  { href: "/#bundles", label: "Bundles" },
   { href: "/wholesale", label: "Wholesale Enquiries" },
   { href: "/contact", label: "Contact" },
 ] as const;
@@ -81,7 +81,7 @@ export const policyLinks = [
 ] as const;
 
 export const defaultWhatsAppMessage = `Hello MOODLYS,
-I'd like to ask about Study Survivor, Diwali offers, delivery charges, or wholesale.`;
+I'd like to ask about Study Survivor, bundles, delivery, or wholesale.`;
 
 export function isWhatsAppConfigured() {
   return Boolean(siteConfig.whatsappNumber.trim());

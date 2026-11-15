@@ -2,11 +2,18 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  /** Avoid chunk/HMR issues when previewing dev via ngrok */
+  allowedDevOrigins: ["winter-quality-dad.ngrok-free.dev", "*.ngrok-free.dev"],
   async redirects() {
     return [
       {
         source: "/favicon.ico",
         destination: "/favicon.svg",
+        permanent: false,
+      },
+      {
+        source: "/shop",
+        destination: "/product/study-survivor",
         permanent: false,
       },
     ];

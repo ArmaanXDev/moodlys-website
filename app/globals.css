@@ -1,9 +1,17 @@
+@import "@fontsource/dancing-script/400.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
   color-scheme: light;
+  --font-script: "Dancing Script", cursive;
+  --color-cream: #f7f0e5;
+  --color-cocoa: #2b1712;
+  --color-espresso: #2b1712;
+  --color-gold: #c4a574;
+  --color-panel: #ede4d8;
 }
 
 html {
@@ -39,7 +47,64 @@ body {
   }
 
   .display {
-    @apply font-display font-medium tracking-tight text-cocoa;
+    @apply font-display font-medium tracking-[-0.02em] text-cocoa;
+  }
+
+  h1 {
+    @apply font-display tracking-[-0.02em] text-cocoa;
+  }
+
+  .bg-editorial {
+    background: linear-gradient(
+      165deg,
+      var(--color-cream) 0%,
+      color-mix(in srgb, var(--color-panel) 40%, var(--color-cream)) 45%,
+      var(--color-cream) 100%
+    );
+  }
+
+  .hero-editorial-noise::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.35;
+    background-image: radial-gradient(circle at 20% 30%, rgba(196, 165, 116, 0.12), transparent 45%),
+      radial-gradient(circle at 80% 70%, rgba(59, 42, 35, 0.06), transparent 40%);
+    pointer-events: none;
+  }
+
+  .hero-home-pack {
+    background: linear-gradient(180deg, #ebe5dd 0%, #e2dbd2 100%);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  }
+
+  .accordion-panel {
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .accordion-panel-open {
+    grid-template-rows: 1fr;
+  }
+
+  .btn-luxury {
+    @apply motion-safe:transition-[transform,box-shadow] motion-safe:duration-[250ms] motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-md;
+  }
+
+  .script-accent {
+    @apply font-script text-[1.35rem] leading-snug text-gold sm:text-[1.5rem];
+  }
+
+  .section-title {
+    @apply font-display text-[clamp(2rem,5vw,3.2rem)] leading-tight tracking-[-0.02em] text-cocoa;
+  }
+
+  .card-panel {
+    @apply border border-cocoa/10 bg-panel/80;
+  }
+
+  .section-pad {
+    @apply py-16 sm:py-20 lg:py-28;
   }
 }
 
@@ -398,6 +463,12 @@ body {
 
   .page-enter {
     animation: none;
+  }
+
+  .accordion-panel,
+  .accordion-panel-open {
+    transition: none;
+    grid-template-rows: 1fr;
   }
 
   .mobile-drawer-backdrop,

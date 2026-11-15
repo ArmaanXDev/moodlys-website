@@ -139,24 +139,6 @@ async function handleOrderPost(request: Request) {
     console.error("Order auth lookup failed:", error);
   }
 
-  if (!userId) {
-    return NextResponse.json(
-      {
-        ok: false,
-        stored: false,
-        emailed: false,
-        whatsapped: false,
-        sheeted: false,
-        paid: false,
-        razorpay: null,
-        id: null,
-        message: "Sign in to place an order.",
-        errors: ["Authentication required."],
-      } satisfies OrderSubmitResult,
-      { status: 401 },
-    );
-  }
-
   const totals = calculateTotals(input.items, products, input.pin);
   const lines: OrderLine[] = input.items.flatMap((item) => {
     const product = products.find((entry) => entry.id === item.productId);

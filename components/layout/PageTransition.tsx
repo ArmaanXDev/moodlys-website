@@ -10,5 +10,5 @@ export function PageTransition({ children }: { children: ReactNode }) {
     window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
   }, [pathname]);
 
-  return <div>{children}</div>;
+  return <div key={pathname}>{children}</div>;
 }
