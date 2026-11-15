@@ -10,7 +10,7 @@ import { IngredientsNutritionAccordion } from "@/components/product/IngredientsN
 import { BundleSelectionContext } from "@/components/product/BundleSelectionContext";
 import { useBundleSelection } from "@/components/product/useBundleSelection";
 import type { Product } from "@/lib/config/product";
-import { diwaliOffers } from "@/lib/config/offers";
+import { diwaliOffers, type BundleOffer } from "@/lib/config/offers";
 import { formatInrFromPaise } from "@/lib/money";
 
 const PRESET_BUNDLES = diwaliOffers.bundles;
@@ -23,7 +23,7 @@ const bundleCardActive =
 
 export function ProductBuyBox({ product }: { product: Product }) {
   const router = useRouter();
-  const { addItem } = useCart();
+  const { addItem, setQuantity, items } = useCart();
   const contextSelection = useContext(BundleSelectionContext);
   const localSelection = useBundleSelection();
   const {
@@ -49,6 +49,18 @@ export function ProductBuyBox({ product }: { product: Product }) {
     router.push("/checkout");
   };
 
+  const selectPresetAndCheckout = (bundle: BundleOffer) => {
+    if (!product.inStock) return;
+    setSelectedId(bundle.id);
+    const inCart = items.some((item) => item.productId === product.id);
+    if (inCart) {
+      setQuantity(product.id, bundle.quantity);
+    } else {
+      addItem(product.id, bundle.quantity);
+    }
+    router.push("/checkout");
+  };
+
   return (
     <div className="space-y-6">
       <fieldset className="space-y-3">
@@ -68,7 +80,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
                   name="bundle"
                   className="sr-only"
                   checked={active}
-                  onChange={() => setSelectedId(bundle.id)}
+                  onChange={() => selectPresetAndCheckout(bundle)}
                 />
                 {bundle.id === "four" ? (
                   <span className="inline-flex w-fit rounded-full border border-gold bg-gold/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">
