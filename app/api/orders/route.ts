@@ -1,4 +1,4 @@
-import { after, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { calculateTotals, clampQuantity, type CartItem } from "@/lib/cart";
 import { products } from "@/lib/config/product";
 import { isRazorpayServerReady, paymentConfig } from "@/lib/config/payments";
@@ -6,14 +6,8 @@ import { normalizePinCode } from "@/lib/config/shipping";
 import { indiaStates } from "@/lib/india-states";
 import { createAdminClient, isOrdersDatabaseConfigured } from "@/lib/supabase/admin";
 import { createClient as createAuthClient } from "@/lib/supabase/server";
-import {
-  appendOrderSheet,
-  emailOrderAlert,
-  emailOrderConfirmationToCustomer,
-  whatsappOrderAlert,
-  whatsappOrderConfirmationToCustomer,
-} from "@/lib/orders-notify";
-import { persistCustomerWhatsappWamid } from "@/lib/orders/persist-whatsapp";
+import { deferServerTask } from "@/lib/defer-server-task";
+import { runOrderNotifications } from "@/lib/orders/run-notifications";
 import { getRazorpay, razorpayPublicKey } from "@/lib/razorpay";
 import type {
   CheckoutEnquiryInput,
@@ -269,34 +263,7 @@ async function handleOrderPost(request: Request) {
   const customerEmailKind =
     paymentMethod === "cod" ? ("placed_cod" as const) : ("placed_razorpay" as const);
 
-  after(async () => {
-    try {
-      await emailOrderConfirmationToCustomer(order, customerEmailKind);
-    } catch (error) {
-      console.error("Customer order confirmation email failed:", error);
-    }
-    try {
-      const wa = await whatsappOrderConfirmationToCustomer(order, customerEmailKind);
-      if (wa.messageId) await persistCustomerWhatsappWamid(order.id, wa.messageId);
-    } catch (error) {
-      console.error("Customer order confirmation WhatsApp failed:", error);
-    }
-    try {
-      await emailOrderAlert(order);
-    } catch (error) {
-      console.error("Order email alert failed:", error);
-    }
-    try {
-      await whatsappOrderAlert(order);
-    } catch (error) {
-      console.error("Order WhatsApp alert failed:", error);
-    }
-    try {
-      await appendOrderSheet(order);
-    } catch (error) {
-      console.error("Order sheet webhook failed:", error);
-    }
-  });
+  deferServerTask(() => runOrderNotifications(order, customerEmailKind));
 
   const parts =
     paymentMethod === "cod"

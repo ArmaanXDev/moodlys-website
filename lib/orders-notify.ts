@@ -297,6 +297,13 @@ function whatsappApiCredentials() {
   return { token, phoneNumberId };
 }
 
+/** Safe subset for diagnostic routes (no token values). */
+export function whatsappApiCredentialsCheck() {
+  const creds = whatsappApiCredentials();
+  if (!creds) return null;
+  return { phoneNumberId: creds.phoneNumberId, tokenSet: true as const };
+}
+
 function normalizeIndianWhatsAppNumber(mobile: string) {
   const digits = mobile.replace(/\D/g, "");
   if (digits.length === 10 && /^[6-9]/.test(digits)) return `91${digits}`;
@@ -304,22 +311,32 @@ function normalizeIndianWhatsAppNumber(mobile: string) {
   return null;
 }
 
+export type WhatsAppSendResult = {
+  ok: boolean;
+  messageId: string | null;
+  status?: number;
+  error?: string;
+};
+
 async function sendWhatsAppCloudMessage(
   to: string,
   inner: Record<string, unknown>,
   logLabel: string,
-): Promise<{ ok: boolean; messageId: string | null }> {
+): Promise<WhatsAppSendResult> {
   const creds = whatsappApiCredentials();
   if (!creds) {
     console.error(`WhatsApp ${logLabel} skipped: missing access token or phone number ID.`);
-    return { ok: false, messageId: null };
+    return { ok: false, messageId: null, error: "missing_credentials" };
   }
 
   const recipient = to.replace(/\D/g, "");
   if (!recipient) {
     console.error(`WhatsApp ${logLabel} skipped: empty recipient.`);
-    return { ok: false, messageId: null };
+    return { ok: false, messageId: null, error: "empty_recipient" };
   }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20_000);
 
   const response = await fetch(`https://graph.facebook.com/v21.0/${creds.phoneNumberId}/messages`, {
     method: "POST",
@@ -332,11 +349,12 @@ async function sendWhatsAppCloudMessage(
       to: recipient,
       ...inner,
     }),
-  });
+    signal: controller.signal,
+  }).finally(() => clearTimeout(timeout));
   const detail = await response.text();
   if (!response.ok) {
     console.error(`WhatsApp ${logLabel} failed (${response.status}):`, detail);
-    return { ok: false, messageId: null };
+    return { ok: false, messageId: null, status: response.status, error: detail.slice(0, 500) };
   }
   try {
     const json = JSON.parse(detail) as { messages?: Array<{ id?: string }> };
@@ -346,38 +364,60 @@ async function sendWhatsAppCloudMessage(
   }
 }
 
-function fourBodyTemplate(templateName: string, language: string, parameters: string[]) {
-  return {
+/** Meta template body vars: single line, no tabs; trim length. */
+function sanitizeTemplateParam(text: string) {
+  return text.replace(/\s+/g, " ").trim().slice(0, 200);
+}
+
+function parseTemplateParamCount(envValue: string | undefined, templateName: string) {
+  const fromEnv = envValue?.trim();
+  if (fromEnv === "3" || fromEnv === "4") return Number(fromEnv);
+  if (/^jaspers_market/i.test(templateName)) return 3;
+  return 4;
+}
+
+function whatsappBodyTemplate(templateName: string, language: string, parameters: string[]) {
+  const payload: Record<string, unknown> = {
     type: "template" as const,
     template: {
       name: templateName,
       language: { code: language },
+    },
+  };
+  if (parameters.length > 0) {
+    payload.template = {
+      ...(payload.template as object),
       components: [
         {
           type: "body",
           parameters: parameters.map((text) => ({
             type: "text",
-            text: text.slice(0, 200),
+            text: sanitizeTemplateParam(text),
           })),
         },
       ],
-    },
-  };
-}
-
-function whatsappOwnerTemplatePayload(order: StoredOrder): Record<string, unknown> {
-  const templateName = process.env.WHATSAPP_TEMPLATE_NAME?.trim() || "hello_world";
-  const language = whatsappTemplateLanguage(templateName);
-  if (templateName === "hello_world") {
-    return {
-      type: "template",
-      template: {
-        name: templateName,
-        language: { code: language },
-      },
     };
   }
-  return fourBodyTemplate(templateName, language, [
+  return payload;
+}
+
+function helloWorldTemplatePayload() {
+  return whatsappBodyTemplate("hello_world", "en_US", []);
+}
+
+function whatsappOwnerTemplatePayload(order: StoredOrder): Record<string, unknown> | null {
+  const templateName = process.env.WHATSAPP_TEMPLATE_NAME?.trim();
+  if (!templateName || templateName === "hello_world") return null;
+  const language = whatsappTemplateLanguage(templateName);
+  const count = parseTemplateParamCount(process.env.WHATSAPP_TEMPLATE_PARAM_COUNT, templateName);
+  if (count === 3) {
+    return whatsappBodyTemplate(templateName, language, [
+      order.customer_name,
+      order.id.slice(0, 8).toUpperCase(),
+      `${payableLabel(order)} · ${itemsSummary(order)}`,
+    ]);
+  }
+  return whatsappBodyTemplate(templateName, language, [
     order.customer_name,
     itemsSummary(order),
     payableLabel(order),
@@ -436,8 +476,20 @@ function customerWhatsAppTemplatePayload(
   const payable = payableLabel(order);
   const items = itemsSummary(order);
   const statusLine = customerWhatsAppStatusMessage(order, kind);
+  const count = parseTemplateParamCount(
+    process.env.WHATSAPP_CUSTOMER_TEMPLATE_PARAM_COUNT,
+    templateName,
+  );
 
-  return fourBodyTemplate(templateName, language, [
+  if (count === 3) {
+    return whatsappBodyTemplate(templateName, language, [
+      firstName,
+      order.id.slice(0, 8).toUpperCase(),
+      `${payable} · ${items}`,
+    ]);
+  }
+
+  return whatsappBodyTemplate(templateName, language, [
     firstName,
     statusLine,
     items,
@@ -482,12 +534,19 @@ export async function whatsappOrderConfirmationToCustomer(
 
   const templatePayload = customerWhatsAppTemplatePayload(order, kind);
   if (templatePayload) {
-    return sendWhatsAppCloudMessage(to, templatePayload, "customer confirmation");
+    const primary = await sendWhatsAppCloudMessage(to, templatePayload, "customer confirmation");
+    if (primary.ok) return primary;
+    console.warn("Customer WhatsApp template failed, trying hello_world.", primary.error);
+    const hello = await sendWhatsAppCloudMessage(to, helloWorldTemplatePayload(), "customer hello_world");
+    if (hello.ok) return hello;
+  } else {
+    console.warn(
+      "WhatsApp customer template not configured (set WHATSAPP_CUSTOMER_TEMPLATE_NAME). Trying hello_world.",
+    );
+    const hello = await sendWhatsAppCloudMessage(to, helloWorldTemplatePayload(), "customer hello_world");
+    if (hello.ok) return hello;
   }
 
-  console.warn(
-    "WhatsApp customer template not configured (set WHATSAPP_CUSTOMER_TEMPLATE_NAME). Trying session text message.",
-  );
   return sendWhatsAppCloudMessage(
     to,
     {
@@ -516,9 +575,15 @@ export async function whatsappOrderAlert(order: StoredOrder): Promise<boolean> {
     return false;
   }
 
-  const templatePayload = whatsappOwnerTemplatePayload(order);
-  const first = await sendWhatsAppCloudMessage(to, templatePayload, "owner alert");
-  if (first.ok) return true;
+  const customPayload = whatsappOwnerTemplatePayload(order);
+  if (customPayload) {
+    const custom = await sendWhatsAppCloudMessage(to, customPayload, "owner alert");
+    if (custom.ok) return true;
+    console.warn("Owner WhatsApp custom template failed, trying hello_world.");
+  }
+
+  const hello = await sendWhatsAppCloudMessage(to, helloWorldTemplatePayload(), "owner hello_world");
+  if (hello.ok) return true;
 
   const fallback = await sendWhatsAppCloudMessage(
     to,
@@ -526,9 +591,27 @@ export async function whatsappOrderAlert(order: StoredOrder): Promise<boolean> {
       type: "text",
       text: { preview_url: false, body: orderAlertText(order) },
     },
-    "owner alert",
+    "owner alert text",
   );
   return fallback.ok;
+}
+
+/** Sends a template ping (diagnostics). Does not use real order data. */
+export async function whatsappDiagnosticPing(
+  toDigits: string,
+  templateName?: string,
+): Promise<WhatsAppSendResult> {
+  const name = templateName?.trim() || "hello_world";
+  if (name === "hello_world") {
+    return sendWhatsAppCloudMessage(toDigits, helloWorldTemplatePayload(), "diagnostic");
+  }
+  const language = whatsappTemplateLanguage(name, process.env.WHATSAPP_CUSTOMER_TEMPLATE_LANG);
+  const count = parseTemplateParamCount(process.env.WHATSAPP_CUSTOMER_TEMPLATE_PARAM_COUNT, name);
+  const sample =
+    count === 3
+      ? ["Armaan", "TEST1234", "₹716 · Study Survivor x 4"]
+      : ["Armaan", "COD test ping from MOODLYS.", "Study Survivor x 4", "₹716 · Rohtak, Haryana"];
+  return sendWhatsAppCloudMessage(toDigits, whatsappBodyTemplate(name, language, sample), "diagnostic");
 }
 
 export async function appendOrderSheet(order: StoredOrder): Promise<boolean> {
