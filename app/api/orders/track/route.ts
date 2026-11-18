@@ -1,0 +1,88 @@
+import { NextResponse } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { orderMatchesGuestProof, normalizeOrderReference, isFullUuid } from "@/lib/orders/lookup";
+import { orderStatusLabel } from "@/lib/orders/display";
+import { fulfillmentStatusLabel } from "@/lib/orders/fulfillment";
+import type { StoredOrder } from "@/lib/orders";
+
+function asString(value: unknown) {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+export async function POST(request: Request) {
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ ok: false, message: "Invalid request." }, { status: 400 });
+  }
+
+  const reference = normalizeOrderReference(asString(body.reference));
+  const email = asString(body.email).toLowerCase();
+  const mobile = asString(body.mobile).replace(/\D/g, "").slice(-10);
+
+  if (reference.length < 8) {
+    return NextResponse.json({ ok: false, message: "Enter your 8-character order reference." }, { status: 400 });
+  }
+  if (!email && mobile.length !== 10) {
+    return NextResponse.json(
+      { ok: false, message: "Enter the email or mobile number used at checkout." },
+      { status: 400 },
+    );
+  }
+
+  const supabase = createAdminClient();
+  if (!supabase) {
+    return NextResponse.json({ ok: false, message: "Order lookup is unavailable." }, { status: 503 });
+  }
+
+  let query = supabase
+    .from("orders")
+    .select(
+      "id, status, fulfillment_status, shipped_at, tracking_ref, whatsapp_delivery_status, customer_name, email, mobile, subtotal_paise, total_paise, delivery_label, items, created_at, payment_provider",
+    );
+
+  if (isFullUuid(reference)) {
+    query = query.eq("id", reference);
+  } else {
+    query = query.ilike("id", `${reference.toLowerCase()}%`);
+  }
+
+  const { data, error } = await query.limit(5);
+
+  if (error || !data?.length) {
+    return NextResponse.json({
+      ok: false,
+      message: "No order found for that reference. Check the ref in your confirmation email.",
+    });
+  }
+
+  const order = data.find((row) =>
+    orderMatchesGuestProof(row as StoredOrder, email, mobile),
+  ) as StoredOrder | undefined;
+
+  if (!order) {
+    return NextResponse.json({
+      ok: false,
+      message: "Reference not found for that email or mobile. Use the details from checkout.",
+    });
+  }
+
+  return NextResponse.json({
+    ok: true,
+    order: {
+      id: order.id,
+      ref: order.id.slice(0, 8).toUpperCase(),
+      createdAt: order.created_at,
+      paymentStatus: orderStatusLabel(order.status),
+      fulfillmentStatus: fulfillmentStatusLabel(order.fulfillment_status ?? null) ?? "Processing",
+      shippedAt: order.shipped_at,
+      trackingRef: order.tracking_ref,
+      whatsappDelivery: order.whatsapp_delivery_status,
+      deliveryLabel: order.delivery_label,
+      items: order.items,
+      totalPaise: order.total_paise,
+      subtotalPaise: order.subtotal_paise,
+    },
+  });
+}

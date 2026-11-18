@@ -50,11 +50,19 @@ export type WhatsAppWebhookPayload = {
   }>;
 };
 
-/** Log delivery / inbound events for Vercel log search (whatsapp webhook). */
-export function logWhatsAppWebhookEvents(payload: WhatsAppWebhookPayload) {
+export type WhatsAppWebhookStatusEvent = {
+  wamid: string;
+  status: string;
+  recipientId?: string;
+  error?: { code?: number; message?: string };
+};
+
+/** Log delivery / inbound events; returns status rows for DB updates. */
+export function logWhatsAppWebhookEvents(payload: WhatsAppWebhookPayload): WhatsAppWebhookStatusEvent[] {
+  const statusEvents: WhatsAppWebhookStatusEvent[] = [];
   if (payload.object && payload.object !== "whatsapp_business_account") {
     console.log("[whatsapp webhook] ignored object:", payload.object);
-    return;
+    return statusEvents;
   }
 
   for (const entry of payload.entry ?? []) {
@@ -75,6 +83,14 @@ export function logWhatsAppWebhookEvents(payload: WhatsAppWebhookPayload) {
             error: err ? { code: err.code, message: err.message ?? err.title } : null,
           }),
         );
+        if (status.id && status.status) {
+          statusEvents.push({
+            wamid: status.id,
+            status: status.status,
+            recipientId: status.recipient_id,
+            error: err ? { code: err.code, message: err.message ?? err.title } : undefined,
+          });
+        }
       }
 
       for (const message of value.messages ?? []) {
@@ -91,4 +107,5 @@ export function logWhatsAppWebhookEvents(payload: WhatsAppWebhookPayload) {
       }
     }
   }
+  return statusEvents;
 }

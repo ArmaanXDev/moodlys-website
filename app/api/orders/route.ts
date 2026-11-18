@@ -13,6 +13,7 @@ import {
   whatsappOrderAlert,
   whatsappOrderConfirmationToCustomer,
 } from "@/lib/orders-notify";
+import { persistCustomerWhatsappWamid } from "@/lib/orders/persist-whatsapp";
 import { getRazorpay, razorpayPublicKey } from "@/lib/razorpay";
 import type {
   CheckoutEnquiryInput,
@@ -275,7 +276,8 @@ async function handleOrderPost(request: Request) {
       console.error("Customer order confirmation email failed:", error);
     }
     try {
-      await whatsappOrderConfirmationToCustomer(order, customerEmailKind);
+      const wa = await whatsappOrderConfirmationToCustomer(order, customerEmailKind);
+      if (wa.messageId) await persistCustomerWhatsappWamid(order.id, wa.messageId);
     } catch (error) {
       console.error("Customer order confirmation WhatsApp failed:", error);
     }

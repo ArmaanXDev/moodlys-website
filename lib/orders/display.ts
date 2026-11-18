@@ -19,6 +19,7 @@ export type OrderRow = {
   id: string;
   created_at: string;
   status: string;
+  fulfillment_status?: string | null;
   subtotal_paise: number;
   total_paise: number | null;
   delivery_label: string | null;
