@@ -15,6 +15,17 @@ function payableLabel(order: StoredOrder) {
   return formatInrFromPaise(order.total_paise);
 }
 
+function isCodOrder(order: StoredOrder) {
+  return order.payment_provider === "cod";
+}
+
+function orderAlertKind(order: StoredOrder): "paid" | "cod" | "pending_razorpay" | "enquiry" {
+  if (order.status === "paid") return "paid";
+  if (isCodOrder(order)) return "cod";
+  if (order.status === "pending_payment") return "pending_razorpay";
+  return "enquiry";
+}
+
 export function orderSheetPayload(order: StoredOrder) {
   return {
     id: order.id,
@@ -38,8 +49,133 @@ export function orderSheetPayload(order: StoredOrder) {
           : formatInrFromPaise(order.delivery_paise),
     payable: payableLabel(order),
     deliveryNote: order.delivery_label,
-    payment: order.status === "paid" ? "paid" : "not taken",
+    payment:
+      order.status === "paid"
+        ? "paid"
+        : isCodOrder(order)
+          ? "cod"
+          : order.status === "pending_payment"
+            ? "pending"
+            : "not taken",
   };
+}
+
+export type OrderCustomerEmailKind = "placed_cod" | "placed_razorpay" | "paid";
+
+function customerOrderEmailContent(order: StoredOrder, kind: OrderCustomerEmailKind) {
+  const ref = order.id.slice(0, 8).toUpperCase();
+  const payable = payableLabel(order);
+  const lines = order.items.map((item) => `  · ${item.name} × ${item.quantity}`).join("\n");
+  const address = `${order.address}, ${order.city}, ${order.state} ${order.pin}`;
+
+  if (kind === "placed_cod") {
+    return {
+      subject: `Your MOODLYS order is placed — ref ${ref}`,
+      text: [
+        `Hi ${order.customer_name.split(" ")[0] || order.customer_name},`,
+        "",
+        "Thank you — we've received your order.",
+        "",
+        `Reference: ${order.id}`,
+        `Payment: Cash on Delivery (pay when your pack arrives)`,
+        "",
+        "Items:",
+        lines,
+        "",
+        `Total: ${payable}`,
+        `Delivery: ${order.delivery_label}`,
+        "",
+        `Ship to: ${address}`,
+        "",
+        "We'll confirm dispatch by email or WhatsApp when your Study Survivor pack is on its way.",
+        "",
+        `Questions? Reply to this email or write to ${siteConfig.contactEmail}.`,
+        "",
+        `— ${siteConfig.name}`,
+        siteConfig.url,
+      ].join("\n"),
+    };
+  }
+
+  if (kind === "placed_razorpay") {
+    return {
+      subject: `We received your MOODLYS order — ref ${ref}`,
+      text: [
+        `Hi ${order.customer_name.split(" ")[0] || order.customer_name},`,
+        "",
+        "We've saved your order. Complete payment in the Razorpay window (or return to checkout if you closed it).",
+        "",
+        `Reference: ${order.id}`,
+        "",
+        "Items:",
+        lines,
+        "",
+        `Total: ${payable}`,
+        `Delivery: ${order.delivery_label}`,
+        "",
+        `Ship to: ${address}`,
+        "",
+        "Your order is marked paid only after Razorpay confirms payment. If you already paid, you can ignore this note — a confirmation will follow shortly.",
+        "",
+        `Need help? ${siteConfig.contactEmail}`,
+        "",
+        `— ${siteConfig.name}`,
+        siteConfig.url,
+      ].join("\n"),
+    };
+  }
+
+  return {
+    subject: `Payment confirmed — your MOODLYS order ref ${ref}`,
+    text: [
+      `Hi ${order.customer_name.split(" ")[0] || order.customer_name},`,
+      "",
+      "Your payment is confirmed and your order is in our queue.",
+      "",
+      `Reference: ${order.id}`,
+      "",
+      "Items:",
+      lines,
+      "",
+      `Total paid: ${payable}`,
+      `Delivery: ${order.delivery_label}`,
+      "",
+      `Ship to: ${address}`,
+      "",
+      "We'll email or WhatsApp you when your pack ships.",
+      "",
+      `Questions? ${siteConfig.contactEmail}`,
+      "",
+      `— ${siteConfig.name}`,
+      siteConfig.url,
+    ].join("\n"),
+  };
+}
+
+/** Customer-facing order confirmation (same Resend key as team alerts). */
+export async function emailOrderConfirmationToCustomer(
+  order: StoredOrder,
+  kind: OrderCustomerEmailKind,
+): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const to = order.email.trim().toLowerCase();
+  if (!apiKey || !to) return false;
+
+  const from = getResendFromAddress();
+  const resend = new Resend(apiKey);
+  const { subject, text } = customerOrderEmailContent(order, kind);
+  const { data, error } = await resend.emails.send({
+    from,
+    to: [to],
+    replyTo: siteConfig.contactEmail,
+    subject,
+    text,
+  });
+  if (error || !data?.id) {
+    console.error("Resend customer order email failed:", error?.message ?? "no message id");
+    return false;
+  }
+  return true;
 }
 
 export async function emailOrderAlert(order: StoredOrder): Promise<boolean> {
@@ -50,15 +186,29 @@ export async function emailOrderAlert(order: StoredOrder): Promise<boolean> {
   const from = getResendFromAddress();
   const resend = new Resend(apiKey);
   const payable = payableLabel(order);
-  const paid = order.status === "paid";
+  const kind = orderAlertKind(order);
+  const subjectTag =
+    kind === "paid"
+      ? "PAID order"
+      : kind === "cod"
+        ? "COD order"
+        : kind === "pending_razorpay"
+          ? "awaiting Razorpay"
+          : "enquiry";
+  const intro =
+    kind === "paid"
+      ? "Razorpay payment verified. Fulfil this order."
+      : kind === "cod"
+        ? "Cash on Delivery order placed. Collect payment on delivery and fulfil this order."
+        : kind === "pending_razorpay"
+          ? "Checkout saved — customer has not paid yet (Razorpay pending)."
+          : "New MOODLYS checkout enquiry. This is not a paid order.";
   const { data, error } = await resend.emails.send({
     from,
     to,
-    subject: `MOODLYS ${paid ? "PAID order" : "enquiry"} ${order.id.slice(0, 8)} — ${order.customer_name} — ${payable}`,
+    subject: `MOODLYS ${subjectTag} ${order.id.slice(0, 8)} — ${order.customer_name} — ${payable}`,
     text: [
-      paid
-        ? "Razorpay payment verified. Fulfil this order."
-        : "New MOODLYS checkout enquiry. This is not a paid order.",
+      intro,
       "",
       `ID: ${order.id}`,
       `Status: ${order.status}`,
@@ -82,8 +232,17 @@ export async function emailOrderAlert(order: StoredOrder): Promise<boolean> {
 }
 
 function orderAlertText(order: StoredOrder) {
+  const kind = orderAlertKind(order);
+  const headline =
+    kind === "paid"
+      ? "MOODLYS PAID order"
+      : kind === "cod"
+        ? "MOODLYS COD order"
+        : kind === "pending_razorpay"
+          ? "MOODLYS order (Razorpay pending)"
+          : "MOODLYS enquiry (not a paid order)";
   return [
-    order.status === "paid" ? "MOODLYS PAID order" : "MOODLYS enquiry (not a paid order)",
+    headline,
     `ID: ${order.id.slice(0, 8)}`,
     `${order.customer_name} · ${order.mobile}`,
     itemsSummary(order),
@@ -92,91 +251,228 @@ function orderAlertText(order: StoredOrder) {
   ].join("\n");
 }
 
+export type OrderCustomerWhatsAppKind = OrderCustomerEmailKind;
+
 /** Meta rejects some language codes for built-in templates (e.g. hello_world needs en_US). */
-function whatsappTemplateLanguage(templateName: string) {
-  const configured = process.env.WHATSAPP_TEMPLATE_LANG?.trim();
+function whatsappTemplateLanguage(templateName: string, langEnv?: string) {
+  const configured = langEnv?.trim() || process.env.WHATSAPP_TEMPLATE_LANG?.trim();
   if (templateName === "hello_world") return "en_US";
   return configured || "en_US";
 }
 
-function whatsappTemplatePayload(order: StoredOrder): Record<string, unknown> {
-  const templateName = process.env.WHATSAPP_TEMPLATE_NAME?.trim() || "hello_world";
-  const language = whatsappTemplateLanguage(templateName);
-  const base: Record<string, unknown> = {
-    type: "template",
+function whatsappApiCredentials() {
+  const token = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
+  if (!token || !phoneNumberId) return null;
+  return { token, phoneNumberId };
+}
+
+function normalizeIndianWhatsAppNumber(mobile: string) {
+  const digits = mobile.replace(/\D/g, "");
+  if (digits.length === 10 && /^[6-9]/.test(digits)) return `91${digits}`;
+  if (digits.length === 12 && digits.startsWith("91") && /^91[6-9]/.test(digits)) return digits;
+  return null;
+}
+
+async function sendWhatsAppCloudMessage(
+  to: string,
+  inner: Record<string, unknown>,
+  logLabel: string,
+): Promise<boolean> {
+  const creds = whatsappApiCredentials();
+  if (!creds) {
+    console.error(`WhatsApp ${logLabel} skipped: missing access token or phone number ID.`);
+    return false;
+  }
+
+  const recipient = to.replace(/\D/g, "");
+  if (!recipient) {
+    console.error(`WhatsApp ${logLabel} skipped: empty recipient.`);
+    return false;
+  }
+
+  const response = await fetch(`https://graph.facebook.com/v21.0/${creds.phoneNumberId}/messages`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${creds.token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      messaging_product: "whatsapp",
+      to: recipient,
+      ...inner,
+    }),
+  });
+  const detail = await response.text();
+  if (!response.ok) {
+    console.error(`WhatsApp ${logLabel} failed (${response.status}):`, detail);
+    return false;
+  }
+  return true;
+}
+
+function fourBodyTemplate(templateName: string, language: string, parameters: string[]) {
+  return {
+    type: "template" as const,
     template: {
       name: templateName,
       language: { code: language },
-    },
-  };
-
-  if (templateName !== "hello_world") {
-    base.template = {
-      ...(base.template as object),
       components: [
         {
           type: "body",
-          parameters: [
-            { type: "text", text: order.customer_name.slice(0, 200) },
-            { type: "text", text: itemsSummary(order).slice(0, 200) },
-            { type: "text", text: payableLabel(order).slice(0, 200) },
-            { type: "text", text: order.pin.slice(0, 200) },
-          ],
+          parameters: parameters.map((text) => ({
+            type: "text",
+            text: text.slice(0, 200),
+          })),
         },
       ],
+    },
+  };
+}
+
+function whatsappOwnerTemplatePayload(order: StoredOrder): Record<string, unknown> {
+  const templateName = process.env.WHATSAPP_TEMPLATE_NAME?.trim() || "hello_world";
+  const language = whatsappTemplateLanguage(templateName);
+  if (templateName === "hello_world") {
+    return {
+      type: "template",
+      template: {
+        name: templateName,
+        language: { code: language },
+      },
     };
   }
+  return fourBodyTemplate(templateName, language, [
+    order.customer_name,
+    itemsSummary(order),
+    payableLabel(order),
+    order.pin,
+  ]);
+}
 
-  return base;
+/** Meta template {{2}} — status line (keep under 200 chars; ref included). */
+function customerWhatsAppStatusMessage(order: StoredOrder, kind: OrderCustomerWhatsAppKind) {
+  const ref = order.id.slice(0, 8).toUpperCase();
+  const payable = payableLabel(order);
+  if (kind === "paid") {
+    return `✅ Payment confirmed — thank you. Your MOODLYS order is in our queue. Ref ${ref}.`;
+  }
+  if (kind === "placed_cod") {
+    return `📦 Order confirmed · Cash on Delivery. Pay ${payable} to the courier on arrival. Ref ${ref}.`;
+  }
+  return `🛒 Your cart is saved — complete checkout at moodlys.com/checkout (${payable}). Ref ${ref}.`;
+}
+
+function customerWhatsAppTemplatePayload(
+  order: StoredOrder,
+  kind: OrderCustomerWhatsAppKind,
+): Record<string, unknown> | null {
+  const templateName =
+    process.env.WHATSAPP_CUSTOMER_TEMPLATE_NAME?.trim() ||
+    process.env.WHATSAPP_TEMPLATE_NAME?.trim() ||
+    "";
+  if (!templateName || templateName === "hello_world") {
+    return null;
+  }
+  const language = whatsappTemplateLanguage(
+    templateName,
+    process.env.WHATSAPP_CUSTOMER_TEMPLATE_LANG,
+  );
+  const firstName = order.customer_name.split(" ")[0] || order.customer_name;
+  const payable = payableLabel(order);
+  const items = itemsSummary(order);
+  const statusLine = customerWhatsAppStatusMessage(order, kind);
+
+  return fourBodyTemplate(templateName, language, [
+    firstName,
+    statusLine,
+    items,
+    `${payable} · ${order.city}, ${order.state}`,
+  ]);
+}
+
+function customerWhatsAppText(order: StoredOrder, kind: OrderCustomerWhatsAppKind) {
+  const firstName = order.customer_name.split(" ")[0] || order.customer_name;
+  const payable = payableLabel(order);
+  const statusLine = customerWhatsAppStatusMessage(order, kind);
+  const lines = [
+    `Hi ${firstName},`,
+    "",
+    statusLine,
+    "",
+    `Items: ${itemsSummary(order)}`,
+    `Total: ${payable}`,
+    `Delivery: ${order.delivery_label}`,
+    "",
+    "We'll message you when your pack ships.",
+    "",
+    `Questions? WhatsApp or email ${siteConfig.contactEmail}.`,
+    siteConfig.url,
+  ];
+  return lines.join("\n");
+}
+
+/**
+ * Customer order confirmation on WhatsApp (checkout mobile).
+ * Only {{1}}–{{4}} are sent from here; greeting, labels, and footer are fixed in the Meta-approved template (see .env.example).
+ */
+export async function whatsappOrderConfirmationToCustomer(
+  order: StoredOrder,
+  kind: OrderCustomerWhatsAppKind,
+): Promise<boolean> {
+  const to = normalizeIndianWhatsAppNumber(order.mobile);
+  if (!to) {
+    console.error("WhatsApp customer confirmation skipped: invalid Indian mobile on order.");
+    return false;
+  }
+
+  const templatePayload = customerWhatsAppTemplatePayload(order, kind);
+  if (templatePayload) {
+    return sendWhatsAppCloudMessage(to, templatePayload, "customer confirmation");
+  }
+
+  console.warn(
+    "WhatsApp customer template not configured (set WHATSAPP_CUSTOMER_TEMPLATE_NAME). Trying session text message.",
+  );
+  return sendWhatsAppCloudMessage(
+    to,
+    {
+      type: "text",
+      text: { preview_url: false, body: customerWhatsAppText(order, kind) },
+    },
+    "customer confirmation",
+  );
 }
 
 export async function whatsappOrderAlert(order: StoredOrder): Promise<boolean> {
-  const token = process.env.WHATSAPP_ACCESS_TOKEN?.trim();
-  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim();
   const to = (process.env.WHATSAPP_ALERT_TO || process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(
     /\D/g,
     "",
   );
-  if (!token || !phoneNumberId || !to) {
-    console.error("WhatsApp order alert skipped: missing token, phone number ID, or alert recipient.");
+  if (!to) {
+    console.error("WhatsApp order alert skipped: missing WHATSAPP_ALERT_TO.");
     return false;
   }
 
-  const send = async (payload: Record<string, unknown>) => {
-    const response = await fetch(`https://graph.facebook.com/v21.0/${phoneNumberId}/messages`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
-    const detail = await response.text();
-    if (!response.ok) {
-      console.error(`WhatsApp order alert failed (${response.status}):`, detail);
-      return false;
-    }
+  const templatePayload = whatsappOwnerTemplatePayload(order);
+  if (
+    await sendWhatsAppCloudMessage(
+      to,
+      templatePayload,
+      "owner alert",
+    )
+  ) {
     return true;
-  };
+  }
 
-  const baseMessage = {
-    messaging_product: "whatsapp",
+  return sendWhatsAppCloudMessage(
     to,
-  };
-
-  // Business-initiated alerts must use an approved template (free text only works in the 24h reply window).
-  const templatePayload = {
-    ...baseMessage,
-    ...whatsappTemplatePayload(order),
-  };
-  if (await send(templatePayload)) return true;
-
-  const textPayload = {
-    ...baseMessage,
-    type: "text",
-    text: { preview_url: false, body: orderAlertText(order) },
-  };
-  return send(textPayload);
+    {
+      type: "text",
+      text: { preview_url: false, body: orderAlertText(order) },
+    },
+    "owner alert",
+  );
 }
 
 export async function appendOrderSheet(order: StoredOrder): Promise<boolean> {

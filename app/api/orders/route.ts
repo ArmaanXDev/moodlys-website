@@ -6,7 +6,13 @@ import { normalizePinCode } from "@/lib/config/shipping";
 import { indiaStates } from "@/lib/india-states";
 import { createAdminClient, isOrdersDatabaseConfigured } from "@/lib/supabase/admin";
 import { createClient as createAuthClient } from "@/lib/supabase/server";
-import { appendOrderSheet, emailOrderAlert, whatsappOrderAlert } from "@/lib/orders-notify";
+import {
+  appendOrderSheet,
+  emailOrderAlert,
+  emailOrderConfirmationToCustomer,
+  whatsappOrderAlert,
+  whatsappOrderConfirmationToCustomer,
+} from "@/lib/orders-notify";
 import { getRazorpay, razorpayPublicKey } from "@/lib/razorpay";
 import type {
   CheckoutEnquiryInput,
@@ -194,7 +200,7 @@ async function handleOrderPost(request: Request) {
   const { data, error } = await supabase
     .from("orders")
     .insert({
-      status: paymentMethod === "cod" ? "enquiry" : canCharge ? "pending_payment" : "enquiry",
+      status: paymentMethod === "cod" ? "pending_payment" : canCharge ? "pending_payment" : "enquiry",
       source: "checkout",
       user_id: userId,
       customer_name: input.name,
@@ -215,7 +221,7 @@ async function handleOrderPost(request: Request) {
       payment_provider: paymentMethod === "cod" ? "cod" : canCharge ? "razorpay" : paymentConfig.provider,
     })
     .select(
-      "id, status, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at",
+      "id, status, payment_provider, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at",
     )
     .single();
 
@@ -259,7 +265,20 @@ async function handleOrderPost(request: Request) {
     }
   }
 
+  const customerEmailKind =
+    paymentMethod === "cod" ? ("placed_cod" as const) : ("placed_razorpay" as const);
+
   after(async () => {
+    try {
+      await emailOrderConfirmationToCustomer(order, customerEmailKind);
+    } catch (error) {
+      console.error("Customer order confirmation email failed:", error);
+    }
+    try {
+      await whatsappOrderConfirmationToCustomer(order, customerEmailKind);
+    } catch (error) {
+      console.error("Customer order confirmation WhatsApp failed:", error);
+    }
     try {
       await emailOrderAlert(order);
     } catch (error) {
@@ -280,7 +299,7 @@ async function handleOrderPost(request: Request) {
   const parts =
     paymentMethod === "cod"
       ? [
-          "Order placed with Cash on Delivery. Pay when your package arrives — we'll confirm by email or SMS.",
+          "Order placed with Cash on Delivery. Pay when your package arrives — we'll confirm by email or WhatsApp.",
         ]
       : [
           razorpay

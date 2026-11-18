@@ -162,12 +162,46 @@ export function CheckoutForm() {
 
   if (!hydrated) return <p className="px-4 py-10 text-sm text-ink/50">Loading checkout…</p>;
 
-  if (items.length === 0) {
+  const orderJustPlaced = Boolean(result?.ok && result.stored);
+
+  if (items.length === 0 && !orderJustPlaced) {
     return (
       <div className="py-10">
         <h1 className="font-display text-4xl text-cocoa">Nothing to check out yet.</h1>
         <div className="mt-8">
           <ButtonLink href="/product/study-survivor">Return to shop</ButtonLink>
+        </div>
+      </div>
+    );
+  }
+
+  if (orderJustPlaced && items.length === 0 && result) {
+    const ref = result.id ? result.id.slice(0, 8).toUpperCase() : null;
+    const paidOnline = Boolean(result.paid);
+    const headline = paidOnline ? "Payment confirmed." : "Order placed.";
+    const followUp = paidOnline
+      ? "We've emailed your payment confirmation. We'll notify you when your pack ships."
+      : "We've emailed you a confirmation if your address was valid.";
+    return (
+      <div className="mx-auto max-w-lg py-10">
+        <h1 className="font-display text-4xl text-cocoa">{headline}</h1>
+        <p className="mt-4 text-sm leading-relaxed text-ink/75" role="status">
+          {result.message}
+          {ref ? ` Reference ${ref}.` : ""}
+        </p>
+        <p className="mt-3 text-sm text-ink/60">
+          {followUp} Need help?{" "}
+          <a href={`mailto:${siteConfig.contactEmail}`} className="text-gold underline underline-offset-4">
+            {siteConfig.contactEmail}
+          </a>
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <ButtonLink href="/product/study-survivor">Continue shopping</ButtonLink>
+          {result.id ? (
+            <ButtonLink href={`/account`} variant="secondary">
+              View orders
+            </ButtonLink>
+          ) : null}
         </div>
       </div>
     );
