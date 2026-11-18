@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient as createAuthClient } from "@/lib/supabase/server";
-import { emailOrderAlert, whatsappOrderAlert } from "@/lib/orders-notify";
+import {
+  emailOrderAlert,
+  emailOrderConfirmationToCustomer,
+  whatsappOrderAlert,
+  whatsappOrderConfirmationToCustomer,
+} from "@/lib/orders-notify";
 import { verifyRazorpaySignature } from "@/lib/razorpay";
 import type { StoredOrder } from "@/lib/orders";
 
@@ -42,7 +47,7 @@ export async function POST(request: Request) {
   const { data: existing } = await supabase
     .from("orders")
     .select(
-      "id, status, user_id, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at, razorpay_order_id",
+      "id, status, payment_provider, user_id, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at, razorpay_order_id",
     )
     .eq("id", moodlysId)
     .maybeSingle();
@@ -87,7 +92,7 @@ export async function POST(request: Request) {
     })
     .eq("id", moodlysId)
     .select(
-      "id, status, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at",
+      "id, status, payment_provider, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at",
     )
     .single();
 
@@ -100,6 +105,16 @@ export async function POST(request: Request) {
   }
 
   const order = data as StoredOrder;
+  try {
+    await emailOrderConfirmationToCustomer(order, "paid");
+  } catch {
+    /* paid confirmation optional */
+  }
+  try {
+    await whatsappOrderConfirmationToCustomer(order, "paid");
+  } catch {
+    /* paid confirmation optional */
+  }
   try {
     await emailOrderAlert(order);
   } catch {

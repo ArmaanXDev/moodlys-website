@@ -77,7 +77,7 @@ Checkout POSTs to `/api/orders`. Totals are recalculated on the server. Rows are
 5. Create a [Resend](https://resend.com) API key. Set `RESEND_API_KEY` and `ORDER_ALERT_EMAIL=officialmoodlys@gmail.com`. Verify **moodlys.com** in Resend and set `ORDER_ALERT_FROM` to e.g. `MOODLYS <hello@moodlys.com>`. Until the domain is verified, use the default sender `onboarding@resend.dev` and Resend may only deliver to the email on your Resend account.
 6. Run `supabase/migrations/003_form_enquiries.sql` so wholesale and contact forms are stored in `form_enquiries`.
 7. In Supabase Table Editor, open `orders` → Export CSV for Excel. Or connect Zapier/Make to `ORDER_SHEET_WEBHOOK_URL` so each enquiry appends a Google Sheet row (then File → Download Excel).
-8. WhatsApp owner alerts: Meta Developer App → WhatsApp → copy **Phone number ID** and a permanent **access token** into `WHATSAPP_PHONE_NUMBER_ID` and `WHATSAPP_ACCESS_TOKEN`. Add your number as a test recipient. Optional: approve a template named in `WHATSAPP_TEMPLATE_NAME` with four body variables (name, items, payable, PIN). `wa.me` on checkout is still the customer draft, not this owner ping.
+8. WhatsApp: Meta Developer App → **Phone number ID** + **access token** → env vars. Owner alerts: `WHATSAPP_TEMPLATE_NAME`. Customer confirmations: copy the full template **body from `.env.example` into Meta Business Manager** (static text + `{{1}}`–`{{4}}`). The website only supplies the four variables; it does not change Hello, Items:, or the footer unless you update the template in Meta and redeploy is not required for that—only re-approval in Meta.
 
 Without those env vars, checkout stays honest: the form validates, but nothing is stored or emailed.
 
