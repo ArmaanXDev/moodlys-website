@@ -4,6 +4,7 @@ export function needsSupabaseSessionRefresh(pathname: string) {
   if (pathname === "/auth/oauth" || pathname === "/auth/callback") {
     return false;
   }
+  if (pathname === "/api/whatsapp/webhook") return false;
   if (pathname.startsWith("/api/")) return true;
   return pathname === "/login" || pathname === "/account" || pathname === "/track-order";
 }
