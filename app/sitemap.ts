@@ -1,11 +1,17 @@
 import type { MetadataRoute } from "next";
+import { journalPosts } from "@/lib/content/journal";
 import { products } from "@/lib/config/product";
 import { siteConfig } from "@/lib/config/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "",
+    "/shop",
     "/our-story",
+    "/exam-study-snacks",
+    "/chocolate-gifts",
+    "/journal",
+    ...journalPosts.map((post) => `/journal/${post.slug}`),
     "/contact",
     "/wholesale",
     "/shipping-policy",

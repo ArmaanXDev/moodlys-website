@@ -129,9 +129,7 @@ export function Header({ welcome }: { welcome?: ReactNode }) {
               width={brandWordmark.header.width}
               height={brandWordmark.header.height}
               sizes="(max-width: 640px) 114px, 143px"
-              quality={95}
               className="h-8 w-auto max-w-[9.5rem] sm:h-10 sm:max-w-[11rem]"
-              priority
             />
           </Link>
 

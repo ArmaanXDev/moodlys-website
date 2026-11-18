@@ -17,12 +17,15 @@ export function Hero() {
           <p className="text-[11px] uppercase tracking-[0.24em] text-gold sm:text-xs">
             Welcome to {siteConfig.name}
           </p>
-          <p className="mt-4 text-[11px] uppercase tracking-[0.28em] text-cream/70 sm:text-xs sm:tracking-[0.32em]">
+          <h1 className="mt-5 font-display text-[clamp(2rem,5.2vw,3.25rem)] leading-[1.12] tracking-[-0.02em] text-cream">
+            No-Sugar Dark Chocolate for Every Mood
+          </h1>
+          <p className="mt-4 font-display text-lg leading-snug text-cream/90 sm:text-xl">
+            Every Mood Deserves Its Own Chocolate.
+          </p>
+          <p className="mt-3 text-[11px] uppercase tracking-[0.28em] text-cream/70 sm:text-xs sm:tracking-[0.32em]">
             {siteConfig.tagline}
           </p>
-          <h1 className="mt-5 font-display text-[clamp(2rem,5.2vw,3.25rem)] leading-[1.12] tracking-[-0.02em] text-cream">
-            Every Mood Deserves Its Own Chocolate.
-          </h1>
           <div className="mt-5 max-w-md space-y-2.5 text-sm leading-6 text-cream">
             <p>
               Meet MOODLYS Study Survivor — 58% dark chocolate with a distinctive Vietnamese coffee
@@ -34,7 +37,7 @@ export function Hero() {
           </div>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <ButtonLink
-              href="/product/study-survivor"
+              href="/shop"
               variant="gold"
               className="btn-luxury w-full sm:w-auto"
             >
@@ -62,7 +65,7 @@ export function Hero() {
               height={968}
               priority
               className="h-auto w-full rounded-xl"
-              sizes="(max-width: 640px) 92vw, (max-width: 1024px) 336px, 368px"
+              sizes="(max-width: 640px) 320px, (max-width: 1024px) 336px, 368px"
             />
           </div>
         </Reveal>

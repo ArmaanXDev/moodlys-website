@@ -4,7 +4,9 @@ import { ProductDetailView } from "@/components/product/ProductDetailView";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getProductBySlug, products } from "@/lib/config/product";
 import { siteConfig } from "@/lib/config/site";
-import { diwaliOffers } from "@/lib/config/offers";
+import { buildFaqPageSchema, getProductFaqs } from "@/lib/content/faqs";
+import { absoluteUrl } from "@/lib/seo/social";
+import { shippingConfig } from "@/lib/config/shipping";
 
 type Params = { slug: string };
 
@@ -20,11 +22,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = getProductBySlug(slug);
   if (!product) return { title: "Product" };
+  const seoTitle = `${product.name} | No Sugar Dark Chocolate`;
   return {
-    title: product.name,
-    description: product.shortDescription,
+    title: seoTitle,
+    description: `${product.shortDescription} 50g bar from ₹${product.pricePaise / 100}. Shop bundles with free delivery on 4+ bars.`,
     openGraph: {
-      title: `${product.name} — ${siteConfig.name}`,
+      title: seoTitle,
       description: product.shortDescription,
       images: [{ url: product.images[0].src, alt: product.images[0].alt }],
     },
@@ -35,8 +38,8 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const { slug } = await params;
   const product = getProductBySlug(slug);
   if (!product) notFound();
-  const fourBar =
-    diwaliOffers.bundles.find((bundle) => bundle.id === "four") ?? diwaliOffers.bundles[2];
+  const productFaqs = getProductFaqs();
+  const productUrl = absoluteUrl(`/product/${product.slug}`);
 
   return (
     <section className="container-wide pb-24 py-10 sm:py-12 lg:pb-12 lg:py-20">
@@ -48,19 +51,45 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           description: product.shortDescription,
           sku: product.sku,
           brand: { "@type": "Brand", name: siteConfig.name },
-          image: product.images.map((image) => `${siteConfig.url}${image.src}`),
+          image: product.images.map((image) => absoluteUrl(image.src)),
           offers: {
             "@type": "Offer",
             priceCurrency: product.currency,
-            price: (fourBar.pricePaise / 100).toFixed(2),
+            price: (product.pricePaise / 100).toFixed(2),
             availability: product.inStock
               ? "https://schema.org/InStock"
               : "https://schema.org/OutOfStock",
-            url: `${siteConfig.url}/product/${product.slug}`,
+            url: productUrl,
+            shippingDetails: {
+              "@type": "OfferShippingDetails",
+              shippingDestination: { "@type": "DefinedRegion", addressCountry: "IN" },
+              deliveryTime: {
+                "@type": "ShippingDeliveryTime",
+                description: shippingConfig.estimatedDeliveryCopy,
+              },
+            },
+            description: `Free delivery on orders of 4 or more bars (₹716+). Zone shipping below 4 bars.`,
           },
         }}
       />
-      <ProductDetailView product={product} titleAs="h1" />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+            { "@type": "ListItem", position: 2, name: "Shop", item: absoluteUrl("/shop") },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: product.name,
+              item: productUrl,
+            },
+          ],
+        }}
+      />
+      <JsonLd data={buildFaqPageSchema(productFaqs)} />
+      <ProductDetailView product={product} titleAs="h1" productFaqs={productFaqs} />
     </section>
   );
 }
