@@ -1,4 +1,5 @@
-import { after, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
+import { deferServerTask } from "@/lib/defer-server-task";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notifyOrderShipped } from "@/lib/orders-notify";
 import { persistCustomerWhatsappWamid } from "@/lib/orders/persist-whatsapp";
@@ -94,7 +95,7 @@ export async function POST(request: Request) {
     tracking_ref: trackingRef || order.tracking_ref || null,
   };
 
-  after(async () => {
+  deferServerTask(async () => {
     try {
       const wa = await notifyOrderShipped(shippedOrder, trackingRef);
       if (wa.messageId) {
