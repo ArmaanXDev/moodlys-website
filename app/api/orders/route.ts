@@ -184,13 +184,17 @@ async function handleOrderPost(request: Request) {
     } satisfies OrderSubmitResult);
   }
 
+  const paymentMethod = body.paymentMethod === "cod" ? "cod" : "razorpay";
   const canCharge =
-    isRazorpayServerReady() && totals.totalPaise != null && totals.totalPaise > 0;
+    paymentMethod !== "cod" &&
+    isRazorpayServerReady() &&
+    totals.totalPaise != null &&
+    totals.totalPaise > 0;
 
   const { data, error } = await supabase
     .from("orders")
     .insert({
-      status: canCharge ? "pending_payment" : "enquiry",
+      status: paymentMethod === "cod" ? "enquiry" : canCharge ? "pending_payment" : "enquiry",
       source: "checkout",
       user_id: userId,
       customer_name: input.name,
@@ -208,7 +212,7 @@ async function handleOrderPost(request: Request) {
       total_paise: totals.totalPaise,
       delivery_label: totals.deliveryLabel,
       free_delivery_applied: totals.freeDeliveryApplied,
-      payment_provider: canCharge ? "razorpay" : paymentConfig.provider,
+      payment_provider: paymentMethod === "cod" ? "cod" : canCharge ? "razorpay" : paymentConfig.provider,
     })
     .select(
       "id, status, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at",
@@ -273,12 +277,17 @@ async function handleOrderPost(request: Request) {
     }
   });
 
-  const parts = [
-    razorpay
-      ? "Enquiry saved. Complete Razorpay checkout to pay. This is not marked paid until Razorpay confirms."
-      : "Enquiry saved in the orders database. This is not a paid order.",
-  ];
-  if (!razorpay && isRazorpayServerReady() && totals.totalPaise == null) {
+  const parts =
+    paymentMethod === "cod"
+      ? [
+          "Order placed with Cash on Delivery. Pay when your package arrives — we'll confirm by email or SMS.",
+        ]
+      : [
+          razorpay
+            ? "Complete Razorpay checkout to pay. This is not marked paid until Razorpay confirms."
+            : "Enquiry saved in the orders database. This is not a paid order.",
+        ];
+  if (paymentMethod !== "cod" && !razorpay && isRazorpayServerReady() && totals.totalPaise == null) {
     parts.push("Payment was not started because delivery is not quoted yet. Enter a valid PIN.");
   }
   parts.push("The team is being notified in the background.");

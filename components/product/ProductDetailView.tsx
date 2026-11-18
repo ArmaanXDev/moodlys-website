@@ -3,15 +3,20 @@ import { PinChecker } from "@/components/product/PinChecker";
 import { ProductBuyBox } from "@/components/product/ProductBuyBox";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductPurchaseShell } from "@/components/product/ProductPurchaseShell";
+import { FaqAccordion } from "@/components/faq/FaqAccordion";
 import { Reveal } from "@/components/ui/Reveal";
+import type { FaqItem } from "@/lib/content/faqs";
 import type { Product } from "@/lib/config/product";
+import { formatInrFromPaise } from "@/lib/money";
 
 export function ProductDetailView({
   product,
   titleAs = "h2",
+  productFaqs = [],
 }: {
   product: Product;
   titleAs?: "h1" | "h2";
+  productFaqs?: FaqItem[];
 }) {
   const Title = titleAs;
   return (
@@ -26,6 +31,13 @@ export function ProductDetailView({
             {product.name}
           </Title>
           <p className="script-accent mt-2">Made for late nights</p>
+          <p className="mt-3 text-sm leading-6 text-cocoa/75">
+            {product.cocoaPercent}% cocoa · {product.netWeightGrams}g · No Sugar · from{" "}
+            {formatInrFromPaise(product.pricePaise)} per bar · Free delivery on 4+ bars
+          </p>
+          <p className="mt-2 text-xs text-cocoa/60">
+            FSSAI licence {product.fssaiLicense} · Marketer: {product.collectionLabel}
+          </p>
           <p className="mt-4 max-w-md text-sm font-light leading-7 text-cocoa/80 sm:text-base sm:leading-8">
             {product.description}
           </p>
@@ -47,6 +59,14 @@ export function ProductDetailView({
           <div className="mt-10">
             <PinChecker />
           </div>
+          {productFaqs.length > 0 ? (
+            <div className="mt-14">
+              <h2 className="font-display text-2xl text-cocoa">Common questions</h2>
+              <div className="mt-6">
+                <FaqAccordion items={productFaqs} defaultOpen={null} />
+              </div>
+            </div>
+          ) : null}
         </div>
       </Reveal>
     </div>

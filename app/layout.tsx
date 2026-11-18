@@ -8,6 +8,7 @@ import { SiteShell } from "@/components/layout/SiteShell";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { brandWordmark } from "@/lib/brand/wordmark";
 import { siteConfig } from "@/lib/config/site";
+import { defaultOpenGraphImage } from "@/lib/seo/social";
 
 const display = Cormorant_Garamond({
   subsets: ["latin"],
@@ -23,28 +24,24 @@ const sans = Outfit({
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: `${siteConfig.name} — ${siteConfig.tagline}`,
+    default: siteConfig.seoTitle,
     template: `%s — ${siteConfig.name}`,
   },
   description: siteConfig.description,
   openGraph: {
-    title: `${siteConfig.name} — Chocolate for Every Mood.`,
+    title: siteConfig.seoTitle,
     description: siteConfig.description,
     url: siteConfig.url,
     siteName: siteConfig.name,
     locale: "en_IN",
     type: "website",
-    images: [
-      {
-        url: brandWordmark.openGraph,
-        alt: "MOODLYS",
-      },
-    ],
+    images: [defaultOpenGraphImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: siteConfig.name,
+    title: siteConfig.seoTitle,
     description: siteConfig.description,
+    images: [defaultOpenGraphImage.url],
   },
   icons: {
     icon: [{ url: "/favicon.svg", type: "image/svg+xml" }],
@@ -60,10 +57,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <JsonLd
           data={{
             "@context": "https://schema.org",
-            "@type": "Brand",
+            "@type": "Organization",
             name: siteConfig.name,
-            slogan: siteConfig.tagline,
+            legalName: siteConfig.legalName,
             url: siteConfig.url,
+            logo: `${siteConfig.url}${brandWordmark.header.src}`,
+            email: siteConfig.contactEmail,
+            slogan: siteConfig.tagline,
             sameAs: [siteConfig.instagramUrl],
           }}
         />

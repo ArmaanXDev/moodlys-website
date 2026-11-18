@@ -1,11 +1,9 @@
 /** Routes that need Supabase cookie refresh / getUser in middleware. */
 export function needsSupabaseSessionRefresh(pathname: string) {
+  // OAuth handshake stores PKCE verifier in cookies; refresh here can clear it before exchange.
+  if (pathname === "/auth/oauth" || pathname === "/auth/callback") {
+    return false;
+  }
   if (pathname.startsWith("/api/")) return true;
-  if (pathname.startsWith("/auth/")) return true;
-  return (
-    pathname === "/login" ||
-    pathname === "/account" ||
-    pathname === "/checkout" ||
-    pathname === "/track-order"
-  );
+  return pathname === "/login" || pathname === "/account" || pathname === "/track-order";
 }

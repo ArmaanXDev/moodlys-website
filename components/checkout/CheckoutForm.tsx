@@ -1,20 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useState, type InputHTMLAttributes } from "react";
-import Image from "next/image";
+import { useEffect, useState } from "react";
+import type { InputHTMLAttributes, Dispatch, SetStateAction } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { QuantitySelector } from "@/components/ui/QuantitySelector";
 import { getProductById } from "@/lib/config/product";
 import { isPaymentReady, RAZORPAY_CHECKOUT_SCRIPT } from "@/lib/config/payments";
 import { isWhatsAppConfigured, whatsappLink } from "@/lib/config/site";
 import { indiaStates } from "@/lib/india-states";
 import { formatInrFromPaise } from "@/lib/money";
 import { normalizePinCode } from "@/lib/config/shipping";
-import { diwaliOffers, presetBundleTitle } from "@/lib/config/offers";
+import { presetBundleTitle } from "@/lib/config/offers";
 import type { OrderSubmitResult, RazorpayCheckoutPayload } from "@/lib/orders";
 import { siteConfig } from "@/lib/config/site";
-import { Reveal } from "@/components/ui/Reveal";
+import { CheckoutOrderSummary } from "@/components/checkout/CheckoutOrderSummary";
+import {
+  PaymentMethodPicker,
+  type CheckoutPaymentMethod,
+} from "@/components/checkout/PaymentMethodPicker";
 
 declare global {
   interface Window {
@@ -109,7 +112,8 @@ async function startRazorpayPay(input: {
 }
 
 type FormState = {
-  name: string;
+  firstName: string;
+  lastName: string;
   mobile: string;
   email: string;
   address: string;
@@ -119,7 +123,8 @@ type FormState = {
 };
 
 const empty: FormState = {
-  name: "",
+  firstName: "",
+  lastName: "",
   mobile: "",
   email: "",
   address: "",
@@ -129,11 +134,15 @@ const empty: FormState = {
 };
 
 export function CheckoutForm() {
-  const { items, totals, hydrated, destinationPin, setDestinationPin, setQuantity, clear } = useCart();
+  const { items, totals, hydrated, destinationPin, setDestinationPin, clear } = useCart();
   const [form, setForm] = useState<FormState>({ ...empty, pin: destinationPin });
+  const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentMethod>("razorpay");
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<OrderSubmitResult | null>(null);
+
+  const fullName = `${form.firstName} ${form.lastName}`.trim();
 
   useEffect(() => {
     setForm((current) => (current.pin ? current : { ...current, pin: destinationPin }));
@@ -143,19 +152,15 @@ export function CheckoutForm() {
     if (isPaymentReady()) void loadRazorpayScript();
   }, []);
 
-  const lines = useMemo(
-    () =>
-      items
-        .map((item) => {
-          const product = getProductById(item.productId);
-          if (!product) return null;
-          return { product, quantity: item.quantity };
-        })
-        .filter((line): line is NonNullable<typeof line> => Boolean(line)),
-    [items],
-  );
+  const lines = items
+    .map((item) => {
+      const product = getProductById(item.productId);
+      if (!product) return null;
+      return { product, quantity: item.quantity };
+    })
+    .filter((line): line is NonNullable<typeof line> => Boolean(line));
 
-  if (!hydrated) return <p className="text-sm text-ink/50">Loading checkout…</p>;
+  if (!hydrated) return <p className="px-4 py-10 text-sm text-ink/50">Loading checkout…</p>;
 
   if (items.length === 0) {
     return (
@@ -170,7 +175,7 @@ export function CheckoutForm() {
 
   const validate = () => {
     const next: string[] = [];
-    if (form.name.trim().length < 2) next.push("Enter your name.");
+    if (fullName.length < 2) next.push("Enter your first and last name.");
     if (!/^[6-9]\d{9}$/.test(form.mobile)) next.push("Enter a valid 10-digit Indian mobile number.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) next.push("Enter a valid email.");
     if (form.address.trim().length < 8) next.push("Enter house number and street.");
@@ -202,7 +207,7 @@ export function CheckoutForm() {
       ? `Payable: ${formatInrFromPaise(totals.subtotalPaise)} + delivery`
       : `Payable: ${formatInrFromPaise(totals.totalPaise)}`,
     "",
-    `Name: ${form.name}`,
+    `Name: ${fullName}`,
     `Mobile: ${form.mobile}`,
     `Email: ${form.email}`,
     `Address: ${form.address}, ${form.city}, ${form.state} ${form.pin}`,
@@ -216,7 +221,7 @@ export function CheckoutForm() {
     <label className="block text-sm">
       <span className="text-ink/70">{label}</span>
       <input
-        className="mt-2 h-12 w-full border border-cocoa/15 bg-cream px-4 text-cocoa outline-none focus:border-gold"
+        className="mt-2 h-11 w-full rounded-md border border-cocoa/15 bg-white px-3 text-cocoa shadow-sm outline-none transition-colors focus:border-gold focus:ring-1 focus:ring-gold/30"
         value={form[key]}
         onChange={(event) => {
           const value = key === "pin" ? normalizePinCode(event.target.value) : event.target.value;
@@ -228,11 +233,23 @@ export function CheckoutForm() {
     </label>
   );
 
+  const payLabel =
+    paymentMethod === "cod"
+      ? totals.totalPaise != null
+        ? `Place order · ${formatInrFromPaise(totals.totalPaise)} COD`
+        : "Place order (COD)"
+      : isPaymentReady() && totals.totalPaise != null
+        ? `Pay ${formatInrFromPaise(totals.totalPaise)}`
+        : isPaymentReady()
+          ? "Pay now"
+          : isWhatsAppConfigured()
+            ? "Save enquiry and review on WhatsApp"
+            : "Save enquiry";
+
   return (
-    <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-      <Reveal>
+    <div className="mx-auto grid max-w-6xl lg:grid-cols-[minmax(0,1fr)_min(400px,42%)]">
       <form
-        className="space-y-5"
+        className="order-2 space-y-8 px-4 py-8 sm:px-6 lg:order-1 lg:max-w-xl lg:py-10 lg:pl-8"
         onSubmit={async (event) => {
           event.preventDefault();
           if (submitting) return;
@@ -244,7 +261,15 @@ export function CheckoutForm() {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                ...form,
+                name: fullName,
+                mobile: form.mobile,
+                email: form.email,
+                address: form.address,
+                city: form.city,
+                state: form.state,
+                pin: form.pin,
+                marketingOptIn,
+                paymentMethod,
                 items: items.map((item) => ({
                   productId: item.productId,
                   quantity: item.quantity,
@@ -274,12 +299,16 @@ export function CheckoutForm() {
               return;
             }
             setResult(data);
+            if (data.ok && paymentMethod === "cod" && data.stored) {
+              clear();
+              return;
+            }
             if (data.ok && data.razorpay && data.id) {
               try {
                 const payment = await startRazorpayPay({
                   payload: data.razorpay,
                   moodlysId: data.id,
-                  name: form.name,
+                  name: fullName,
                   email: form.email,
                   mobile: form.mobile,
                 });
@@ -330,47 +359,35 @@ export function CheckoutForm() {
           }
         }}
       >
-        <h1 className="font-display text-[clamp(2rem,5vw,2.8rem)] text-cocoa">Guest checkout</h1>
-        <p className="text-sm leading-7 text-cocoa/75">
-          Accounts are optional — no sign-in before payment. Enter delivery details
-          {isPaymentReady() ? ", then pay securely with Razorpay." : " and submit your enquiry."}{" "}
-          {!isPaymentReady()
-            ? "Online payment is not connected until Razorpay keys are added."
-            : "The order is marked paid only after Razorpay verifies the payment."}
-        </p>
-        <p className="text-sm leading-7 text-cocoa/60">
-          Optional:{" "}
-          <a href="/login?next=/checkout" className="text-gold underline underline-offset-4">
-            Sign in with Google
-          </a>{" "}
-          to save this order to your account history.
-        </p>
-        {field("name", "Full name", { autoComplete: "name" })}
-        {field("mobile", "Mobile number", { inputMode: "tel", autoComplete: "tel" })}
-        {field("email", "Email", { type: "email", autoComplete: "email" })}
-        {field("address", "House number and street", { autoComplete: "street-address" })}
-        <div className="grid gap-5 sm:grid-cols-2">
-          {field("city", "City", { autoComplete: "address-level2" })}
-          <label className="block text-sm">
-            <span className="text-ink/70">State</span>
-            <select
-              className="mt-2 h-12 w-full border border-cocoa/15 bg-cream px-3 text-cocoa outline-none focus:border-gold"
-              value={form.state}
-              onChange={(event) => setForm((current) => ({ ...current, state: event.target.value }))}
-            >
-              <option value="">Select state</option>
-              {indiaStates.map((state) => (
-                <option key={state} value={state}>
-                  {state}
-                </option>
-              ))}
-            </select>
+        <section className="space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="font-display text-xl text-cocoa">Contact</h2>
+            <a href="/login?next=/checkout" className="text-sm text-gold underline underline-offset-4">
+              Sign in
+            </a>
+          </div>
+          {field("email", "Email", { type: "email", autoComplete: "email" })}
+          <label className="flex cursor-pointer items-center gap-2 text-sm text-ink/70">
+            <input
+              type="checkbox"
+              checked={marketingOptIn}
+              onChange={(event) => setMarketingOptIn(event.target.checked)}
+              className="h-4 w-4 rounded border-cocoa/20 accent-cocoa"
+            />
+            Email me with news and offers
           </label>
-        </div>
-        {field("pin", "PIN code", { inputMode: "numeric", autoComplete: "postal-code" })}
+        </section>
+
+        <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} />
+
+        <section className="space-y-4">
+          <h2 className="font-display text-xl text-cocoa">Billing address</h2>
+          <CheckoutCountryField />
+          <CheckoutBillingFields field={field} form={form} setForm={setForm} indiaStates={indiaStates} />
+        </section>
 
         {errors.length > 0 ? (
-          <ul className="list-disc space-y-1 pl-5 text-sm text-red-800">
+          <ul className="list-disc space-y-1 rounded-md border border-red-200 bg-red-50 px-4 py-3 pl-8 text-sm text-red-800">
             {errors.map((error) => (
               <li key={error}>{error}</li>
             ))}
@@ -379,13 +396,7 @@ export function CheckoutForm() {
 
         {result ? (
           <p
-            className={`border px-4 py-3 text-sm leading-7 ${
-              result.paid
-                ? "border-cocoa/15 bg-beige/50 text-cocoa"
-                : result.stored
-                  ? "border-cocoa/15 bg-beige/50 text-cocoa"
-                  : "border-cocoa/15 bg-beige/50 text-ink/70"
-            }`}
+            className="rounded-md border border-cocoa/15 bg-beige/40 px-4 py-3 text-sm leading-7 text-cocoa"
             role="status"
           >
             {result.message}
@@ -393,98 +404,93 @@ export function CheckoutForm() {
           </p>
         ) : null}
 
-        <div className="flex flex-col items-center gap-3">
-          <Button type="submit" className="min-h-11 w-full max-w-md sm:w-auto" disabled={submitting}>
-          {submitting
-            ? isPaymentReady()
-              ? "Opening payment…"
-              : "Saving enquiry…"
-            : isPaymentReady()
-              ? totals.totalPaise == null
-                ? "Pay with Razorpay"
-                : `Pay ${formatInrFromPaise(totals.totalPaise)} with Razorpay`
-              : isWhatsAppConfigured()
-                ? "Save enquiry and review on WhatsApp"
-                : "Save enquiry"}
-          </Button>
+        <Button
+          type="submit"
+          variant="gold"
+          className="btn-luxury min-h-12 w-full rounded-md text-base"
+          disabled={submitting}
+        >
+          {submitting ? (isPaymentReady() ? "Opening payment…" : "Saving enquiry…") : payLabel}
+        </Button>
 
-          {!isPaymentReady() ? (
-            <p className="max-w-md text-center text-sm leading-7 text-ink/60">
-              Online payment is not connected on this deployment yet.
-            </p>
-          ) : process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.startsWith("rzp_live_") ? (
-            <p className="max-w-md text-center text-sm leading-7 text-ink/60">
-              You will pay securely through Razorpay (UPI, cards, and other methods enabled on your
-              account).
-            </p>
-          ) : (
-            <p className="max-w-md text-center text-sm leading-7 text-ink/60">
-              Test mode: use Razorpay test cards while the key starts with <code>rzp_test_</code>.
-            </p>
-          )}
-        </div>
+        <p className="text-center text-xs leading-6 text-ink/50">
+          By paying, you agree to our{" "}
+          <a href="/terms" className="underline underline-offset-2 hover:text-gold">
+            terms
+          </a>{" "}
+          and{" "}
+          <a href="/privacy" className="underline underline-offset-2 hover:text-gold">
+            privacy policy
+          </a>
+          .
+        </p>
       </form>
-      </Reveal>
 
-      <Reveal delay={80}>
-      <aside className="card-panel h-fit p-5 sm:p-6 lg:sticky lg:top-24">
-        <h2 className="font-display text-2xl text-cocoa">Order summary</h2>
-        <p className="mt-1 text-xs uppercase tracking-[0.16em] text-gold">{diwaliOffers.label}</p>
-        <ul className="mt-6 space-y-4">
-          {lines.map(({ product, quantity }) => (
-            <li key={product.id} className="flex gap-3">
-              <Image src={product.images[0].src} alt="" width={56} height={70} className="h-16 w-12 bg-beige object-contain" />
-              <div className="min-w-0 flex-1 text-sm">
-                <p className="text-cocoa">{product.name}</p>
-                <div className="mt-2">
-                  <QuantitySelector
-                    value={quantity}
-                    onChange={(value) => setQuantity(product.id, value)}
-                    id={`checkout-qty-${product.id}`}
-                  />
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <dl className="mt-6 space-y-2 border-t border-cocoa/10 pt-4 text-sm">
-          {totals.bundles.map((line) => (
-            <div key={`${line.quantity}-${line.count}`} className="flex justify-between gap-3">
-              <dt>{presetBundleTitle(line.quantity)}</dt>
-              <dd>{formatInrFromPaise(line.linePaise)}</dd>
-            </div>
-          ))}
-          <div className="flex justify-between">
-            <dt>Subtotal</dt>
-            <dd>{formatInrFromPaise(totals.subtotalPaise)}</dd>
-          </div>
-          {totals.savingsPaise > 0 ? (
-            <div className="flex justify-between">
-              <dt>Saved vs MRP</dt>
-              <dd>{formatInrFromPaise(totals.savingsPaise)}</dd>
-            </div>
-          ) : null}
-          <div className="flex justify-between">
-            <dt>Delivery</dt>
-            <dd>
-              {totals.deliveryPaise == null
-                ? "Enter PIN"
-                : totals.freeDeliveryApplied
-                  ? "Free"
-                  : formatInrFromPaise(totals.deliveryPaise)}
-            </dd>
-          </div>
-          <div className="flex justify-between font-medium">
-            <dt>Payable</dt>
-            <dd>
-              {totals.totalPaise == null
-                ? `${formatInrFromPaise(totals.subtotalPaise)} + delivery`
-                : formatInrFromPaise(totals.totalPaise)}
-            </dd>
-          </div>
-        </dl>
-      </aside>
-      </Reveal>
+      <div className="order-1 lg:order-2">
+        <CheckoutOrderSummary />
+      </div>
     </div>
+  );
+}
+
+function CheckoutCountryField() {
+  return (
+    <label className="block text-sm">
+      <span className="text-ink/70">Country / Region</span>
+      <select
+        disabled
+        className="mt-2 h-11 w-full cursor-not-allowed rounded-md border border-cocoa/15 bg-beige/30 px-3 text-cocoa"
+        value="India"
+      >
+        <option value="India">India</option>
+      </select>
+    </label>
+  );
+}
+
+function CheckoutBillingFields({
+  field,
+  form,
+  setForm,
+  indiaStates,
+}: {
+  field: (
+    key: keyof FormState,
+    label: string,
+    props?: InputHTMLAttributes<HTMLInputElement>,
+  ) => import("react").ReactNode;
+  form: FormState;
+  setForm: Dispatch<SetStateAction<FormState>>;
+  indiaStates: readonly string[];
+}) {
+  return (
+    <>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {field("firstName", "First name", { autoComplete: "given-name" })}
+        {field("lastName", "Last name", { autoComplete: "family-name" })}
+      </div>
+      {field("address", "Address", { autoComplete: "street-address" })}
+      <p className="-mt-2 text-xs text-ink/50">House number, street, building</p>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {field("city", "City", { autoComplete: "address-level2" })}
+        <label className="block text-sm">
+          <span className="text-ink/70">State</span>
+          <select
+            className="mt-2 h-11 w-full rounded-md border border-cocoa/15 bg-white px-3 text-cocoa shadow-sm outline-none focus:border-gold focus:ring-1 focus:ring-gold/30"
+            value={form.state}
+            onChange={(event) => setForm((current) => ({ ...current, state: event.target.value }))}
+          >
+            <option value="">Select state</option>
+            {indiaStates.map((state) => (
+              <option key={state} value={state}>
+                {state}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {field("pin", "PIN code", { inputMode: "numeric", autoComplete: "postal-code" })}
+      {field("mobile", "Phone", { inputMode: "tel", autoComplete: "tel" })}
+    </>
   );
 }

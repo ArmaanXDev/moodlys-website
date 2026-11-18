@@ -38,17 +38,17 @@ export const siteConfig = {
   name: "MOODLYS",
   legalName: "MOODLYS",
   tagline: "Your mood. Your moment.",
+  seoTitle: "MOODLYS | No Sugar Dark Chocolate",
   announcement: "STUDY SURVIVOR — NO SUGAR DARK CHOCOLATE",
   description:
-    "MOODLYS is a premium Indian chocolate brand built around moods. Study Survivor is 58% dark chocolate with Vietnamese coffee flavour.",
+    "Shop MOODLYS Study Survivor — 58% no-sugar dark chocolate with Vietnamese coffee flavour. From ₹179 per bar with bundles and free delivery on 4+ bars. Order online across India.",
   url: resolvePublicSiteUrl(),
   instagramHandle: "@hey.moodlys",
   instagramUrl:
     process.env.NEXT_PUBLIC_INSTAGRAM_URL ||
     "https://www.instagram.com/hey.moodlys/",
   whatsappNumber: resolveWhatsAppNumber(),
-  contactEmail:
-    process.env.NEXT_PUBLIC_CONTACT_EMAIL || "officialmoodlys@gmail.com",
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@moodlys.com",
   contactPhone: process.env.NEXT_PUBLIC_CONTACT_PHONE || defaultContactPhone,
   currency: "INR" as const,
   locale: "en-IN",
@@ -56,7 +56,7 @@ export const siteConfig = {
 
 export const navigation = [
   { href: "/", label: "Home" },
-  { href: "/product/study-survivor", label: "Shop" },
+  { href: "/shop", label: "Shop" },
   { href: "/our-story", label: "Our Story" },
   { href: "/track-order", label: "Track order", signInRequired: true },
   { href: "/wholesale", label: "Wholesale" },
@@ -64,8 +64,11 @@ export const navigation = [
 ] as const;
 
 export const footerNavigation = [
-  { href: "/product/study-survivor", label: "Shop" },
+  { href: "/shop", label: "Shop" },
   { href: "/our-story", label: "Our Story" },
+  { href: "/exam-study-snacks", label: "Study snacks" },
+  { href: "/chocolate-gifts", label: "Chocolate gifts" },
+  { href: "/journal", label: "Journal" },
   { href: "/track-order", label: "Track order", signInRequired: true },
   { href: "/wholesale", label: "Wholesale Enquiries" },
   { href: "/contact", label: "Contact" },

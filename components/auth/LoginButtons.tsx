@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { isSupabaseAuthConfigured } from "@/lib/supabase/env";
+import { siteConfig } from "@/lib/config/site";
 import { GoogleIcon } from "@/components/auth/OAuthProviderIcons";
 
 const buttonClass =
@@ -22,7 +23,8 @@ export function LoginButtons({ redirectTo = "/account" }: LoginButtonsProps) {
   }
 
   const next = redirectTo.startsWith("/") ? redirectTo : "/account";
-  const href = `/auth/oauth?provider=google&next=${encodeURIComponent(next)}`;
+  const oauthPath = `/auth/oauth?provider=google&next=${encodeURIComponent(next)}`;
+  const href = siteConfig.url ? `${siteConfig.url.replace(/\/$/, "")}${oauthPath}` : oauthPath;
 
   return (
     <div className="relative z-10">
