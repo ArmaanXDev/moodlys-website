@@ -9,6 +9,7 @@ import {
 } from "@/lib/orders-notify";
 import { verifyRazorpaySignature } from "@/lib/razorpay";
 import type { StoredOrder } from "@/lib/orders";
+import { persistCustomerWhatsappWamid } from "@/lib/orders/persist-whatsapp";
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -111,7 +112,8 @@ export async function POST(request: Request) {
     /* paid confirmation optional */
   }
   try {
-    await whatsappOrderConfirmationToCustomer(order, "paid");
+    const wa = await whatsappOrderConfirmationToCustomer(order, "paid");
+    if (wa.messageId) await persistCustomerWhatsappWamid(order.id, wa.messageId);
   } catch {
     /* paid confirmation optional */
   }

@@ -25,6 +25,11 @@ export type StoredOrder = {
   id: string;
   status: OrderStatus;
   payment_provider?: string;
+  fulfillment_status?: string | null;
+  shipped_at?: string | null;
+  tracking_ref?: string | null;
+  customer_whatsapp_wamid?: string | null;
+  whatsapp_delivery_status?: string | null;
   user_id?: string | null;
   customer_name: string;
   mobile: string;

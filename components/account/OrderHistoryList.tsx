@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatInrFromPaise } from "@/lib/money";
 import { orderStatusLabel, type OrderRow } from "@/lib/orders/display";
+import { fulfillmentStatusLabel } from "@/lib/orders/fulfillment";
 
 export function OrderHistoryList({ orders }: { orders: OrderRow[] }) {
   if (!orders.length) {
@@ -36,6 +37,9 @@ export function OrderHistoryList({ orders }: { orders: OrderRow[] }) {
               </p>
               <p className="text-xs uppercase tracking-[0.14em] text-gold">
                 {orderStatusLabel(String(order.status))}
+                {fulfillmentStatusLabel(order.fulfillment_status) ? (
+                  <span className="text-ink/50"> · {fulfillmentStatusLabel(order.fulfillment_status)}</span>
+                ) : null}
               </p>
             </div>
             <p className="mt-1 text-sm text-ink/55">

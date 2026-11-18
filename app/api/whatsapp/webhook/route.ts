@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { persistWhatsappDeliveryStatus } from "@/lib/orders/persist-whatsapp";
 import {
   logWhatsAppWebhookEvents,
   metaAppSecret,
@@ -55,7 +56,10 @@ export async function POST(request: Request) {
   }
 
   try {
-    logWhatsAppWebhookEvents(payload);
+    const statuses = logWhatsAppWebhookEvents(payload);
+    for (const event of statuses) {
+      await persistWhatsappDeliveryStatus(event.wamid, event.status);
+    }
   } catch (error) {
     console.error("[whatsapp webhook] handler error:", error);
   }
