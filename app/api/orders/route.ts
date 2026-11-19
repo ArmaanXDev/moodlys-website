@@ -8,7 +8,8 @@ import { createAdminClient, isOrdersDatabaseConfigured } from "@/lib/supabase/ad
 import { createClient as createAuthClient } from "@/lib/supabase/server";
 import { deferServerTask } from "@/lib/defer-server-task";
 import { runOrderNotifications } from "@/lib/orders/run-notifications";
-import { getRazorpay, razorpayPublicKey } from "@/lib/razorpay";
+import { razorpayPublicKey } from "@/lib/razorpay";
+import { createRazorpayGatewayOrder, RAZORPAY_MIN_AMOUNT_PAISE } from "@/lib/razorpay/create-gateway-order";
 import type {
   CheckoutEnquiryInput,
   OrderLine,
@@ -236,27 +237,23 @@ async function handleOrderPost(request: Request) {
 
   const order = data as StoredOrder;
   let razorpay: RazorpayCheckoutPayload | null = null;
-  if (canCharge && totals.totalPaise) {
-    const razorpayClient = getRazorpay();
-    const keyId = razorpayPublicKey();
-    if (razorpayClient && keyId) {
-      try {
-        const rzpOrder = await razorpayClient.orders.create({
-          amount: totals.totalPaise,
-          currency: "INR",
-          receipt: order.id.replace(/-/g, "").slice(0, 40),
-          notes: { moodlys_order_id: order.id },
-        });
-        await supabase.from("orders").update({ razorpay_order_id: rzpOrder.id }).eq("id", order.id);
-        razorpay = {
-          keyId,
-          orderId: rzpOrder.id,
-          amount: totals.totalPaise,
-          currency: "INR",
-        };
-      } catch (error) {
-        console.error("Razorpay order create failed:", error);
-      }
+  if (canCharge && totals.totalPaise && totals.totalPaise >= RAZORPAY_MIN_AMOUNT_PAISE) {
+    const created = await createRazorpayGatewayOrder({
+      amount: totals.totalPaise,
+      currency: "INR",
+      receipt: order.id.replace(/-/g, "").slice(0, 40),
+      notes: { moodlys_order_id: order.id },
+    });
+    if (created.ok) {
+      await supabase.from("orders").update({ razorpay_order_id: created.order_id }).eq("id", order.id);
+      razorpay = {
+        keyId: created.key_id || razorpayPublicKey(),
+        orderId: created.order_id,
+        amount: totals.totalPaise,
+        currency: "INR",
+      };
+    } else {
+      console.error("Razorpay order create failed:", created.message);
     }
   }
 

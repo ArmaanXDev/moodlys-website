@@ -110,15 +110,23 @@ Phone OTP sign-in is not enabled yet (requires an SMS provider in Supabase, e.g.
 
 ## Razorpay
 
-Checkout creates a MOODLYS row, then a Razorpay order. The row is **`pending_payment`** until `/api/payments/razorpay/verify` checks the signature. Only then is it **`paid`**.
+[Standard Web Checkout](https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/) is integrated:
 
-1. Create a [Razorpay](https://razorpay.com) account → Test mode → API Keys.
-2. Set `NEXT_PUBLIC_RAZORPAY_KEY_ID` and `RAZORPAY_KEY_ID` to the same Key Id (`rzp_test_...`).
-3. Set `RAZORPAY_KEY_SECRET` (server only). Restart `npm run dev`.
-4. Pay with a [Razorpay test card](https://razorpay.com/docs/payments/payments/test-card-details/). Example: `4111 1111 1111 1111`, any future expiry, any CVV.
-5. Confirm the `orders` row status becomes `paid`.
+| Step | Route | Role |
+|------|--------|------|
+| Create Razorpay order | `POST /api/create-order` | `{ "amount": 71600 }` → `{ order_id, amount, currency, key_id }` (min 100 paise) |
+| Verify signature only | `POST /api/verify-payment` | `{ razorpay_order_id, razorpay_payment_id, razorpay_signature }` |
+| Store checkout (site) | `POST /api/orders` | Saves MOODLYS order + Razorpay order for the modal |
+| Mark paid (site) | `POST /api/payments/razorpay/verify` | Signature check + updates Supabase `orders.status` |
 
-Without those keys, checkout stays enquiry-only and will not mark anything paid. Switch to live keys (`rzp_live_`) only after test payments work.
+The checkout page loads `checkout.razorpay.com/v1/checkout.js`, opens the modal, then calls verify.
+
+1. Razorpay dashboard → **Test mode** → API keys.
+2. `.env.local`: `NEXT_PUBLIC_RAZORPAY_KEY_ID`, `RAZORPAY_KEY_ID` (same id), `RAZORPAY_KEY_SECRET`. `.env` is gitignored.
+3. `npm run dev` → `/checkout` → pay with [test card](https://razorpay.com/docs/payments/payments/test-card-details/) `4111 1111 1111 1111`.
+4. Order row should become **`paid`**.
+
+Switch to `rzp_live_` keys only after test payments work.
 
 ## Deploy
 
