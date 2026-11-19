@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   const { data: existing } = await supabase
     .from("orders")
     .select(
-      "id, status, payment_provider, user_id, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at, razorpay_order_id",
+      "id, order_ref, status, payment_provider, user_id, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at, razorpay_order_id",
     )
     .eq("id", moodlysId)
     .maybeSingle();
@@ -96,7 +96,7 @@ export async function POST(request: Request) {
     })
     .eq("id", moodlysId)
     .select(
-      "id, status, payment_provider, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at",
+      "id, order_ref, status, payment_provider, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at",
     )
     .single();
 

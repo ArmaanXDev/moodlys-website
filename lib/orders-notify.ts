@@ -1,6 +1,7 @@
 import { sendResendText } from "@/lib/resend-mail";
 import { formatInrFromPaise } from "@/lib/money";
 import type { StoredOrder } from "@/lib/orders";
+import { getOrderReference } from "@/lib/orders/reference";
 import { siteConfig } from "@/lib/config/site";
 
 function itemsSummary(order: StoredOrder) {
@@ -62,7 +63,7 @@ export function orderSheetPayload(order: StoredOrder) {
 export type OrderCustomerEmailKind = "placed_cod" | "placed_razorpay" | "paid" | "shipped";
 
 function customerOrderEmailContent(order: StoredOrder, kind: OrderCustomerEmailKind) {
-  const ref = order.id.slice(0, 8).toUpperCase();
+  const ref = getOrderReference(order);
   const payable = payableLabel(order);
   const lines = order.items.map((item) => `  · ${item.name} × ${item.quantity}`).join("\n");
   const address = `${order.address}, ${order.city}, ${order.state} ${order.pin}`;
@@ -75,7 +76,7 @@ function customerOrderEmailContent(order: StoredOrder, kind: OrderCustomerEmailK
         "",
         "Thank you — we've received your order.",
         "",
-        `Reference: ${order.id}`,
+        `Reference: ${ref}`,
         `Payment: Cash on Delivery (pay when your pack arrives)`,
         "",
         "Items:",
@@ -105,7 +106,7 @@ function customerOrderEmailContent(order: StoredOrder, kind: OrderCustomerEmailK
         "",
         "Your Study Survivor pack has been dispatched.",
         "",
-        `Reference: ${order.id}`,
+        `Reference: ${ref}`,
         tracking ? `Tracking: ${tracking}` : "We'll share tracking when the courier provides it.",
         "",
         "Items:",
@@ -134,7 +135,7 @@ function customerOrderEmailContent(order: StoredOrder, kind: OrderCustomerEmailK
         "",
         "We've saved your order. Complete payment in the Razorpay window (or return to checkout if you closed it).",
         "",
-        `Reference: ${order.id}`,
+        `Reference: ${ref}`,
         "",
         "Items:",
         lines,
@@ -161,7 +162,7 @@ function customerOrderEmailContent(order: StoredOrder, kind: OrderCustomerEmailK
       "",
       "Your payment is confirmed and your order is in our queue.",
       "",
-      `Reference: ${order.id}`,
+      `Reference: ${ref}`,
       "",
       "Items:",
       lines,
@@ -224,11 +225,12 @@ export async function emailOrderAlert(order: StoredOrder): Promise<boolean> {
           : "New MOODLYS checkout enquiry. This is not a paid order.";
   const sent = await sendResendText({
     to,
-    subject: `MOODLYS ${subjectTag} ${order.id.slice(0, 8)} — ${order.customer_name} — ${payable}`,
+    subject: `MOODLYS ${subjectTag} ${getOrderReference(order)} — ${order.customer_name} — ${payable}`,
     text: [
       intro,
       "",
-      `ID: ${order.id}`,
+      `Ref: ${getOrderReference(order)}`,
+      `UUID: ${order.id}`,
       `Status: ${order.status}`,
       `Name: ${order.customer_name}`,
       `Mobile: ${order.mobile}`,
@@ -258,7 +260,7 @@ function orderAlertText(order: StoredOrder) {
           : "MOODLYS enquiry (not a paid order)";
   return [
     headline,
-    `ID: ${order.id.slice(0, 8)}`,
+    `Ref: ${getOrderReference(order)}`,
     `${order.customer_name} · ${order.mobile}`,
     itemsSummary(order),
     `Payable: ${payableLabel(order)}`,
@@ -398,7 +400,7 @@ function whatsappOwnerTemplatePayload(order: StoredOrder): Record<string, unknow
   if (count === 3) {
     return whatsappBodyTemplate(templateName, language, [
       order.customer_name,
-      order.id.slice(0, 8).toUpperCase(),
+      getOrderReference(order),
       `${payableLabel(order)} · ${itemsSummary(order)}`,
     ]);
   }
@@ -412,7 +414,7 @@ function whatsappOwnerTemplatePayload(order: StoredOrder): Record<string, unknow
 
 /** Meta template {{2}} — status line (keep under 200 chars; ref included). */
 function customerWhatsAppStatusMessage(order: StoredOrder, kind: OrderCustomerWhatsAppKind) {
-  const ref = order.id.slice(0, 8).toUpperCase();
+  const ref = getOrderReference(order);
   const payable = payableLabel(order);
   if (kind === "shipped") {
     const tracking = order.tracking_ref?.trim();
@@ -469,7 +471,7 @@ function customerWhatsAppTemplatePayload(
   if (count === 3) {
     return whatsappBodyTemplate(templateName, language, [
       firstName,
-      order.id.slice(0, 8).toUpperCase(),
+      getOrderReference(order),
       `${payable} · ${items}`,
     ]);
   }

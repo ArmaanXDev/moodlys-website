@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatIndiaDateTime } from "@/lib/format-datetime";
 import { formatInrFromPaise } from "@/lib/money";
 import { orderStatusLabel, type OrderRow } from "@/lib/orders/display";
 import { fulfillmentStatusLabel } from "@/lib/orders/fulfillment";
@@ -33,20 +34,19 @@ export function OrderHistoryList({ orders }: { orders: OrderRow[] }) {
           <li key={order.id} className="px-5 py-6 sm:px-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-display text-lg text-cocoa">
-                Ref {String(order.id).slice(0, 8).toUpperCase()}
+                Ref{" "}
+                {order.order_ref?.toUpperCase() ||
+                  String(order.id).slice(0, 8).toUpperCase()}
               </p>
               <p className="text-xs uppercase tracking-[0.14em] text-gold">
-                {orderStatusLabel(String(order.status))}
+                {orderStatusLabel(String(order.status), order.payment_provider)}
                 {fulfillmentStatusLabel(order.fulfillment_status) ? (
                   <span className="text-ink/50"> · {fulfillmentStatusLabel(order.fulfillment_status)}</span>
                 ) : null}
               </p>
             </div>
             <p className="mt-1 text-sm text-ink/55">
-              {new Date(order.created_at).toLocaleString("en-IN", {
-                dateStyle: "medium",
-                timeStyle: "short",
-              })}
+              {formatIndiaDateTime(order.created_at)}
             </p>
             {itemSummary ? <p className="mt-3 text-sm text-ink/70">{itemSummary}</p> : null}
             <p className="mt-2 text-sm text-cocoa">

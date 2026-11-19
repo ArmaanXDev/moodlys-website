@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/Button";
+import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
   title: "Our Story",
@@ -10,11 +11,13 @@ export const metadata: Metadata = {
 export default function OurStoryPage() {
   return (
     <article className="container-wide max-w-3xl py-12 sm:py-16 lg:py-24">
-      <p className="eyebrow">Our story</p>
-      <h1 className="mt-4 font-display text-[clamp(2.2rem,6vw,3.6rem)] leading-tight text-cocoa">
-        The idea behind MOODLYS
-      </h1>
-      <div className="mt-8 space-y-6 text-sm leading-7 text-ink/75 sm:text-base sm:leading-8">
+      <Reveal>
+        <p className="eyebrow">Our story</p>
+        <h1 className="mt-4 font-display text-[clamp(2.2rem,6vw,3.6rem)] leading-tight text-cocoa">
+          The idea behind MOODLYS
+        </h1>
+      </Reveal>
+      <Reveal className="mt-8 space-y-6 text-sm leading-7 text-ink/75 sm:text-base sm:leading-8" delay={60}>
         <h2 className="font-display text-2xl text-cocoa sm:text-3xl">
           What if chocolate could represent your mood?
         </h2>
@@ -91,13 +94,13 @@ export default function OurStoryPage() {
           should chocolate be any different?
         </p>
         <p className="font-medium text-cocoa">MOODLYS — Your mood. Your moment.</p>
-      </div>
-      <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+      </Reveal>
+      <Reveal className="mt-10 flex flex-col gap-3 sm:flex-row" delay={100}>
         <ButtonLink href="/shop">Shop Study Survivor</ButtonLink>
         <ButtonLink href="/product/study-survivor" variant="secondary">
           View bundles
         </ButtonLink>
-      </div>
+      </Reveal>
     </article>
   );
 }

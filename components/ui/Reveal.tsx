@@ -25,22 +25,39 @@ export function Reveal({
       setShown(true);
       return;
     }
-    const rect = node.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
-      setShown(true);
-      return;
-    }
+
+    let cancelled = false;
+    const reveal = () => {
+      if (!cancelled) setShown(true);
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setShown(true);
+          reveal();
           observer.disconnect();
         }
       },
       { threshold: 0.06, rootMargin: "0px 0px -8% 0px" },
     );
     observer.observe(node);
-    return () => observer.disconnect();
+
+    // Wait for paint so in-viewport blocks still animate (e.g. client nav to Shop).
+    const frame = requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const rect = node.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
+          reveal();
+          observer.disconnect();
+        }
+      });
+    });
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   }, [initialShown]);
 
   return (

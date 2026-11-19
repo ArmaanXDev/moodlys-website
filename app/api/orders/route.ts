@@ -17,6 +17,7 @@ import type {
   RazorpayCheckoutPayload,
   StoredOrder,
 } from "@/lib/orders";
+import { getOrderReference } from "@/lib/orders/reference";
 
 function asString(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
@@ -66,6 +67,7 @@ export async function POST(request: Request) {
         paid: false,
         razorpay: null,
         id: null,
+        ref: null,
         message: "Something went wrong while saving your enquiry. Please try again.",
         errors: ["Server error."],
       } satisfies OrderSubmitResult,
@@ -89,6 +91,7 @@ async function handleOrderPost(request: Request) {
         paid: false,
         razorpay: null,
         id: null,
+        ref: null,
         message: "The enquiry could not be read.",
         errors: ["Invalid request body."],
       } satisfies OrderSubmitResult,
@@ -121,6 +124,7 @@ async function handleOrderPost(request: Request) {
         paid: false,
         razorpay: null,
         id: null,
+        ref: null,
         message: "Please correct the highlighted fields.",
         errors,
       } satisfies OrderSubmitResult,
@@ -166,6 +170,7 @@ async function handleOrderPost(request: Request) {
       paid: false,
       razorpay: null,
       id: null,
+      ref: null,
       message:
         "The enquiry is valid, but the orders database is not connected yet. Add SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY. Nothing was saved or emailed.",
     } satisfies OrderSubmitResult);
@@ -182,6 +187,7 @@ async function handleOrderPost(request: Request) {
       paid: false,
       razorpay: null,
       id: null,
+      ref: null,
       message: "The database client could not be created. The enquiry was not saved.",
     } satisfies OrderSubmitResult);
   }
@@ -217,7 +223,7 @@ async function handleOrderPost(request: Request) {
       payment_provider: paymentMethod === "cod" ? "cod" : canCharge ? "razorpay" : paymentConfig.provider,
     })
     .select(
-      "id, status, payment_provider, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at",
+      "id, order_ref, status, payment_provider, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at",
     )
     .single();
 
@@ -231,6 +237,7 @@ async function handleOrderPost(request: Request) {
       paid: false,
       razorpay: null,
       id: null,
+      ref: null,
       message: "The database did not accept the enquiry. Nothing has been marked as saved.",
     } satisfies OrderSubmitResult);
   }
@@ -241,7 +248,7 @@ async function handleOrderPost(request: Request) {
     const created = await createRazorpayGatewayOrder({
       amount: totals.totalPaise,
       currency: "INR",
-      receipt: order.id.replace(/-/g, "").slice(0, 40),
+      receipt: (getOrderReference(order) || order.id.replace(/-/g, "")).slice(0, 40),
       notes: { moodlys_order_id: order.id },
     });
     if (created.ok) {
@@ -286,6 +293,7 @@ async function handleOrderPost(request: Request) {
     paid: false,
     razorpay,
     id: order.id,
+    ref: getOrderReference(order),
     message: parts.join(" "),
   } satisfies OrderSubmitResult);
 }

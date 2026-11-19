@@ -23,6 +23,8 @@ export type CheckoutEnquiryInput = {
 
 export type StoredOrder = {
   id: string;
+  /** Customer-facing ref (MD001) when migration 005 is applied */
+  order_ref?: string | null;
   status: OrderStatus;
   payment_provider?: string;
   fulfillment_status?: string | null;
@@ -65,6 +67,7 @@ export type OrderSubmitResult =
       sheeted: boolean;
       paid: boolean;
       id: string | null;
+      ref: string | null;
       razorpay: RazorpayCheckoutPayload | null;
       message: string;
     }
@@ -76,6 +79,7 @@ export type OrderSubmitResult =
       sheeted: false;
       paid: false;
       id: null;
+      ref: null;
       razorpay: null;
       message: string;
       errors: string[];

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { formatIndiaDateTime } from "@/lib/format-datetime";
 import { formatInrFromPaise } from "@/lib/money";
 
 type TrackResult = {
@@ -69,7 +70,7 @@ export function TrackOrderGuest() {
     <section className="mt-10 max-w-xl border border-cocoa/10 bg-white/50 p-6">
       <h2 className="font-display text-xl text-cocoa">Guest order lookup</h2>
       <p className="mt-2 text-sm text-ink/60">
-        Use the 8-character reference from your confirmation email plus the email or mobile from checkout.
+        Use your order reference (e.g. MD001) from your confirmation email plus the email or mobile from checkout.
       </p>
       <form className="mt-6 space-y-4" onSubmit={submit}>
         <label className="block text-sm">
@@ -78,7 +79,7 @@ export function TrackOrderGuest() {
             className="mt-2 h-11 w-full rounded-md border border-cocoa/15 bg-white px-3 text-cocoa"
             value={reference}
             onChange={(e) => setReference(e.target.value.toUpperCase())}
-            placeholder="e.g. 7DB263AF"
+            placeholder="e.g. MD001"
             required
           />
         </label>
@@ -122,10 +123,7 @@ export function TrackOrderGuest() {
           {order.shippedAt ? (
             <p className="mt-1 text-ink/60">
               Shipped{" "}
-              {new Date(order.shippedAt).toLocaleString("en-IN", {
-                dateStyle: "medium",
-                timeStyle: "short",
-              })}
+              {formatIndiaDateTime(order.shippedAt)}
             </p>
           ) : null}
           {order.trackingRef ? <p className="mt-1 text-ink/70">Tracking: {order.trackingRef}</p> : null}
