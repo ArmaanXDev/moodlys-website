@@ -28,7 +28,7 @@ export default async function TrackOrderPage() {
       const { data } = await supabase
         .from("orders")
         .select(
-          "id, created_at, status, fulfillment_status, subtotal_paise, total_paise, delivery_label, items",
+          "id, order_ref, created_at, status, fulfillment_status, subtotal_paise, total_paise, delivery_label, items",
         )
         .order("created_at", { ascending: false })
         .limit(50);

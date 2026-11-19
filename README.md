@@ -84,7 +84,7 @@ Without those env vars, checkout stays honest: the form validates, but nothing i
 8. Run `supabase/migrations/002_auth_orders.sql` in the SQL Editor if you use sign-in (adds `user_id` and order read policy for logged-in customers).
 9. Run `supabase/migrations/004_order_fulfillment.sql` for shipped status, tracking ref, and WhatsApp delivery status on orders.
 
-**Guest track:** `/track-order` — reference + email or mobile. **Mark shipped:** `POST /api/orders/fulfill` with header `Authorization: Bearer $ORDER_FULFILLMENT_SECRET` and JSON `{ "orderId": "<uuid or 8-char ref>", "trackingRef": "optional" }` (sends customer email + WhatsApp).
+**Guest track:** `/track-order` — reference (e.g. `MD001`) + email or mobile. **Mark shipped:** `POST /api/orders/fulfill` with header `Authorization: Bearer $ORDER_FULFILLMENT_SECRET` and JSON `{ "orderId": "<uuid or MD ref>", "trackingRef": "optional" }` (sends customer email + WhatsApp). Run `supabase/migrations/005_order_ref.sql` in Supabase for `MD###` refs.
 
 ## Sign-in (Google)
 

@@ -4,7 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { notifyOrderShipped } from "@/lib/orders-notify";
 import { persistCustomerWhatsappWamid } from "@/lib/orders/persist-whatsapp";
 import type { StoredOrder } from "@/lib/orders";
-import { isFullUuid, normalizeOrderReference } from "@/lib/orders/lookup";
+import { normalizeOrderReference, parseOrderReferenceLookup } from "@/lib/orders/lookup";
+import { getOrderReference } from "@/lib/orders/reference";
 
 function authorized(request: Request) {
   const secret = process.env.ORDER_FULFILLMENT_SECRET?.trim();
@@ -40,7 +41,7 @@ export async function POST(request: Request) {
   const trackingRef = asString(body.trackingRef);
 
   if (!orderId) {
-    return NextResponse.json({ ok: false, message: "orderId is required (UUID or ref prefix)." }, { status: 400 });
+    return NextResponse.json({ ok: false, message: "orderId is required (UUID or MD ref, e.g. MD001)." }, { status: 400 });
   }
 
   const supabase = createAdminClient();
@@ -48,16 +49,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, message: "Database unavailable." }, { status: 503 });
   }
 
+  const lookup = parseOrderReferenceLookup(orderId);
+  if (!lookup) {
+    return NextResponse.json({ ok: false, message: "Invalid order reference." }, { status: 400 });
+  }
+
   let query = supabase
     .from("orders")
     .select(
-      "id, status, payment_provider, fulfillment_status, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at, tracking_ref",
+      "id, order_ref, status, payment_provider, fulfillment_status, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at, tracking_ref",
     );
 
-  if (isFullUuid(orderId)) {
-    query = query.eq("id", orderId);
+  if (lookup.kind === "uuid") {
+    query = query.eq("id", lookup.value);
+  } else if (lookup.kind === "order_ref") {
+    query = query.eq("order_ref", lookup.value);
   } else {
-    query = query.ilike("id", `${orderId.toLowerCase()}%`);
+    query = query.ilike("id", `${lookup.value}%`);
   }
 
   const { data, error } = await query.maybeSingle();
@@ -109,7 +117,7 @@ export async function POST(request: Request) {
   return NextResponse.json({
     ok: true,
     id: order.id,
-    ref: order.id.slice(0, 8).toUpperCase(),
+    ref: getOrderReference(order),
     message: "Order marked shipped. Customer email and WhatsApp are sending in the background.",
   });
 }

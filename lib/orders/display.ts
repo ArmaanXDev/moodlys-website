@@ -17,6 +17,7 @@ export function orderStatusLabel(status: string) {
 
 export type OrderRow = {
   id: string;
+  order_ref?: string | null;
   created_at: string;
   status: string;
   fulfillment_status?: string | null;

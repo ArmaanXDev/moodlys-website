@@ -33,7 +33,9 @@ export function OrderHistoryList({ orders }: { orders: OrderRow[] }) {
           <li key={order.id} className="px-5 py-6 sm:px-6">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="font-display text-lg text-cocoa">
-                Ref {String(order.id).slice(0, 8).toUpperCase()}
+                Ref{" "}
+                {order.order_ref?.toUpperCase() ||
+                  String(order.id).slice(0, 8).toUpperCase()}
               </p>
               <p className="text-xs uppercase tracking-[0.14em] text-gold">
                 {orderStatusLabel(String(order.status))}

@@ -176,7 +176,7 @@ export function CheckoutForm() {
   }
 
   if (orderJustPlaced && items.length === 0 && result) {
-    const ref = result.id ? result.id.slice(0, 8).toUpperCase() : null;
+    const ref = result.ref ?? (result.id ? result.id.slice(0, 8).toUpperCase() : null);
     const paidOnline = Boolean(result.paid);
     const headline = paidOnline ? "Payment confirmed." : "Order placed.";
     const followUp = paidOnline
@@ -324,6 +324,7 @@ export function CheckoutForm() {
                 paid: false,
                 razorpay: null,
                 id: null,
+                ref: null,
                 message:
                   response.status >= 500
                     ? "The server took too long or returned an error. Try again in a moment."
@@ -358,7 +359,7 @@ export function CheckoutForm() {
                   paid: false,
                   message:
                     paymentError instanceof Error
-                      ? `${paymentError.message} Your order is saved${data.id ? ` (ref ${data.id.slice(0, 8)})` : ""}. Try pay again from email or contact us.`
+                      ? `${paymentError.message} Your order is saved${data.ref || data.id ? ` (ref ${data.ref ?? data.id?.slice(0, 8)})` : ""}. Try pay again from email or contact us.`
                       : "Razorpay could not open. Your order is saved but not paid.",
                 });
               }
@@ -385,6 +386,7 @@ export function CheckoutForm() {
               paid: false,
               razorpay: null,
               id: null,
+              ref: null,
               message: "The enquiry could not be sent. Check your connection and try again.",
               errors: ["Network error."],
             });
@@ -434,7 +436,9 @@ export function CheckoutForm() {
             role="status"
           >
             {result.message}
-            {result.id ? ` Reference ${result.id.slice(0, 8)}.` : ""}
+            {result.ref || result.id
+              ? ` Reference ${result.ref ?? result.id?.slice(0, 8)}.`
+              : ""}
           </p>
         ) : null}
 
