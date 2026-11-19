@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { CheckoutProductImage } from "@/components/checkout/CheckoutProductImage";
 import { Trash2 } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
 import { ButtonLink } from "@/components/ui/Button";
@@ -42,11 +42,8 @@ export function CartView() {
           if (!product) return null;
           return (
             <li key={item.productId} className="flex gap-4 border-b border-cocoa/10 pb-6 sm:gap-6">
-              <Image
-                src={product.images[0].src}
-                alt={product.images[0].alt}
-                width={120}
-                height={160}
+              <CheckoutProductImage
+                image={product.images[0]}
                 className="h-28 w-20 shrink-0 bg-beige object-contain sm:h-32 sm:w-24"
               />
               <div className="min-w-0 flex-1">
