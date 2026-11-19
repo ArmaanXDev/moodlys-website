@@ -30,7 +30,7 @@ export default async function AccountPage() {
   const { data: orders } = await supabase
     .from("orders")
     .select(
-      "id, order_ref, created_at, status, fulfillment_status, customer_name, subtotal_paise, total_paise, delivery_label, items",
+      "id, order_ref, created_at, status, payment_provider, fulfillment_status, customer_name, subtotal_paise, total_paise, delivery_label, items",
     )
     .order("created_at", { ascending: false })
     .limit(50);

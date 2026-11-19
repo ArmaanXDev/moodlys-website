@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { formatIndiaDateTime } from "@/lib/format-datetime";
 import { formatInrFromPaise } from "@/lib/money";
 
 type TrackResult = {
@@ -122,10 +123,7 @@ export function TrackOrderGuest() {
           {order.shippedAt ? (
             <p className="mt-1 text-ink/60">
               Shipped{" "}
-              {new Date(order.shippedAt).toLocaleString("en-IN", {
-                dateStyle: "medium",
-                timeStyle: "short",
-              })}
+              {formatIndiaDateTime(order.shippedAt)}
             </p>
           ) : null}
           {order.trackingRef ? <p className="mt-1 text-ink/70">Tracking: {order.trackingRef}</p> : null}

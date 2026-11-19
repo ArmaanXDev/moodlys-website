@@ -90,7 +90,7 @@ export async function POST(request: Request) {
       id: order.id,
       ref: getOrderReference(order),
       createdAt: order.created_at,
-      paymentStatus: orderStatusLabel(order.status),
+      paymentStatus: orderStatusLabel(order.status, order.payment_provider),
       fulfillmentStatus: fulfillmentStatusLabel(order.fulfillment_status ?? null) ?? "Processing",
       shippedAt: order.shipped_at,
       trackingRef: order.tracking_ref,
