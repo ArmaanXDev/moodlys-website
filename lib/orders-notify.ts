@@ -1,5 +1,4 @@
-import { Resend } from "resend";
-import { getResendFromAddress } from "@/lib/forms-notify";
+import { sendResendText } from "@/lib/resend-mail";
 import { formatInrFromPaise } from "@/lib/money";
 import type { StoredOrder } from "@/lib/orders";
 import { siteConfig } from "@/lib/config/site";
@@ -187,34 +186,24 @@ export async function emailOrderConfirmationToCustomer(
   order: StoredOrder,
   kind: OrderCustomerEmailKind,
 ): Promise<boolean> {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
   const to = order.email.trim().toLowerCase();
-  if (!apiKey || !to) return false;
+  if (!to) return false;
 
-  const from = getResendFromAddress();
-  const resend = new Resend(apiKey);
   const { subject, text } = customerOrderEmailContent(order, kind);
-  const { data, error } = await resend.emails.send({
-    from,
-    to: [to],
-    replyTo: siteConfig.contactEmail,
+  const sent = await sendResendText({
+    to,
     subject,
     text,
+    replyTo: siteConfig.contactEmail,
+    logLabel: "customer order confirmation",
   });
-  if (error || !data?.id) {
-    console.error("Resend customer order email failed:", error?.message ?? "no message id");
-    return false;
-  }
-  return true;
+  return sent.ok;
 }
 
 export async function emailOrderAlert(order: StoredOrder): Promise<boolean> {
-  const apiKey = process.env.RESEND_API_KEY?.trim();
   const to = process.env.ORDER_ALERT_EMAIL?.trim() || siteConfig.contactEmail;
-  if (!apiKey || !to) return false;
+  if (!to) return false;
 
-  const from = getResendFromAddress();
-  const resend = new Resend(apiKey);
   const payable = payableLabel(order);
   const kind = orderAlertKind(order);
   const subjectTag =
@@ -233,8 +222,7 @@ export async function emailOrderAlert(order: StoredOrder): Promise<boolean> {
         : kind === "pending_razorpay"
           ? "Checkout saved — customer has not paid yet (Razorpay pending)."
           : "New MOODLYS checkout enquiry. This is not a paid order.";
-  const { data, error } = await resend.emails.send({
-    from,
+  const sent = await sendResendText({
     to,
     subject: `MOODLYS ${subjectTag} ${order.id.slice(0, 8)} — ${order.customer_name} — ${payable}`,
     text: [
@@ -253,12 +241,9 @@ export async function emailOrderAlert(order: StoredOrder): Promise<boolean> {
       "",
       "Export this row from Supabase (CSV / Excel) or the Google Sheet webhook if configured.",
     ].join("\n"),
+    logLabel: "team order alert",
   });
-  if (error || !data?.id) {
-    console.error("Resend order alert failed:", error?.message ?? "no message id");
-    return false;
-  }
-  return true;
+  return sent.ok;
 }
 
 function orderAlertText(order: StoredOrder) {

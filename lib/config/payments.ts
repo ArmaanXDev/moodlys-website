@@ -5,7 +5,9 @@ export function isRazorpayServerReady() {
 }
 
 export function isPaymentReady() {
-  return Boolean(process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim());
+  return Boolean(
+    process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID?.trim() || process.env.RAZORPAY_KEY_ID?.trim(),
+  );
 }
 
 /** Razorpay-hosted checkout script (use v1 path; `/checkout.js` fails to load). */

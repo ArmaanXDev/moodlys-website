@@ -29,11 +29,14 @@ export async function POST(request: Request) {
   }
 
   if (!verifyRazorpaySignature({ orderId, paymentId, signature })) {
-    return NextResponse.json({
-      ok: false,
-      paid: false,
-      message: "Payment signature did not match. The order was not marked paid.",
-    });
+    return NextResponse.json(
+      {
+        ok: false,
+        paid: false,
+        message: "Payment signature did not match. The order was not marked paid.",
+      },
+      { status: 400 },
+    );
   }
 
   const supabase = createAdminClient();
