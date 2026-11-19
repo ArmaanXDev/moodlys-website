@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { CheckoutProductImage } from "@/components/checkout/CheckoutProductImage";
 import { useCart } from "@/components/cart/CartProvider";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
 import { presetBundleTitle } from "@/lib/config/offers";
@@ -20,9 +20,8 @@ export function CheckoutOrderSummary() {
     .filter((line): line is NonNullable<typeof line> => Boolean(line));
 
   return (
-    <aside className="border-t border-cocoa/10 bg-beige/35 lg:min-h-[calc(100vh-4rem)] lg:border-l lg:border-t-0">
-      <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-5rem)] lg:overflow-y-auto">
-        <div className="border-b border-cocoa/10 px-5 py-4 lg:border-b-0 lg:px-8 lg:py-8">
+    <aside className="border-t border-cocoa/10 bg-beige/35 lg:max-h-[inherit] lg:overflow-y-auto lg:border-l lg:border-t-0">
+      <div className="px-5 py-4 lg:px-8 lg:py-8">
           <ul className="space-y-4">
             {lines.map(({ product, quantity }) => (
               <li key={product.id} className="flex gap-4">
@@ -30,14 +29,8 @@ export function CheckoutOrderSummary() {
                   <span className="absolute -right-2 -top-2 z-10 flex h-5 min-w-5 items-center justify-center rounded-full bg-cocoa px-1 text-[11px] font-medium text-cream">
                     {quantity}
                   </span>
-                  <div className="overflow-hidden rounded-lg border border-cocoa/10 bg-cream">
-                    <Image
-                      src={product.images[0].src}
-                      alt={product.images[0].alt}
-                      width={64}
-                      height={80}
-                      className="h-16 w-14 object-contain"
-                    />
+                  <div className="overflow-hidden rounded-lg border border-cocoa/10 bg-cream p-1">
+                    <CheckoutProductImage image={product.images[0]} />
                   </div>
                 </div>
                 <div className="min-w-0 flex-1">
@@ -110,7 +103,6 @@ export function CheckoutOrderSummary() {
               Return to cart
             </Link>
           </p>
-        </div>
       </div>
     </aside>
   );

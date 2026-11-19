@@ -33,7 +33,7 @@ export function PaymentLogos() {
         <span
           id={panelId}
           role="tooltip"
-          className="absolute right-0 bottom-full z-30 mb-1.5 w-[13.25rem] rounded-lg border border-cocoa/15 bg-white p-2 shadow-lg"
+          className="absolute right-0 top-full z-50 mt-1.5 w-[13.25rem] rounded-lg border border-cocoa/15 bg-white p-2 shadow-lg"
           onMouseEnter={() => setOpen(true)}
           onMouseLeave={() => setOpen(false)}
         >
@@ -48,6 +48,7 @@ export function PaymentLogos() {
                   alt={brand.alt}
                   width={brand.width}
                   height={brand.height}
+                  unoptimized
                   className="max-h-[1.375rem] w-full max-w-full object-contain"
                 />
               </span>
@@ -72,6 +73,7 @@ function PaymentLogo({
       alt={brand.alt}
       width={brand.width}
       height={brand.height}
+      unoptimized
       className={`rounded border border-cocoa/10 bg-white object-contain ${className ?? "h-7 w-auto max-w-[5.5rem]"}`}
     />
   );

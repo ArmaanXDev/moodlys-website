@@ -281,9 +281,9 @@ export function CheckoutForm() {
             : "Save enquiry";
 
   return (
-    <div className="mx-auto grid max-w-6xl lg:grid-cols-[minmax(0,1fr)_min(400px,42%)]">
+    <div className="mx-auto grid max-w-6xl items-start lg:grid-cols-[minmax(0,1fr)_min(400px,42%)]">
       <form
-        className="order-2 space-y-8 px-4 py-8 sm:px-6 lg:order-1 lg:max-w-xl lg:py-10 lg:pl-8"
+        className="order-2 space-y-8 px-4 py-8 sm:px-6 lg:order-1 lg:max-w-xl lg:py-10 lg:pl-8 lg:pb-16"
         onSubmit={async (event) => {
           event.preventDefault();
           if (submitting) return;
@@ -414,13 +414,13 @@ export function CheckoutForm() {
           </label>
         </section>
 
-        <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} />
-
         <section className="space-y-4">
           <h2 className="font-display text-xl text-cocoa">Billing address</h2>
           <CheckoutCountryField />
           <CheckoutBillingFields field={field} form={form} setForm={setForm} indiaStates={indiaStates} />
         </section>
+
+        <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} />
 
         {errors.length > 0 ? (
           <ul className="list-disc space-y-1 rounded-md border border-red-200 bg-red-50 px-4 py-3 pl-8 text-sm text-red-800">
@@ -464,7 +464,7 @@ export function CheckoutForm() {
         </p>
       </form>
 
-      <div className="order-1 lg:order-2">
+      <div className="order-1 lg:sticky lg:top-16 lg:z-10 lg:order-2 lg:max-h-[calc(100vh-4rem)] lg:self-start">
         <CheckoutOrderSummary />
       </div>
     </div>

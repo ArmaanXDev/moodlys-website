@@ -14,7 +14,7 @@ export function PaymentMethodPicker({ value, onChange }: PaymentMethodPickerProp
     <section className="space-y-3">
       <h2 className="font-display text-xl text-cocoa">Payment</h2>
       <p className="text-sm text-ink/60">All transactions are secure and encrypted.</p>
-      <div className="overflow-visible rounded-md border border-cocoa/15 bg-white shadow-sm">
+      <div className="rounded-md border border-cocoa/15 bg-white shadow-sm">
         <label
           className={`flex cursor-pointer items-center justify-between gap-3 border-b border-cocoa/10 px-4 py-3 transition-colors ${
             value === "razorpay" ? "border-sky-400/50 bg-sky-50/80 ring-1 ring-inset ring-sky-400/35" : ""
