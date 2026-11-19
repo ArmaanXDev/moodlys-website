@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useId, useState } from "react";
 import {
   checkoutPaymentBrands,
@@ -33,7 +32,7 @@ export function PaymentLogos() {
         <span
           id={panelId}
           role="tooltip"
-          className="absolute right-0 top-full z-50 mt-1.5 w-[13.25rem] rounded-lg border border-cocoa/15 bg-white p-2 shadow-lg"
+          className="absolute right-0 bottom-full z-50 mb-1.5 w-[13.25rem] rounded-lg border border-cocoa/15 bg-white p-2 shadow-lg"
           onMouseEnter={() => setOpen(true)}
           onMouseLeave={() => setOpen(false)}
         >
@@ -43,14 +42,7 @@ export function PaymentLogos() {
                 key={`more-${brand.alt}-${brand.src}`}
                 className="flex h-8 min-w-0 items-center justify-center overflow-hidden rounded border border-cocoa/10 bg-white p-0.5"
               >
-                <Image
-                  src={brand.src}
-                  alt={brand.alt}
-                  width={brand.width}
-                  height={brand.height}
-                  unoptimized
-                  className="max-h-[1.375rem] w-full max-w-full object-contain"
-                />
+                <PaymentLogo brand={brand} className="max-h-[1.375rem] w-full max-w-full object-contain" />
               </span>
             ))}
           </span>
@@ -68,12 +60,14 @@ function PaymentLogo({
   className?: string;
 }) {
   return (
-    <Image
+    // eslint-disable-next-line @next/next/no-img-element -- static /public PNGs; avoids SVG/optimizer glitches
+    <img
       src={brand.src}
       alt={brand.alt}
       width={brand.width}
       height={brand.height}
-      unoptimized
+      loading="lazy"
+      decoding="async"
       className={`rounded border border-cocoa/10 bg-white object-contain ${className ?? "h-7 w-auto max-w-[5.5rem]"}`}
     />
   );
