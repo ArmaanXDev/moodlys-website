@@ -85,7 +85,7 @@ function ProductVideoPanel({
 
   return (
     <div className="mb-3 overflow-hidden rounded-2xl border-2 border-gold/45 bg-cocoa">
-      <div className="relative aspect-video w-full">
+      <div className="relative aspect-[16/10] max-h-52 w-full sm:max-h-60">
         {slot.poster ? (
           <Image
             src={slot.poster}
@@ -145,7 +145,7 @@ export function ProductGallery({
   })();
 
   const previewImageClass =
-    "mx-auto h-auto max-h-[min(85vh,920px)] w-full object-contain object-center transition-opacity group-hover:opacity-95";
+    "mx-auto h-auto max-h-[min(72vh,720px)] w-full object-contain object-center transition-opacity group-hover:opacity-95";
 
   const lightboxImageClass = "max-h-[85vh] max-w-[min(96vw,960px)] select-none object-contain";
 
@@ -184,7 +184,7 @@ export function ProductGallery({
       <button
         type="button"
         onClick={() => setLightboxOpen(true)}
-        className="group relative w-full overflow-hidden rounded-2xl border-2 border-gold/45 bg-cream py-6 sm:py-8 lg:min-h-[28rem]"
+        className="group relative w-full overflow-hidden rounded-2xl border-2 border-gold/45 bg-cream py-4 sm:py-6"
         aria-label="Open product image gallery"
       >
         <GalleryImage

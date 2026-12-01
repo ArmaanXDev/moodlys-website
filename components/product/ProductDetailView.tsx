@@ -25,16 +25,17 @@ export function ProductDetailView({
 }) {
   const Title = titleAs;
   return (
-    <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+    <>
       <ProductViewTracker
         itemId={product.sku}
         itemName={product.name}
         pricePaise={product.pricePaise}
       />
-      <Reveal initialShown>
-        <ProductGallery images={product.images} videoSlot={videoSlot} />
-      </Reveal>
-      <Reveal delay={80} initialShown>
+      <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-12">
+        <Reveal initialShown>
+          <ProductGallery images={product.images} videoSlot={videoSlot} />
+        </Reveal>
+        <Reveal delay={80} initialShown>
         <div>
           <p className="eyebrow">{product.collectionLabel}</p>
           <Title className="mt-3 font-display text-[clamp(2.2rem,6vw,3.4rem)] tracking-[-0.02em] text-cocoa">
@@ -59,10 +60,10 @@ export function ProductDetailView({
               </li>
             ))}
           </ul>
+          <ProductBenefitGrid product={product} />
           <div className="mt-8">
             <Suspense fallback={<p className="text-sm text-cocoa/50">Loading packs…</p>}>
               <ProductPurchaseShell product={product}>
-          <ProductBenefitGrid product={product} />
                 <ProductBuyBox product={product} />
               </ProductPurchaseShell>
             </Suspense>
@@ -79,7 +80,8 @@ export function ProductDetailView({
             </div>
           ) : null}
         </div>
-      </Reveal>
-    </div>
+        </Reveal>
+      </div>
+    </>
   );
 }

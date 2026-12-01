@@ -10,14 +10,15 @@ export function FeaturedProduct() {
   return (
     <section className="border-t border-cocoa/10 bg-cream">
       <div className="container-wide grid items-center gap-8 py-16 sm:gap-12 sm:py-20 lg:grid-cols-2 lg:py-28">
-        <Reveal>
+        <Reveal initialShown>
           <div className="overflow-hidden rounded-2xl border-2 border-gold/45 bg-panel p-4 sm:p-6">
             <Image
               src={homeFeaturedImage.src}
               alt={homeFeaturedImage.alt}
               width={722}
               height={968}
-              className="w-full object-contain"
+              priority
+              className="h-auto w-full object-contain"
               sizes="(max-width: 1024px) 100vw, 50vw"
             />
           </div>
