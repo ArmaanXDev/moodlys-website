@@ -6,11 +6,13 @@ import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
 import { ProductTrustBadges } from "@/components/product/ProductTrustBadges";
+import { PurchaseTrustStrip } from "@/components/product/PurchaseTrustStrip";
 import { IngredientsNutritionAccordion } from "@/components/product/IngredientsNutritionAccordion";
 import { BundleSelectionContext } from "@/components/product/BundleSelectionContext";
 import { useBundleSelection } from "@/components/product/useBundleSelection";
+import { trackAddToCart, trackBeginCheckout } from "@/lib/analytics/client";
 import type { Product } from "@/lib/config/product";
-import { diwaliOffers, type BundleOffer } from "@/lib/config/offers";
+import { diwaliOffers, savingsVsMrpPaise } from "@/lib/config/offers";
 import { formatInrFromPaise } from "@/lib/money";
 
 const PRESET_BUNDLES = diwaliOffers.bundles;
@@ -23,7 +25,7 @@ const bundleCardActive =
 
 export function ProductBuyBox({ product }: { product: Product }) {
   const router = useRouter();
-  const { addItem, setQuantity, items } = useCart();
+  const { addItem } = useCart();
   const contextSelection = useContext(BundleSelectionContext);
   const localSelection = useBundleSelection();
   const {
@@ -36,9 +38,17 @@ export function ProductBuyBox({ product }: { product: Product }) {
   } = contextSelection ?? localSelection;
 
   const [notice, setNotice] = useState("");
+  const fourBarSave =
+    barCount >= 4 ? savingsVsMrpPaise(barCount, lineTotalPaise) : 0;
 
   const add = () => {
     addItem(product.id, barCount);
+    trackAddToCart({
+      itemId: product.sku,
+      itemName: product.name,
+      quantity: barCount,
+      pricePaise: product.pricePaise,
+    });
     setNotice(
       barCount === 1 ? `${product.name} added to cart.` : `${barCount} bars added to cart.`,
     );
@@ -46,18 +56,16 @@ export function ProductBuyBox({ product }: { product: Product }) {
 
   const buyNow = () => {
     addItem(product.id, barCount);
-    router.push("/checkout");
-  };
-
-  const selectPresetAndCheckout = (bundle: BundleOffer) => {
-    if (!product.inStock) return;
-    setSelectedId(bundle.id);
-    const inCart = items.some((item) => item.productId === product.id);
-    if (inCart) {
-      setQuantity(product.id, bundle.quantity);
-    } else {
-      addItem(product.id, bundle.quantity);
-    }
+    trackAddToCart({
+      itemId: product.sku,
+      itemName: product.name,
+      quantity: barCount,
+      pricePaise: product.pricePaise,
+    });
+    trackBeginCheckout({
+      valuePaise: lineTotalPaise,
+      items: [{ itemId: product.sku, itemName: product.name, quantity: barCount, pricePaise: product.pricePaise }],
+    });
     router.push("/checkout");
   };
 
@@ -68,6 +76,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
         <div className="grid gap-3 sm:grid-cols-2">
           {PRESET_BUNDLES.map((bundle) => {
             const active = selectedId === bundle.id;
+            const savePaise = savingsVsMrpPaise(bundle.quantity, bundle.pricePaise);
             return (
               <label
                 key={bundle.id}
@@ -80,11 +89,11 @@ export function ProductBuyBox({ product }: { product: Product }) {
                   name="bundle"
                   className="sr-only"
                   checked={active}
-                  onChange={() => selectPresetAndCheckout(bundle)}
+                  onChange={() => setSelectedId(bundle.id)}
                 />
                 {bundle.id === "four" ? (
                   <span className="inline-flex w-fit rounded-full border border-gold bg-gold/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">
-                    Most Popular · Free Delivery
+                    Most Popular · Free Delivery · Gift-ready
                   </span>
                 ) : (
                   <span className="h-[26px]" aria-hidden />
@@ -95,6 +104,11 @@ export function ProductBuyBox({ product }: { product: Product }) {
                       {bundle.title}
                     </span>
                     <span className="mt-1 block text-sm text-[#f7f0e5] sm:text-[15px]">{bundle.subtitle}</span>
+                    {bundle.id === "four" && savePaise > 0 ? (
+                      <span className="mt-1 block text-xs text-gold/90">
+                        Save {formatInrFromPaise(savePaise)} vs MRP · free delivery
+                      </span>
+                    ) : null}
                   </span>
                   <span className="font-display text-2xl text-gold sm:text-[1.65rem]">
                     {formatInrFromPaise(bundle.pricePaise)}
@@ -146,6 +160,11 @@ export function ProductBuyBox({ product }: { product: Product }) {
         {barCount >= 4 ? (
           <span className="ml-2 text-xs uppercase tracking-wide text-gold">Free delivery</span>
         ) : null}
+        {fourBarSave > 0 ? (
+          <span className="ml-2 text-xs text-cocoa/55">
+            · Save {formatInrFromPaise(fourBarSave)} vs MRP
+          </span>
+        ) : null}
       </p>
 
       <div className="flex flex-col gap-3 sm:flex-row">
@@ -165,7 +184,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
           disabled={!product.inStock}
           className="flex-1 rounded-lg"
         >
-          Checkout
+          Buy Now
         </Button>
       </div>
 
@@ -177,6 +196,8 @@ export function ProductBuyBox({ product }: { product: Product }) {
           </a>
         </p>
       ) : null}
+
+      <PurchaseTrustStrip />
 
       <IngredientsNutritionAccordion product={product} />
     </div>

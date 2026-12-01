@@ -74,7 +74,7 @@ Checkout POSTs to `/api/orders`. Totals are recalculated on the server. Rows are
 2. SQL Editor → run `supabase/migrations/001_orders.sql`.
 3. Settings → API: copy Project URL into `SUPABASE_URL`.
 4. Settings → API: copy the **service_role** key into `SUPABASE_SERVICE_ROLE_KEY` (server only).
-5. Create a [Resend](https://resend.com) API key. Set `RESEND_API_KEY` and `ORDER_ALERT_EMAIL=officialmoodlys@gmail.com`. Verify **moodlys.com** in Resend and set `ORDER_ALERT_FROM` to e.g. `MOODLYS <hello@moodlys.com>`. Until the domain is verified, use the default sender `onboarding@resend.dev` and Resend may only deliver to the email on your Resend account.
+5. Create a [Resend](https://resend.com) API key. Set `RESEND_API_KEY` and `ORDER_ALERT_EMAIL=hello@moodlys.com`. Verify **moodlys.com** in Resend and set `ORDER_ALERT_FROM=MOODLYS <hello@moodlys.com>`. Also set `NEXT_PUBLIC_CONTACT_EMAIL=hello@moodlys.com` on Vercel (not a personal Gmail).
 6. Run `supabase/migrations/003_form_enquiries.sql` so wholesale and contact forms are stored in `form_enquiries`.
 7. In Supabase Table Editor, open `orders` → Export CSV for Excel. Or connect Zapier/Make to `ORDER_SHEET_WEBHOOK_URL` so each enquiry appends a Google Sheet row (then File → Download Excel).
 8. WhatsApp: Meta Developer App → **Phone number ID** + **access token** → env vars. Owner alerts: `WHATSAPP_TEMPLATE_NAME`. Customer confirmations: copy the full template **body from `.env.example` into Meta Business Manager** (static text + `{{1}}`–`{{4}}`). The website only supplies the four variables; it does not change Hello, Items:, or the footer unless you update the template in Meta and redeploy is not required for that—only re-approval in Meta. **Webhooks:** Step 2 → Callback URL `https://www.moodlys.com/api/whatsapp/webhook`, Verify token = `WHATSAPP_WEBHOOK_VERIFY_TOKEN`, subscribe to **messages**. Set `META_APP_SECRET` from the app’s Basic settings so POST signatures verify.
@@ -101,10 +101,13 @@ Optional account area at `/account`. Guest checkout still works. Orders placed w
 **Production checklist (Vercel + Supabase):**
 
 - Vercel Production: `NEXT_PUBLIC_SITE_URL=https://www.moodlys.com`
+- Branded email: `NEXT_PUBLIC_CONTACT_EMAIL=hello@moodlys.com`, `ORDER_ALERT_FROM=MOODLYS <hello@moodlys.com>`
+- Analytics (optional): `NEXT_PUBLIC_GA4_MEASUREMENT_ID`, `NEXT_PUBLIC_META_PIXEL_ID`; server CAPI: `META_CAPI_ACCESS_TOKEN` (+ optional `META_CAPI_PIXEL_ID`)
 - Supabase Site URL: `https://www.moodlys.com`
 - Supabase Redirect URLs: `https://www.moodlys.com/auth/callback`, `http://localhost:3000/auth/callback` (avoid relying on `*.vercel.app` for live sign-in)
 - Razorpay live checkout: register `https://www.moodlys.com` in the Razorpay dashboard
 - After a favicon deploy, browsers may cache the old tab icon — hard refresh or clear site data once
+- Optional product video: add `public/products/study-survivor/video.mp4` (gallery hides the player if the file is missing)
 
 Phone OTP sign-in is not enabled yet (requires an SMS provider in Supabase, e.g. Twilio).
 

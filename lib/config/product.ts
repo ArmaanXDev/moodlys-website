@@ -30,6 +30,8 @@ export type Product = {
   description: string;
   highlights: { title: string; body: string }[];
   images: ProductImage[];
+  /** Optional product video under /public (e.g. /products/study-survivor/video.mp4) */
+  video?: { src: string; poster?: string } | null;
   inStock: boolean;
   sku: string;
   fssaiLicense: string;
@@ -62,31 +64,31 @@ export const products: Product[] = [
     inStock: true,
     fssaiLicense: "20826007001998",
     packClaims: [
-      "58% dark chocolate with a distinctive Vietnamese coffee flavour",
-      "No Sugar",
-      "Premium Couverture",
-      "Coffee Infused",
+      "58% dark chocolate with Vietnamese coffee flavour",
+      "No added sugar · sweetened with maltitol (polyol)",
+      "Premium couverture",
+      "Gift-ready packs from a single bar to a 4-bar bundle",
     ],
     shortDescription:
-      "58% dark chocolate with a distinctive Vietnamese coffee flavour.",
+      "Premium 58% dark chocolate with Vietnamese coffee flavour — for late nights, desks, and thoughtful gifts.",
     description:
-      "Study Survivor is a 50g bar of 58% dark chocolate crafted with Vietnamese coffee flavour — made for late nights, study sessions, and the pause between one task and the next.",
+      "Study Survivor is a 50g bar of 58% dark couverture chocolate with a distinctive Vietnamese coffee flavour. Made for late-night study sessions, breaks between deadlines, and gifting someone who keeps showing up. No added sugar — sweetened with maltitol (a polyol). Choose a single bar or a gift-ready 4-bar bundle with free delivery.",
     highlights: [
       {
-        title: "58% dark chocolate",
-        body: "A dark chocolate bar at 58% cocoa — rich without extra claims.",
+        title: "Rich dark taste",
+        body: "58% cocoa couverture with a smooth Vietnamese coffee note — chocolate with character, not a bland bar.",
       },
       {
-        title: "Vietnamese coffee flavour",
-        body: "Bold, smooth coffee note, chosen for people who like chocolate with character.",
+        title: "Made for late nights",
+        body: "Named for the mood of focus and perseverance — the pause between one task and the next.",
       },
       {
-        title: "Mood-inspired concept",
-        body: "Named for the mood of focus and perseverance — not a flavour-only label.",
+        title: "No added sugar",
+        body: "Sweetened with maltitol (polyol). Added sugars 0.00 g per serving as on pack. Polyols may have a laxative effect.",
       },
       {
-        title: "Thoughtful presentation",
-        body: "Designed to feel considered on a desk, in a gift bag, or in your own cupboard.",
+        title: "Gift-ready presentation",
+        body: "Packaged to feel considered on a desk, in a care package, or as a small thank-you.",
       },
     ],
     images: [
@@ -111,6 +113,7 @@ export const products: Product[] = [
         alt: "Close-up of Study Survivor ingredients and nutritional information",
       },
     ],
+    video: { src: "/products/study-survivor/video.mp4", poster: "/products/study-survivor/front.jpg" },
     ingredients: {
       verified: true,
       text: "Cocoa mass (43%), cocoa butter (15%), coffee (5%), sweetener (maltitol), emulsifier (sunflower lecithin INS 322).",

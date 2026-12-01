@@ -18,6 +18,7 @@ import {
   PaymentMethodPicker,
   type CheckoutPaymentMethod,
 } from "@/components/checkout/PaymentMethodPicker";
+import { trackBeginCheckout, trackPurchase } from "@/lib/analytics/client";
 
 declare global {
   interface Window {
@@ -160,6 +161,21 @@ export function CheckoutForm() {
     })
     .filter((line): line is NonNullable<typeof line> => Boolean(line));
 
+  const [checkoutTracked, setCheckoutTracked] = useState(false);
+  useEffect(() => {
+    if (!hydrated || items.length === 0 || totals.totalPaise == null || checkoutTracked) return;
+    trackBeginCheckout({
+      valuePaise: totals.totalPaise,
+      items: lines.map(({ product, quantity }) => ({
+        itemId: product.sku,
+        itemName: product.name,
+        quantity,
+        pricePaise: product.pricePaise,
+      })),
+    });
+    setCheckoutTracked(true);
+  }, [hydrated, items.length, totals.totalPaise, checkoutTracked, lines]);
+
   if (!hydrated) return <p className="px-4 py-10 text-sm text-ink/50">Loading checkout…</p>;
 
   const orderJustPlaced = Boolean(result?.ok && result.stored);
@@ -190,13 +206,16 @@ export function CheckoutForm() {
           {ref ? ` Reference ${ref}.` : ""}
         </p>
         <p className="mt-3 text-sm text-ink/60">
-          {followUp} Need help?{" "}
+          {followUp} Track with your MD### ref + email or mobile — no account required. Need help?{" "}
           <a href={`mailto:${siteConfig.contactEmail}`} className="text-gold underline underline-offset-4">
             {siteConfig.contactEmail}
           </a>
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <ButtonLink href="/product/study-survivor">Continue shopping</ButtonLink>
+          <ButtonLink href="/track-order" variant="secondary">
+            Track order
+          </ButtonLink>
           {result.id ? (
             <ButtonLink href={`/account`} variant="secondary">
               View orders
@@ -335,6 +354,18 @@ export function CheckoutForm() {
             }
             setResult(data);
             if (data.ok && paymentMethod === "cod" && data.stored) {
+              if (totals.totalPaise != null) {
+                trackPurchase({
+                  orderId: data.ref || data.id || "cod",
+                  valuePaise: totals.totalPaise,
+                  items: lines.map(({ product, quantity }) => ({
+                    itemId: product.sku,
+                    itemName: product.name,
+                    quantity,
+                    pricePaise: product.pricePaise,
+                  })),
+                });
+              }
               clear();
               return;
             }
@@ -352,7 +383,21 @@ export function CheckoutForm() {
                   paid: payment.paid,
                   message: payment.message,
                 });
-                if (payment.paid) clear();
+                if (payment.paid) {
+                  if (totals.totalPaise != null) {
+                    trackPurchase({
+                      orderId: data.ref || data.id,
+                      valuePaise: totals.totalPaise,
+                      items: lines.map(({ product, quantity }) => ({
+                        itemId: product.sku,
+                        itemName: product.name,
+                        quantity,
+                        pricePaise: product.pricePaise,
+                      })),
+                    });
+                  }
+                  clear();
+                }
               } catch (paymentError) {
                 setResult({
                   ...data,

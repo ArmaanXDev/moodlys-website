@@ -3,7 +3,9 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
-import type { ProductImage } from "@/lib/config/product";
+import type { Product, ProductImage } from "@/lib/config/product";
+
+const IMAGE_FALLBACK = "/products/study-survivor/pack.svg";
 
 function galleryCompanion(images: ProductImage[], activeIndex: number): ProductImage | null {
   const current = images[activeIndex];
@@ -17,15 +19,63 @@ function galleryCompanion(images: ProductImage[], activeIndex: number): ProductI
   return null;
 }
 
-export function ProductGallery({ images }: { images: ProductImage[] }) {
+function GalleryImage({
+  src,
+  alt,
+  width,
+  height,
+  quality,
+  sizes,
+  priority,
+  className,
+}: {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  quality?: number;
+  sizes?: string;
+  priority?: boolean;
+  className?: string;
+}) {
+  const [currentSrc, setCurrentSrc] = useState(src);
+  useEffect(() => {
+    setCurrentSrc(src);
+  }, [src]);
+
+  return (
+    <Image
+      src={currentSrc}
+      alt={alt}
+      width={width}
+      height={height}
+      quality={quality}
+      sizes={sizes}
+      priority={priority}
+      unoptimized={currentSrc.endsWith(".svg")}
+      onError={() => setCurrentSrc(IMAGE_FALLBACK)}
+      className={className}
+    />
+  );
+}
+
+export function ProductGallery({
+  images,
+  video,
+}: {
+  images: ProductImage[];
+  video?: Product["video"];
+}) {
   const [active, setActive] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [scale, setScale] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [videoFailed, setVideoFailed] = useState(false);
   const dragRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const current = images[active] ?? images[0];
   const companion = galleryCompanion(images, active);
   const dualPreview = companion !== null;
+  const showVideo = Boolean(video?.src) && !videoFailed;
 
   const previewImageClass = dualPreview
     ? "h-auto max-h-[min(78vh,820px)] w-full flex-1 object-contain object-center transition-opacity group-hover:opacity-95"
@@ -63,6 +113,21 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
 
   return (
     <div className="w-full">
+      {showVideo ? (
+        <div className="mb-3 overflow-hidden rounded-2xl border-2 border-gold/45 bg-cocoa">
+          <video
+            className="aspect-video w-full object-cover"
+            controls
+            playsInline
+            preload="metadata"
+            poster={video?.poster}
+            onError={() => setVideoFailed(true)}
+          >
+            <source src={video!.src} type="video/mp4" />
+          </video>
+        </div>
+      ) : null}
+
       <button
         type="button"
         onClick={() => setLightboxOpen(true)}
@@ -73,23 +138,23 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
         }`}
         aria-label="Open product image gallery"
       >
-        <Image
+        <GalleryImage
           src={current.src}
           alt={current.alt}
           width={722}
           height={968}
-          quality={92}
+          quality={85}
           sizes={dualPreview ? "(max-width: 640px) 100vw, 50vw" : "(max-width: 1024px) 100vw, 50vw"}
           priority
           className={previewImageClass}
         />
         {companion ? (
-          <Image
+          <GalleryImage
             src={companion.src}
             alt={companion.alt}
             width={722}
             height={968}
-            quality={92}
+            quality={85}
             sizes="(max-width: 640px) 100vw, 50vw"
             className={previewImageClass}
           />
@@ -111,12 +176,12 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
             aria-label={`Show image ${index + 1}`}
             aria-pressed={index === active}
           >
-            <Image
+            <GalleryImage
               src={image.src}
               alt=""
               width={200}
               height={267}
-              quality={85}
+              quality={75}
               className="aspect-[3/4] h-auto w-full bg-cream object-contain object-center p-0.5"
             />
           </button>
@@ -201,6 +266,9 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
                 transition: dragRef.current ? "none" : "transform 0.15s ease-out",
               }}
               draggable={false}
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = IMAGE_FALLBACK;
+              }}
             />
             {companion ? (
               /* eslint-disable-next-line @next/next/no-img-element */
@@ -209,6 +277,9 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
                 alt={companion.alt}
                 className={lightboxImageClass}
                 draggable={false}
+                onError={(e) => {
+                  (e.target as HTMLImageElement).src = IMAGE_FALLBACK;
+                }}
               />
             ) : null}
           </div>

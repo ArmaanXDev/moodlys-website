@@ -64,7 +64,7 @@ export const diwaliOffers = {
       quantity: 4,
       pricePaise: UNIT_PRICE_PAISE * 4,
       title: "Study Survivor Bundle",
-      subtitle: "₹716 · Free delivery",
+      subtitle: "₹716 · Free delivery · Gift-ready 4-pack",
       cta: "Get Study Survivor Bundle",
       deliveryNote: "",
       featured: true,

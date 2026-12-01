@@ -9,6 +9,10 @@ const INGREDIENTS_LINE =
 export function IngredientsNutritionAccordion({ product }: { product: Product }) {
   return (
     <div className="border-t border-cocoa/10 pt-2">
+      <p className="mb-3 text-xs leading-6 text-cocoa/65">
+        No added sugar · sweetened with maltitol (polyol). Added sugars 0.00 g per serving as on pack.
+        Polyols may have a laxative effect.
+      </p>
       <Accordion title="Ingredients">
         <p>{INGREDIENTS_LINE}</p>
         <p className="text-xs leading-6 text-cocoa/55">{product.ingredients.text}</p>
