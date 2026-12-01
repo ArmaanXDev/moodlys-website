@@ -2,69 +2,88 @@ import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 
-const assets = path.join(
-  process.env.USERPROFILE ?? "",
-  ".cursor",
-  "projects",
-  "c-Users-armaa-OneDrive-Desktop-Moodlys-Website",
-  "assets",
-);
+const srcDir = path.join(process.cwd(), "Study Survivor images");
 const destDir = path.join(process.cwd(), "public", "products", "study-survivor");
 
-const files = [
-  { src: "IMG_6398-46c07973-e2ea-491e-bdeb-98f7c400c1ce.jpg", dest: "front.jpg", patchCorner: true },
-  { src: "IMG_6395-45efff67-d23a-4818-9e18-6e0cf59f253b.jpg", dest: "front-angle.jpg", patchCorner: true },
-  { src: "IMG_6393-03717e2d-7472-4c13-be74-61b86fa95ba7.jpg", dest: "back.jpg", patchCorner: true },
-  { src: "IMG_6397-656f8861-f3bb-4ac7-a7c8-470f107f61c6.jpg", dest: "back-angle.jpg", patchCorner: true },
-  {
-    src: "IMG_6394-5ec7bb22-669c-477a-bf8e-6a36af43a4d6.jpg",
-    dest: "nutrition.jpg",
-    patchCorner: false,
-  },
+/** Remove Gemini watermark with balanced margins so the pack stays centered. */
+const TRIM_W = 0.15;
+const TRIM_H = 0.11;
+
+const maps = [
+  { from: "IMG_6398.PNG", dest: "front.jpg", patchCorner: true },
+  { from: "IMG_6395.PNG", dest: "front-angle.jpg", patchCorner: true },
+  { from: "IMG_6393.PNG", dest: "back.jpg", patchCorner: true },
+  { from: "IMG_6396.PNG", dest: "back-angle.jpg", patchCorner: true },
+  { from: "IMG_6397.PNG", dest: "back-side.jpg", patchCorner: true },
+  { from: "IMG_6394.PNG", dest: "nutrition.jpg", patchCorner: true },
 ];
 
-fs.mkdirSync(destDir, { recursive: true });
+async function sampleRgb(input, left, top) {
+  const { data } = await sharp(input)
+    .extract({ left, top, width: 12, height: 12 })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  let r = 0,
+    g = 0,
+    b = 0;
+  const n = data.length / 3;
+  for (let i = 0; i < data.length; i += 3) {
+    r += data[i];
+    g += data[i + 1];
+    b += data[i + 2];
+  }
+  return { r: Math.round(r / n), g: Math.round(g / n), b: Math.round(b / n) };
+}
 
-for (const file of files) {
-  const input = path.join(assets, file.src);
-  const output = path.join(destDir, file.dest);
-  const image = sharp(input);
-  const { width = 0, height = 0 } = await image.metadata();
-  const cropW = Math.max(1, Math.round(width * 0.945));
-  const cropH = Math.max(1, Math.round(height * 0.945));
+async function processOne(inputPath, outputPath, patchCorner) {
+  const meta = await sharp(inputPath).metadata();
+  const w = meta.width ?? 0;
+  const h = meta.height ?? 0;
+  const insetX = Math.round(w * (TRIM_W / 2));
+  const insetY = Math.round(h * (TRIM_H / 2));
+  const cropW = w - Math.round(w * TRIM_W);
+  const cropH = h - Math.round(h * TRIM_H);
 
-  let pipeline = sharp(input).extract({ left: 0, top: 0, width: cropW, height: cropH });
+  let pipeline = sharp(inputPath).extract({
+    left: insetX,
+    top: insetY,
+    width: cropW,
+    height: cropH,
+  });
 
-  if (file.patchCorner) {
-    const sampleX = Math.min(width - 8, cropW - 24);
-    const sampleY = Math.min(height - 8, cropH - 24);
-    const { data } = await sharp(input)
-      .extract({ left: sampleX, top: sampleY, width: 8, height: 8 })
-      .raw()
-      .toBuffer({ resolveWithObject: true });
-    const coverW = Math.round(cropW * 0.12);
-    const coverH = Math.round(cropH * 0.12);
+  if (patchCorner) {
+    const bg = await sampleRgb(inputPath, Math.min(32, w - 64), Math.min(32, h - 64));
+    const coverW = Math.round(cropW * 0.1);
+    const coverH = Math.round(cropH * 0.09);
     const overlay = await sharp({
       create: {
         width: coverW,
         height: coverH,
         channels: 3,
-        background: { r: data[0], g: data[1], b: data[2] },
+        background: bg,
       },
     })
       .png()
       .toBuffer();
-
     pipeline = pipeline.composite([
-      {
-        input: overlay,
-        left: cropW - coverW,
-        top: cropH - coverH,
-      },
+      { input: overlay, left: cropW - coverW, top: cropH - coverH },
     ]);
   }
 
-  await pipeline.jpeg({ quality: 88, mozjpeg: true }).toFile(output);
+  await pipeline
+    .resize({ width: 1600, height: 2000, fit: "inside", withoutEnlargement: true })
+    .jpeg({ quality: 88, mozjpeg: true })
+    .toFile(outputPath);
+  console.log("Wrote", path.basename(outputPath), `${cropW}x${cropH} centered`);
+}
 
-  console.log(`Wrote ${file.dest} (${cropW}x${cropH})${file.patchCorner ? " + corner patch" : ""}`);
+fs.mkdirSync(destDir, { recursive: true });
+
+for (const { from, dest, patchCorner } of maps) {
+  const input = path.join(srcDir, from);
+  if (!fs.existsSync(input)) {
+    console.error("Missing", input);
+    process.exit(1);
+  }
+  await processOne(input, path.join(destDir, dest), patchCorner);
 }

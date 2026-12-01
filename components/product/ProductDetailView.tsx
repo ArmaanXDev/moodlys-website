@@ -9,16 +9,19 @@ import { FaqAccordion } from "@/components/faq/FaqAccordion";
 import { Reveal } from "@/components/ui/Reveal";
 import type { FaqItem } from "@/lib/content/faqs";
 import type { Product } from "@/lib/config/product";
+import type { ProductVideoSlot } from "@/lib/product-media";
 import { formatInrFromPaise } from "@/lib/money";
 
 export function ProductDetailView({
   product,
   titleAs = "h2",
   productFaqs = [],
+  videoSlot = null,
 }: {
   product: Product;
   titleAs?: "h1" | "h2";
   productFaqs?: FaqItem[];
+  videoSlot?: ProductVideoSlot | null;
 }) {
   const Title = titleAs;
   return (
@@ -29,7 +32,7 @@ export function ProductDetailView({
         pricePaise={product.pricePaise}
       />
       <Reveal initialShown>
-        <ProductGallery images={product.images} video={product.video} />
+        <ProductGallery images={product.images} videoSlot={videoSlot} />
       </Reveal>
       <Reveal delay={80} initialShown>
         <div>

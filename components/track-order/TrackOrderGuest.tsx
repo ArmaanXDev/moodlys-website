@@ -135,7 +135,7 @@ function TrackOrderGuestForm() {
       ) : null}
 
       {order ? (
-        <motion className="mt-6 border-t border-cocoa/10 pt-6 text-sm" role="status">
+        <div className="mt-6 border-t border-cocoa/10 pt-6 text-sm" role="status">
           <p className="font-display text-lg text-cocoa">Ref {order.ref}</p>
           <p className="mt-2 text-ink/70">
             Payment: {order.paymentStatus} · Fulfillment: {order.fulfillmentStatus}
@@ -152,14 +152,10 @@ function TrackOrderGuestForm() {
             {payable}
             {order.deliveryLabel ? <span className="text-ink/50"> · {order.deliveryLabel}</span> : null}
           </p>
-        </motion>
+        </div>
       ) : null}
     </section>
   );
-}
-
-function motion(props: { className?: string; children: React.ReactNode; role?: string }) {
-  return <div className={props.className} role={props.role}>{props.children}</div>;
 }
 
 function TrackOrderGuestFallback() {
