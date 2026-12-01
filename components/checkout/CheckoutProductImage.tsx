@@ -22,6 +22,9 @@ export function CheckoutProductImage({
       alt={image.alt}
       width={64}
       height={80}
+      sizes={checkoutThumbSizes}
+      quality={70}
+      loading="lazy"
       unoptimized={src.endsWith(".svg")}
       onError={() => setSrc(FALLBACK)}
       className={className ?? "h-16 w-14 object-contain"}

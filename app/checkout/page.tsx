@@ -26,14 +26,20 @@ export default function CheckoutPage() {
               className="h-8 w-auto max-w-[9.5rem] sm:h-9"
             />
           </Link>
-          <Link
-            href="/cart"
-            className="text-sm font-medium tracking-wide text-cocoa underline-offset-4 hover:text-gold hover:underline"
-          >
-            Cart
-          </Link>
+          <nav className="flex items-center gap-4 text-sm font-medium tracking-wide text-cocoa">
+            <Link
+              href="/track-order"
+              className="underline-offset-4 hover:text-gold hover:underline"
+            >
+              Track order
+            </Link>
+            <Link href="/cart" className="underline-offset-4 hover:text-gold hover:underline">
+              Cart
+            </Link>
+          </nav>
         </div>
       </header>
+      <GuestCheckoutBanner />
       <CheckoutForm />
     </div>
   );

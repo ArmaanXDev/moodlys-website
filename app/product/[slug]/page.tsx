@@ -90,7 +90,12 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         }}
       />
       <JsonLd data={buildFaqPageSchema(productFaqs)} />
-      <ProductDetailView product={product} titleAs="h1" productFaqs={productFaqs} />
+      <ProductDetailView
+        product={product}
+        titleAs="h1"
+        productFaqs={productFaqs}
+        videoSlot={resolveProductVideo(product)}
+      />
     </section>
   );
 }
