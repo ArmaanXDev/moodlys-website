@@ -6,7 +6,6 @@ import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
 import { ProductTrustBadges } from "@/components/product/ProductTrustBadges";
-import { PurchaseTrustStrip } from "@/components/product/PurchaseTrustStrip";
 import { IngredientsNutritionAccordion } from "@/components/product/IngredientsNutritionAccordion";
 import { BundleSelectionContext } from "@/components/product/BundleSelectionContext";
 import { useBundleSelection } from "@/components/product/useBundleSelection";
@@ -196,8 +195,6 @@ export function ProductBuyBox({ product }: { product: Product }) {
           </a>
         </p>
       ) : null}
-
-      <PurchaseTrustStrip />
 
       <IngredientsNutritionAccordion product={product} />
     </div>
