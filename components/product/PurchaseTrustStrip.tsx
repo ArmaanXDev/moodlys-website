@@ -28,7 +28,11 @@ export function PurchaseTrustStrip() {
         <Link href="/returns" className="text-gold underline underline-offset-4">
           Returns policy
         </Link>
-        . Track with your MD### ref + email or mobile — no account required.
+        .{" "}
+        <Link href="/track-order" className="text-gold underline underline-offset-4">
+          Track guest orders
+        </Link>{" "}
+        with your MD### ref + email or mobile — no account required.
       </p>
     </div>
   );

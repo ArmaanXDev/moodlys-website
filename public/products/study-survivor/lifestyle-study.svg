@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" role="img" aria-labelledby="studyTitle">
+  <title id="studyTitle">Study Survivor on a desk beside books and coffee — lifestyle placeholder</title>
+  <rect width="900" height="620" fill="#E7D7C5"/>
+  <rect x="0" y="420" width="900" height="200" fill="#D4C4B2"/>
+  <rect x="80" y="180" width="340" height="260" rx="6" fill="#2B1712" opacity="0.08"/>
+  <rect x="120" y="220" width="72" height="96" fill="#2B1712" stroke="#C8A66A" stroke-width="1.5"/>
+  <text x="156" y="268" text-anchor="middle" fill="#C8A66A" font-family="Georgia, serif" font-size="9" letter-spacing="2">MOODLYS</text>
+  <text x="156" y="295" text-anchor="middle" fill="#F7F0E5" font-family="Georgia, serif" font-size="7">Study</text>
+  <rect x="260" y="280" width="140" height="12" rx="2" fill="#2B1712" opacity="0.15"/>
+  <rect x="260" y="305" width="120" height="10" rx="2" fill="#2B1712" opacity="0.1"/>
+  <ellipse cx="680" cy="320" rx="70" ry="45" fill="#2B1712" opacity="0.25"/>
+  <rect x="620" y="260" width="120" height="80" rx="4" fill="#2B1712" opacity="0.2"/>
+  <text x="450" y="560" text-anchor="middle" fill="#2B1712" font-family="system-ui,sans-serif" font-size="14" letter-spacing="3">YOUR DESK · YOUR MOOD</text>
+</svg>

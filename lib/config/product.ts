@@ -28,6 +28,8 @@ export type Product = {
   currency: "INR";
   shortDescription: string;
   description: string;
+  benefitLead?: string;
+  audiences: string[];
   highlights: { title: string; body: string }[];
   images: ProductImage[];
   /** Optional product video under /public (e.g. /products/study-survivor/video.mp4) */
@@ -102,20 +104,24 @@ export const products: Product[] = [
       },
       {
         src: "/products/study-survivor/back.jpg",
-        alt: "Back of the Study Survivor pack with ingredients and nutrition",
+        src: "/products/study-survivor/front.jpg",
+        alt: "MOODLYS Study Survivor 50g pack — 58% dark chocolate with Vietnamese coffee flavour",
+      },
+      {
+        src: "/products/study-survivor/front-angle.jpg",
+        alt: "Angled view of the Study Survivor chocolate pack",
+      },
+      {
+        src: "/products/study-survivor/back.jpg",
+        alt: "Back of the Study Survivor pack with ingredients and nutrition overview",
       },
       {
         src: "/products/study-survivor/back-angle.jpg",
         alt: "Angled back view of the Study Survivor pack",
       },
       {
-        src: "/products/study-survivor/nutrition.jpg",
-        alt: "Close-up of Study Survivor ingredients and nutritional information",
-      },
-    ],
-    video: { src: "/products/study-survivor/video.mp4", poster: "/products/study-survivor/front.jpg" },
-    ingredients: {
-      verified: true,
+        src: "/products/study-survivor/back-side.jpg",
+        alt: "Study Survivor pack showing side panel and back labelling",
       text: "Cocoa mass (43%), cocoa butter (15%), coffee (5%), sweetener (maltitol), emulsifier (sunflower lecithin INS 322).",
     },
     allergens: {

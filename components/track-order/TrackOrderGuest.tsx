@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { formatIndiaDateTime } from "@/lib/format-datetime";
 import { formatInrFromPaise } from "@/lib/money";
@@ -19,7 +20,8 @@ type TrackResult = {
   subtotalPaise: number;
 };
 
-export function TrackOrderGuest() {
+function TrackOrderGuestForm() {
+  const searchParams = useSearchParams();
   const [reference, setReference] = useState("");
   const [email, setEmail] = useState("");
   const [mobile, setMobile] = useState("");
@@ -27,8 +29,24 @@ export function TrackOrderGuest() {
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<TrackResult | null>(null);
 
+  useEffect(() => {
+    const ref = searchParams.get("ref")?.trim().toUpperCase() ?? "";
+    const fromEmail = searchParams.get("email")?.trim() ?? "";
+    if (ref) setReference(ref);
+    if (fromEmail) setEmail(fromEmail);
+  }, [searchParams]);
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    const normalizedMobile = mobile.replace(/\D/g, "").slice(-10);
+    if (!reference.trim()) {
+      setError("Enter your order reference (e.g. MD001).");
+      return;
+    }
+    if (!email.trim() && normalizedMobile.length !== 10) {
+      setError("Enter the email or 10-digit mobile used at checkout.");
+      return;
+    }
     setLoading(true);
     setError(null);
     setOrder(null);
@@ -36,7 +54,7 @@ export function TrackOrderGuest() {
       const response = await fetch("/api/orders/track", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reference, email, mobile }),
+        body: JSON.stringify({ reference, email, mobile: normalizedMobile }),
       });
       const data = (await response.json()) as {
         ok: boolean;
@@ -70,9 +88,10 @@ export function TrackOrderGuest() {
     <section className="mt-10 max-w-xl border border-cocoa/10 bg-white/50 p-6">
       <h2 className="font-display text-xl text-cocoa">Guest order lookup</h2>
       <p className="mt-2 text-sm text-ink/60">
-        Use your order reference (e.g. MD001) from your confirmation email plus the email or mobile from checkout.
+        No login required. Use your order reference (e.g. MD001) from your confirmation email plus the
+        email or mobile from checkout.
       </p>
-      <form className="mt-6 space-y-4" onSubmit={submit}>
+      <form className="mt-6 space-y-4" onSubmit={submit} noValidate>
         <label className="block text-sm">
           <span className="text-ink/70">Order reference</span>
           <input
@@ -81,6 +100,7 @@ export function TrackOrderGuest() {
             onChange={(e) => setReference(e.target.value.toUpperCase())}
             placeholder="e.g. MD001"
             required
+            autoComplete="off"
           />
         </label>
         <label className="block text-sm">
@@ -115,16 +135,13 @@ export function TrackOrderGuest() {
       ) : null}
 
       {order ? (
-        <div className="mt-6 border-t border-cocoa/10 pt-6 text-sm" role="status">
+        <motion className="mt-6 border-t border-cocoa/10 pt-6 text-sm" role="status">
           <p className="font-display text-lg text-cocoa">Ref {order.ref}</p>
           <p className="mt-2 text-ink/70">
             Payment: {order.paymentStatus} · Fulfillment: {order.fulfillmentStatus}
           </p>
           {order.shippedAt ? (
-            <p className="mt-1 text-ink/60">
-              Shipped{" "}
-              {formatIndiaDateTime(order.shippedAt)}
-            </p>
+            <p className="mt-1 text-ink/60">Shipped {formatIndiaDateTime(order.shippedAt)}</p>
           ) : null}
           {order.trackingRef ? <p className="mt-1 text-ink/70">Tracking: {order.trackingRef}</p> : null}
           {order.whatsappDelivery ? (
@@ -135,8 +152,28 @@ export function TrackOrderGuest() {
             {payable}
             {order.deliveryLabel ? <span className="text-ink/50"> · {order.deliveryLabel}</span> : null}
           </p>
-        </div>
+        </motion>
       ) : null}
     </section>
+  );
+}
+
+function motion(props: { className?: string; children: React.ReactNode; role?: string }) {
+  return <div className={props.className} role={props.role}>{props.children}</div>;
+}
+
+function TrackOrderGuestFallback() {
+  return (
+    <section className="mt-10 max-w-xl border border-cocoa/10 bg-white/50 p-6 text-sm text-ink/55">
+      Loading guest lookup…
+    </section>
+  );
+}
+
+export function TrackOrderGuest() {
+  return (
+    <Suspense fallback={<TrackOrderGuestFallback />}>
+      <TrackOrderGuestForm />
+    </Suspense>
   );
 }

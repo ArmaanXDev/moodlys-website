@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { PinChecker } from "@/components/product/PinChecker";
 import { ProductBuyBox } from "@/components/product/ProductBuyBox";
+import { ProductBenefitGrid } from "@/components/product/ProductBenefitGrid";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductPurchaseShell } from "@/components/product/ProductPurchaseShell";
 import { ProductViewTracker } from "@/components/analytics/ProductViewTracker";
@@ -58,6 +59,7 @@ export function ProductDetailView({
           <div className="mt-8">
             <Suspense fallback={<p className="text-sm text-cocoa/50">Loading packs…</p>}>
               <ProductPurchaseShell product={product}>
+          <ProductBenefitGrid product={product} />
                 <ProductBuyBox product={product} />
               </ProductPurchaseShell>
             </Suspense>

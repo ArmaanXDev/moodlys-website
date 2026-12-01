@@ -7,6 +7,7 @@ import { siteConfig } from "@/lib/config/site";
 import { buildFaqPageSchema, getProductFaqs } from "@/lib/content/faqs";
 import { absoluteUrl } from "@/lib/seo/social";
 import { shippingConfig } from "@/lib/config/shipping";
+import { resolveProductVideo } from "@/lib/product-media";
 
 type Params = { slug: string };
 

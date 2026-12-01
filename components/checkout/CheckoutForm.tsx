@@ -213,7 +213,14 @@ export function CheckoutForm() {
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <ButtonLink href="/product/study-survivor">Continue shopping</ButtonLink>
-          <ButtonLink href="/track-order" variant="secondary">
+          <ButtonLink
+            href={
+              ref
+                ? `/track-order?ref=${encodeURIComponent(ref)}&email=${encodeURIComponent(form.email)}`
+                : "/track-order"
+            }
+            variant="secondary"
+          >
             Track order
           </ButtonLink>
           {result.id ? (
