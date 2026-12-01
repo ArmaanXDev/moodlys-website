@@ -31,11 +31,11 @@ export function ProductDetailView({
         itemName={product.name}
         pricePaise={product.pricePaise}
       />
-      <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-12">
-        <Reveal initialShown>
+      <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-10 xl:gap-12">
+        <Reveal initialShown className="min-w-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:self-start lg:overflow-y-auto">
           <ProductGallery images={product.images} videoSlot={videoSlot} />
         </Reveal>
-        <Reveal delay={80} initialShown>
+        <Reveal delay={80} initialShown className="min-w-0">
         <div>
           <p className="eyebrow">{product.collectionLabel}</p>
           <Title className="mt-3 font-display text-[clamp(2.2rem,6vw,3.4rem)] tracking-[-0.02em] text-cocoa">
@@ -60,7 +60,6 @@ export function ProductDetailView({
               </li>
             ))}
           </ul>
-          <ProductBenefitGrid product={product} />
           <div className="mt-8">
             <Suspense fallback={<p className="text-sm text-cocoa/50">Loading packs…</p>}>
               <ProductPurchaseShell product={product}>
@@ -71,6 +70,7 @@ export function ProductDetailView({
           <div className="mt-10">
             <PinChecker />
           </div>
+          <ProductBenefitGrid product={product} />
           {productFaqs.length > 0 ? (
             <div className="mt-14">
               <h2 className="font-display text-2xl text-cocoa">Common questions</h2>

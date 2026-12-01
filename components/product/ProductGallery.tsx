@@ -5,7 +5,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
 import type { ProductImage } from "@/lib/config/product";
 import type { ProductVideoSlot } from "@/lib/product-media";
-import { siteConfig } from "@/lib/config/site";
 import {
   productGalleryMainSizes,
   productGalleryThumbSizes,
@@ -130,18 +129,9 @@ export function ProductGallery({
   const dragRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const current = images[active] ?? images[0];
   const videoPanel: ProductVideoSlot | null = (() => {
-    if (!videoSlot) return null;
-    if (videoSlot.mode === "mp4" && videoFailed) {
-      return {
-        mode: "instagram",
-        poster: videoSlot.poster,
-        instagramUrl: siteConfig.instagramUrl,
-        label: "Video unavailable — watch on Instagram",
-      };
-    }
-    if (videoSlot.mode === "mp4" && !videoFailed) return videoSlot;
-    if (videoSlot.mode === "instagram") return videoSlot;
-    return null;
+    if (!videoSlot || videoSlot.mode !== "mp4") return null;
+    if (videoFailed) return null;
+    return videoSlot;
   })();
 
   const previewImageClass =
@@ -184,7 +174,7 @@ export function ProductGallery({
       <button
         type="button"
         onClick={() => setLightboxOpen(true)}
-        className="group relative w-full overflow-hidden rounded-2xl border-2 border-gold/45 bg-cream py-4 sm:py-6"
+        className="group relative flex w-full min-h-[min(52vw,22rem)] items-center justify-center overflow-hidden rounded-2xl border-2 border-gold/45 bg-cream p-3 sm:min-h-[min(42vw,26rem)] sm:p-4"
         aria-label="Open product image gallery"
       >
         <GalleryImage
