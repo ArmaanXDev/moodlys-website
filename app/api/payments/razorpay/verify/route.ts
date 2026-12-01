@@ -7,9 +7,12 @@ import {
   whatsappOrderAlert,
   whatsappOrderConfirmationToCustomer,
 } from "@/lib/orders-notify";
+import { sendMetaCapiPurchase } from "@/lib/analytics/capi";
 import { verifyRazorpaySignature } from "@/lib/razorpay";
 import type { StoredOrder } from "@/lib/orders";
+import { getOrderReference } from "@/lib/orders/reference";
 import { persistCustomerWhatsappWamid } from "@/lib/orders/persist-whatsapp";
+import { deferServerTask } from "@/lib/defer-server-task";
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -131,10 +134,26 @@ export async function POST(request: Request) {
     /* already paid */
   }
 
+  if (order.total_paise != null) {
+    const items = Array.isArray(order.items)
+      ? (order.items as { productId?: string }[]).map((item) => item.productId).filter(Boolean)
+      : [];
+    deferServerTask(async () => {
+      await sendMetaCapiPurchase({
+        orderId: getOrderReference(order),
+        valuePaise: order.total_paise!,
+        email: order.email,
+        phone: order.mobile,
+        contentIds: items as string[],
+      });
+    });
+  }
+
   return NextResponse.json({
     ok: true,
     paid: true,
     id: order.id,
+    ref: getOrderReference(order),
     message: "Payment verified. This order is marked paid.",
   });
 }

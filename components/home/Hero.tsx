@@ -64,6 +64,8 @@ export function Hero() {
               width={722}
               height={968}
               priority
+              fetchPriority="high"
+              quality={82}
               className="h-auto w-full rounded-xl"
               sizes="(max-width: 640px) 320px, (max-width: 1024px) 336px, 368px"
             />

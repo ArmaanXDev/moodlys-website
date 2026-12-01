@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { ProductImage } from "@/lib/config/product";
+import { checkoutThumbSizes } from "@/lib/images";
 
 const FALLBACK = "/products/study-survivor/pack.svg";
 

@@ -17,6 +17,7 @@ import type {
   RazorpayCheckoutPayload,
   StoredOrder,
 } from "@/lib/orders";
+import { sendMetaCapiPurchase } from "@/lib/analytics/capi";
 import { getOrderReference } from "@/lib/orders/reference";
 
 function asString(value: unknown) {
@@ -268,6 +269,18 @@ async function handleOrderPost(request: Request) {
     paymentMethod === "cod" ? ("placed_cod" as const) : ("placed_razorpay" as const);
 
   deferServerTask(() => runOrderNotifications(order, customerEmailKind));
+
+  if (paymentMethod === "cod" && totals.totalPaise != null) {
+    deferServerTask(async () => {
+      await sendMetaCapiPurchase({
+        orderId: getOrderReference(order),
+        valuePaise: totals.totalPaise!,
+        email: order.email,
+        phone: order.mobile,
+        contentIds: lines.map((line) => line.productId),
+      });
+    });
+  }
 
   const parts =
     paymentMethod === "cod"

@@ -4,36 +4,150 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
 import type { ProductImage } from "@/lib/config/product";
+import type { ProductVideoSlot } from "@/lib/product-media";
+import { siteConfig } from "@/lib/config/site";
+import {
+  productGalleryMainSizes,
+  productGalleryThumbSizes,
+} from "@/lib/images";
 
-function galleryCompanion(images: ProductImage[], activeIndex: number): ProductImage | null {
-  const current = images[activeIndex];
-  if (!current) return null;
-  if (current.src.includes("nutrition")) {
-    return images.find((image) => image.src.includes("/back.jpg")) ?? images[2] ?? null;
-  }
-  if (current.src.includes("/back.jpg") && !current.src.includes("angle")) {
-    return images.find((image) => image.src.includes("nutrition")) ?? null;
-  }
-  return null;
+const IMAGE_FALLBACK = "/products/study-survivor/pack.svg";
+
+function GalleryImage({
+  src,
+  alt,
+  width,
+  height,
+  quality,
+  sizes,
+  priority,
+  loading,
+  fetchPriority,
+  className,
+}: {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  quality?: number;
+  sizes?: string;
+  priority?: boolean;
+  loading?: "lazy" | "eager";
+  fetchPriority?: "high" | "low" | "auto";
+  className?: string;
+}) {
+  const [currentSrc, setCurrentSrc] = useState(src);
+  useEffect(() => {
+    setCurrentSrc(src);
+  }, [src]);
+
+  return (
+    <Image
+      src={currentSrc}
+      alt={alt}
+      width={width}
+      height={height}
+      quality={quality}
+      sizes={sizes}
+      priority={priority}
+      loading={loading}
+      fetchPriority={fetchPriority}
+      unoptimized={currentSrc.endsWith(".svg")}
+      onError={() => setCurrentSrc(IMAGE_FALLBACK)}
+      className={className}
+    />
+  );
 }
 
-export function ProductGallery({ images }: { images: ProductImage[] }) {
+function ProductVideoPanel({
+  slot,
+  onMp4Error,
+}: {
+  slot: ProductVideoSlot;
+  onMp4Error: () => void;
+}) {
+  if (slot.mode === "mp4") {
+    return (
+      <div className="mb-3 overflow-hidden rounded-2xl border-2 border-gold/45 bg-cocoa">
+        <video
+          className="aspect-video w-full object-cover"
+          controls
+          playsInline
+          preload="metadata"
+          poster={slot.poster}
+          onError={onMp4Error}
+        >
+          <source src={slot.src} type="video/mp4" />
+        </video>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mb-3 overflow-hidden rounded-2xl border-2 border-gold/45 bg-cocoa">
+      <div className="relative aspect-video w-full">
+        {slot.poster ? (
+          <Image
+            src={slot.poster}
+            alt=""
+            fill
+            sizes="(max-width: 1024px) 100vw, 540px"
+            unoptimized={slot.poster.endsWith(".svg")}
+            className="object-cover opacity-90"
+          />
+        ) : null}
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-cocoa/55 px-6 text-center">
+          <p className="text-xs uppercase tracking-[0.2em] text-cream/85">{slot.label ?? "Product video"}</p>
+          <a
+            href={slot.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-md border border-gold bg-cream/95 px-4 py-2 text-sm font-medium text-cocoa hover:bg-cream"
+          >
+            Watch on Instagram
+          </a>
+          <p className="max-w-xs text-xs text-cream/70">
+            Reels, size shots, and gifting ideas on Instagram until the on-page clip is added.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ProductGallery({
+  images,
+  videoSlot,
+}: {
+  images: ProductImage[];
+  videoSlot?: ProductVideoSlot | null;
+}) {
   const [active, setActive] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [scale, setScale] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [videoFailed, setVideoFailed] = useState(false);
   const dragRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const current = images[active] ?? images[0];
-  const companion = galleryCompanion(images, active);
-  const dualPreview = companion !== null;
+  const videoPanel: ProductVideoSlot | null = (() => {
+    if (!videoSlot) return null;
+    if (videoSlot.mode === "mp4" && videoFailed) {
+      return {
+        mode: "instagram",
+        poster: videoSlot.poster,
+        instagramUrl: siteConfig.instagramUrl,
+        label: "Video unavailable — watch on Instagram",
+      };
+    }
+    if (videoSlot.mode === "mp4" && !videoFailed) return videoSlot;
+    if (videoSlot.mode === "instagram") return videoSlot;
+    return null;
+  })();
 
-  const previewImageClass = dualPreview
-    ? "h-auto max-h-[min(78vh,820px)] w-full flex-1 object-contain object-center transition-opacity group-hover:opacity-95"
-    : "mx-auto h-auto max-h-[min(85vh,920px)] w-full object-contain object-center transition-opacity group-hover:opacity-95";
+  const previewImageClass =
+    "mx-auto h-auto max-h-[min(85vh,920px)] w-full object-contain object-center transition-opacity group-hover:opacity-95";
 
-  const lightboxImageClass = companion
-    ? "h-[min(85vh,900px)] w-full flex-1 select-none object-contain"
-    : "max-h-[85vh] max-w-[min(96vw,960px)] select-none object-contain";
+  const lightboxImageClass = "max-h-[85vh] max-w-[min(96vw,960px)] select-none object-contain";
 
   const resetZoom = useCallback(() => {
     setScale(1);
@@ -63,43 +177,33 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
 
   return (
     <div className="w-full">
+      {videoPanel ? (
+        <ProductVideoPanel slot={videoPanel} onMp4Error={() => setVideoFailed(true)} />
+      ) : null}
+
       <button
         type="button"
         onClick={() => setLightboxOpen(true)}
-        className={`group relative w-full overflow-hidden rounded-2xl border-2 border-gold/45 bg-cream ${
-          dualPreview
-            ? "grid grid-cols-1 gap-2 py-4 sm:grid-cols-2 sm:gap-3 lg:min-h-[32rem]"
-            : "py-6 sm:py-8 lg:min-h-[28rem]"
-        }`}
+        className="group relative w-full overflow-hidden rounded-2xl border-2 border-gold/45 bg-cream py-6 sm:py-8 lg:min-h-[28rem]"
         aria-label="Open product image gallery"
       >
-        <Image
+        <GalleryImage
           src={current.src}
           alt={current.alt}
           width={722}
           height={968}
-          quality={92}
-          sizes={dualPreview ? "(max-width: 640px) 100vw, 50vw" : "(max-width: 1024px) 100vw, 50vw"}
+          quality={82}
+          sizes={productGalleryMainSizes}
           priority
+          fetchPriority="high"
           className={previewImageClass}
         />
-        {companion ? (
-          <Image
-            src={companion.src}
-            alt={companion.alt}
-            width={722}
-            height={968}
-            quality={92}
-            sizes="(max-width: 640px) 100vw, 50vw"
-            className={previewImageClass}
-          />
-        ) : null}
         <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1 text-[10px] uppercase tracking-wider text-cocoa opacity-0 drop-shadow-[0_1px_2px_rgba(247,240,229,0.95)] transition-opacity group-hover:opacity-100 sm:opacity-100">
           <ZoomIn size={14} strokeWidth={2.25} /> Tap to zoom
         </span>
       </button>
 
-      <div className="mt-3 grid grid-cols-5 gap-2 sm:gap-3">
+      <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
         {images.map((image, index) => (
           <button
             key={image.src}
@@ -111,12 +215,14 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
             aria-label={`Show image ${index + 1}`}
             aria-pressed={index === active}
           >
-            <Image
+            <GalleryImage
               src={image.src}
               alt=""
               width={200}
               height={267}
-              quality={85}
+              quality={68}
+              sizes={productGalleryThumbSizes}
+              loading="lazy"
               className="aspect-[3/4] h-auto w-full bg-cream object-contain object-center p-0.5"
             />
           </button>
@@ -172,7 +278,7 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
             </div>
           </div>
           <div
-            className="relative flex flex-1 cursor-grab flex-col items-stretch justify-center gap-3 overflow-hidden px-3 active:cursor-grabbing sm:flex-row sm:gap-4 sm:px-6"
+            className="relative flex flex-1 cursor-grab items-center justify-center overflow-hidden px-3 active:cursor-grabbing sm:px-6"
             onClick={(e) => e.stopPropagation()}
             onWheel={onWheel}
             onPointerDown={(e) => {
@@ -201,16 +307,10 @@ export function ProductGallery({ images }: { images: ProductImage[] }) {
                 transition: dragRef.current ? "none" : "transform 0.15s ease-out",
               }}
               draggable={false}
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = IMAGE_FALLBACK;
+              }}
             />
-            {companion ? (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img
-                src={companion.src}
-                alt={companion.alt}
-                className={lightboxImageClass}
-                draggable={false}
-              />
-            ) : null}
           </div>
           <div className="flex justify-center gap-2 px-4 pb-6 pt-2">
             <button

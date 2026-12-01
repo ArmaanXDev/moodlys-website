@@ -1,11 +1,13 @@
 import { diwaliOffers } from "@/lib/config/offers";
 import { formatInrFromPaise } from "@/lib/money";
+import { siteConfig } from "@/lib/config/site";
+import { shippingConfig } from "@/lib/config/shipping";
 
 export type FaqItem = { q: string; a: string };
 
 function bundleAnswer() {
   const fourBar = diwaliOffers.bundles.find((b) => b.id === "four")!;
-  return `₹179 per bar — choose Try Your Mood, Double the Mood, Moodly Trio, or the Study Survivor Bundle (4 bars, ${formatInrFromPaise(fourBar.pricePaise)}, pre-selected by default; MRP ${formatInrFromPaise(diwaliOffers.mrpPaisePerBar)} per bar). Free delivery from 4 bars.`;
+  return `₹179 per bar — choose Try Your Mood, Double the Mood, Moodly Trio, or the Study Survivor Bundle (4 bars, ${formatInrFromPaise(fourBar.pricePaise)}, pre-selected by default; MRP ${formatInrFromPaise(diwaliOffers.mrpPaisePerBar)} per bar). Free delivery from 4 bars. Gift-ready 4-pack for desks and thank-yous.`;
 }
 
 export function getHomeFaqs(): FaqItem[] {
@@ -40,7 +42,7 @@ export function getHomeFaqs(): FaqItem[] {
     },
     {
       q: "How can I place an order?",
-      a: "Add Study Survivor to your cart and continue to guest checkout — Google sign-in is optional. Enter your delivery PIN and address, then pay online when Razorpay is enabled.",
+      a: "Add Study Survivor to your cart and continue to guest checkout — Google sign-in is optional. Enter your delivery PIN and address, then pay online (UPI/cards) or choose Cash on Delivery. Track with your MD### reference plus email or mobile — no account required.",
     },
     {
       q: "How can retailers enquire about wholesale pricing?",
@@ -51,15 +53,44 @@ export function getHomeFaqs(): FaqItem[] {
 
 /** High-intent buyer questions for the product page and FAQ schema. */
 export function getProductFaqs(): FaqItem[] {
-  const pick = new Set([
-    "What is Study Survivor?",
-    "What does 58% cocoa mean?",
-    "What is the net weight?",
-    "How do bundles work?",
-    "When is delivery free?",
-    "How can I place an order?",
-  ]);
-  return getHomeFaqs().filter((item) => pick.has(item.q));
+  return [
+    {
+      q: "What is Study Survivor?",
+      a: "A 50g bar of 58% dark couverture chocolate with Vietnamese coffee flavour — for late nights, desks, and thoughtful gifts.",
+    },
+    {
+      q: "Does it contain sugar? What is maltitol?",
+      a: "There is no added sugar. The bar is sweetened with maltitol (a polyol). Added sugars are 0.00 g per serving as printed on the pack. Polyols may have a laxative effect if consumed in excess.",
+    },
+    {
+      q: "What are the ingredients and allergens?",
+      a: "Cocoa mass, cocoa butter, coffee, maltitol, and sunflower lecithin (INS 322). Made in a facility that processes tree nuts and milk solids. Full list and FSSAI licence are on the pack and in Ingredients below.",
+    },
+    {
+      q: "What is the shelf life and how should I store it?",
+      a: "Best before 9 months from the date of manufacture. Store in a cool, hygienic, dry place at about 20–25°C. Heat and humidity may cause a whitish bloom without affecting fitness for consumption.",
+    },
+    {
+      q: "What if it arrives melted or damaged in hot weather?",
+      a: "We take care in packing. For damage in transit, send unboxing video proof within 48 hours to our contact email or phone — we replace damaged packs as per our returns policy. In hot weather, refrigerate briefly before opening if soft.",
+    },
+    {
+      q: "How do bundles and free delivery work?",
+      a: bundleAnswer(),
+    },
+    {
+      q: "How long does shipping take? Is COD available?",
+      a: `${shippingConfig.estimatedDeliveryCopy} Cash on Delivery (COD) is available at checkout, along with UPI and cards via Razorpay.`,
+    },
+    {
+      q: "How do returns and replacements work?",
+      a: `Sales of food products are final except for damage in transit with video proof of unboxing within 48 hours. Details: ${siteConfig.url}/returns. Contact ${siteConfig.contactEmail}.`,
+    },
+    {
+      q: "How can I track my order without logging in?",
+      a: "Use Track order with your MD### reference from the confirmation email plus the email or mobile used at checkout. No account required.",
+    },
+  ];
 }
 
 export function buildFaqPageSchema(items: FaqItem[]) {

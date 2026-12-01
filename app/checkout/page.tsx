@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { CheckoutForm } from "@/components/checkout/CheckoutForm";
+import { GuestCheckoutBanner } from "@/components/checkout/GuestCheckoutBanner";
 import { brandWordmark } from "@/lib/brand/wordmark";
 
 export const metadata: Metadata = {

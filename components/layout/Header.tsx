@@ -7,22 +7,31 @@ import { Menu, ShoppingBag, X } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { brandWordmark } from "@/lib/brand/wordmark";
-import { navigation, siteConfig } from "@/lib/config/site";
-import { isNavItemActive, resolveNavHref } from "@/lib/nav/items";
+import { navigation, purchaseFocusNavigation, siteConfig } from "@/lib/config/site";
+import { isNavItemActive, resolveNavHref, type SiteNavItem } from "@/lib/nav/items";
 import { useCart } from "@/components/cart/CartProvider";
 import { AuthNav } from "@/components/auth/AuthNav";
 import { useAuthSession } from "@/components/auth/useAuthSession";
+
+function usePrimaryNav(pathname: string): readonly SiteNavItem[] {
+  if (pathname.startsWith("/product") || pathname.startsWith("/checkout")) {
+    return purchaseFocusNavigation;
+  }
+  return navigation;
+}
 
 function MobileMenu({
   open,
   onClose,
   pathname,
   signedIn,
+  items,
 }: {
   open: boolean;
   onClose: () => void;
   pathname: string;
   signedIn: boolean;
+  items: readonly SiteNavItem[];
 }) {
   const [mounted, setMounted] = useState(false);
   const [render, setRender] = useState(false);
@@ -89,7 +98,7 @@ function MobileMenu({
           </button>
         </div>
         <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-5 pb-8 pt-4">
-          {navigation.map((item) => {
+          {items.map((item) => {
             const active = isNavItemActive(item, pathname);
             const href = resolveNavHref(item, signedIn);
             return (
@@ -117,6 +126,7 @@ export function Header({ welcome }: { welcome?: ReactNode }) {
   const { itemCount, hydrated } = useCart();
   const { signedIn } = useAuthSession();
   const [open, setOpen] = useState(false);
+  const navItems = usePrimaryNav(pathname);
 
   return (
     <>
@@ -137,7 +147,7 @@ export function Header({ welcome }: { welcome?: ReactNode }) {
             className="hidden min-w-0 flex-1 flex-wrap items-center justify-end gap-x-4 gap-y-1 lg:flex xl:gap-x-5"
             aria-label="Primary"
           >
-            {navigation.map((item) => {
+            {navItems.map((item) => {
               const active = isNavItemActive(item, pathname);
               const href = resolveNavHref(item, signedIn);
               return (
@@ -187,7 +197,13 @@ export function Header({ welcome }: { welcome?: ReactNode }) {
         </div>
       </header>
 
-      <MobileMenu open={open} onClose={() => setOpen(false)} pathname={pathname} signedIn={signedIn} />
+      <MobileMenu
+        open={open}
+        onClose={() => setOpen(false)}
+        pathname={pathname}
+        signedIn={signedIn}
+        items={navItems}
+      />
     </>
   );
 }

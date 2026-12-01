@@ -1,9 +1,11 @@
 "use client";
 
 import { useContext, useEffect, useState, type RefObject } from "react";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import { BundleSelectionContext } from "@/components/product/BundleSelectionContext";
+import { trackAddToCart, trackBeginCheckout } from "@/lib/analytics/client";
 import type { Product } from "@/lib/config/product";
 import { formatInrFromPaise } from "@/lib/money";
 
@@ -16,6 +18,7 @@ export function ProductMobileStickyBar({
 }) {
   const selection = useContext(BundleSelectionContext);
   const { addItem } = useCart();
+  const router = useRouter();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -37,6 +40,38 @@ export function ProductMobileStickyBar({
 
   const { barCount, lineTotalPaise } = selection;
 
+  const add = () => {
+    addItem(product.id, barCount);
+    trackAddToCart({
+      itemId: product.sku,
+      itemName: product.name,
+      quantity: barCount,
+      pricePaise: product.pricePaise,
+    });
+  };
+
+  const buyNow = () => {
+    addItem(product.id, barCount);
+    trackAddToCart({
+      itemId: product.sku,
+      itemName: product.name,
+      quantity: barCount,
+      pricePaise: product.pricePaise,
+    });
+    trackBeginCheckout({
+      valuePaise: lineTotalPaise,
+      items: [
+        {
+          itemId: product.sku,
+          itemName: product.name,
+          quantity: barCount,
+          pricePaise: product.pricePaise,
+        },
+      ],
+    });
+    router.push("/checkout");
+  };
+
   return (
     <div
       className={`fixed inset-x-0 bottom-0 z-[85] border-t border-gold/20 bg-cream/95 backdrop-blur transition-transform duration-[250ms] lg:hidden ${
@@ -47,7 +82,7 @@ export function ProductMobileStickyBar({
       aria-label="Quick add to cart"
       aria-hidden={!visible}
     >
-      <div className="container-wide flex items-center gap-4 py-3">
+      <div className="container-wide flex items-center gap-3 py-3">
         <div className="min-w-0 flex-1 text-sm">
           <p className="truncate font-medium text-cocoa">{product.name}</p>
           <p className="text-cocoa/65">
@@ -59,12 +94,21 @@ export function ProductMobileStickyBar({
         </div>
         <Button
           type="button"
-          variant="gold"
-          className="btn-luxury shrink-0 px-5"
+          variant="secondary"
+          className="shrink-0 px-3"
           disabled={!product.inStock}
-          onClick={() => addItem(product.id, barCount)}
+          onClick={add}
         >
-          Add to Cart
+          Add
+        </Button>
+        <Button
+          type="button"
+          variant="gold"
+          className="btn-luxury shrink-0 px-4"
+          disabled={!product.inStock}
+          onClick={buyNow}
+        >
+          Buy Now
         </Button>
       </div>
     </div>

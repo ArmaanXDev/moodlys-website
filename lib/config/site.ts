@@ -58,9 +58,15 @@ export const navigation = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
   { href: "/our-story", label: "Our Story" },
-  { href: "/track-order", label: "Track order", signInRequired: true },
+  { href: "/track-order", label: "Track order" },
   { href: "/wholesale", label: "Wholesale" },
   { href: "/contact", label: "Contact" },
+] as const;
+
+/** Slim primary nav on product / checkout so shoppers stay focused on purchase. */
+export const purchaseFocusNavigation = [
+  { href: "/shop", label: "Shop" },
+  { href: "/track-order", label: "Track order" },
 ] as const;
 
 export const footerNavigation = [
@@ -69,7 +75,7 @@ export const footerNavigation = [
   { href: "/exam-study-snacks", label: "Study snacks" },
   { href: "/chocolate-gifts", label: "Chocolate gifts" },
   { href: "/journal", label: "Journal" },
-  { href: "/track-order", label: "Track order", signInRequired: true },
+  { href: "/track-order", label: "Track order" },
   { href: "/wholesale", label: "Wholesale Enquiries" },
   { href: "/contact", label: "Contact" },
 ] as const;

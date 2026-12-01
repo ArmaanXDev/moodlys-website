@@ -1,9 +1,9 @@
-import { Award, Coffee, ShieldCheck } from "lucide-react";
+import { Award, Coffee, Leaf } from "lucide-react";
 
 const badges = [
-  { icon: ShieldCheck, label: "No Sugar" },
-  { icon: Award, label: "Premium Couverture" },
-  { icon: Coffee, label: "Coffee Infused" },
+  { icon: Leaf, label: "No added sugar" },
+  { icon: Award, label: "Premium couverture" },
+  { icon: Coffee, label: "Coffee infused" },
 ] as const;
 
 export function ProductTrustBadges() {

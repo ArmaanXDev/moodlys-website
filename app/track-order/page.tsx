@@ -45,11 +45,12 @@ export default async function TrackOrderPage() {
         {firstName ? <p className="mt-3 text-sm text-gold">Welcome back, {firstName}</p> : null}
         <h1 className="mt-2 font-display text-[clamp(2rem,5vw,3rem)] text-cocoa">Track your order</h1>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-ink/70">
-          Guests can look up by reference + email or mobile.{" "}
+          <span className="font-medium text-cocoa">Guest tracking</span> — no login required. Enter your
+          MD### reference plus checkout email or mobile below.{" "}
           <Link href="/login?next=/track-order" className="text-gold underline underline-offset-4">
-            Sign in
+            Optional: sign in
           </Link>{" "}
-          to see all orders linked to your account. Need help?{" "}
+          to see all orders on your account. Need help?{" "}
           <Link href="/contact" className="text-cocoa underline decoration-gold underline-offset-4">
             Contact us
           </Link>

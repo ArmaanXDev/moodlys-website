@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 620" role="img" aria-labelledby="giftTitle">
+  <title id="giftTitle">Four-pack Study Survivor gift presentation — lifestyle placeholder</title>
+  <rect width="900" height="620" fill="#F7F0E5"/>
+  <rect x="200" y="340" width="500" height="28" fill="#C8A66A" opacity="0.35"/>
+  <rect x="180" y="120" width="540" height="220" fill="none" stroke="#C8A66A" stroke-width="2"/>
+  <g transform="translate(250 160)">
+    <rect width="72" height="96" fill="#2B1712" stroke="#C8A66A" stroke-width="1"/>
+    <rect x="92" width="72" height="96" fill="#2B1712" stroke="#C8A66A" stroke-width="1"/>
+    <rect x="184" width="72" height="96" fill="#2B1712" stroke="#C8A66A" stroke-width="1"/>
+    <rect x="276" width="72" height="96" fill="#2B1712" stroke="#C8A66A" stroke-width="1"/>
+  </g>
+  <path d="M450 120 L450 340" stroke="#C8A66A" stroke-width="2"/>
+  <path d="M180 120 Q450 60 720 120" fill="none" stroke="#C8A66A" stroke-width="2"/>
+  <text x="450" y="400" text-anchor="middle" fill="#2B1712" font-family="Georgia,serif" font-size="22" letter-spacing="4">GIFT-READY 4-PACK</text>
+  <text x="450" y="440" text-anchor="middle" fill="#2B1712" font-family="system-ui,sans-serif" font-size="14" opacity="0.75">Thank-yous · care packages · festival hampers</text>
+</svg>

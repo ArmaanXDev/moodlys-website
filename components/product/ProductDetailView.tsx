@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import { PinChecker } from "@/components/product/PinChecker";
 import { ProductBuyBox } from "@/components/product/ProductBuyBox";
+import { ProductBenefitGrid } from "@/components/product/ProductBenefitGrid";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductPurchaseShell } from "@/components/product/ProductPurchaseShell";
+import { ProductViewTracker } from "@/components/analytics/ProductViewTracker";
 import { FaqAccordion } from "@/components/faq/FaqAccordion";
 import { Reveal } from "@/components/ui/Reveal";
 import type { FaqItem } from "@/lib/content/faqs";
@@ -21,8 +23,13 @@ export function ProductDetailView({
   const Title = titleAs;
   return (
     <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+      <ProductViewTracker
+        itemId={product.sku}
+        itemName={product.name}
+        pricePaise={product.pricePaise}
+      />
       <Reveal initialShown>
-        <ProductGallery images={product.images} />
+        <ProductGallery images={product.images} video={product.video} />
       </Reveal>
       <Reveal delay={80} initialShown>
         <div>
@@ -32,7 +39,7 @@ export function ProductDetailView({
           </Title>
           <p className="script-accent mt-2">Made for late nights</p>
           <p className="mt-3 text-sm leading-6 text-cocoa/75">
-            {product.cocoaPercent}% cocoa · {product.netWeightGrams}g · No Sugar · from{" "}
+            {product.cocoaPercent}% cocoa · {product.netWeightGrams}g · No added sugar · from{" "}
             {formatInrFromPaise(product.pricePaise)} per bar · Free delivery on 4+ bars
           </p>
           <p className="mt-2 text-xs text-cocoa/60">
@@ -52,6 +59,7 @@ export function ProductDetailView({
           <div className="mt-8">
             <Suspense fallback={<p className="text-sm text-cocoa/50">Loading packs…</p>}>
               <ProductPurchaseShell product={product}>
+          <ProductBenefitGrid product={product} />
                 <ProductBuyBox product={product} />
               </ProductPurchaseShell>
             </Suspense>
