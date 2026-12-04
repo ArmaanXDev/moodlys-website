@@ -79,7 +79,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
             return (
               <label
                 key={bundle.id}
-                className={`relative flex cursor-pointer flex-col gap-2 px-5 py-4 motion-safe:hover:-translate-y-0.5 ${bundleCardSurface} ${
+                className={`relative flex h-full cursor-pointer flex-col gap-2 px-5 py-4 motion-safe:hover:-translate-y-0.5 ${bundleCardSurface} ${
                   active ? bundleCardActive : bundleCardIdle
                 }`}
               >
@@ -90,24 +90,23 @@ export function ProductBuyBox({ product }: { product: Product }) {
                   checked={active}
                   onChange={() => setSelectedId(bundle.id)}
                 />
-                {bundle.id === "four" ? (
-                  <span className="inline-flex w-fit rounded-full border border-gold bg-gold/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">
-                    Most Popular · Free Delivery · Gift-ready
-                  </span>
-                ) : null}
-                <span className="flex items-end justify-between gap-3">
-                  <span>
-                    <span className="block text-base font-semibold leading-snug text-[#f7f0e5] sm:text-lg">
+                <span className="inline-flex min-h-7 w-fit items-center rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">
+                  {bundle.id === "four"
+                    ? "Most popular · Free delivery"
+                    : `${bundle.quantity} ${bundle.quantity === 1 ? "bar" : "bars"} · 50g`}
+                </span>
+                <span className="mt-auto flex items-end justify-between gap-3">
+                  <span className="min-w-0">
+                    <span className="block min-h-[2.75rem] text-base font-semibold leading-snug text-[#f7f0e5] sm:text-lg">
                       {bundle.title}
                     </span>
-                    <span className="mt-1 block text-sm text-[#f7f0e5] sm:text-[15px]">{bundle.subtitle}</span>
-                    {bundle.id === "four" && savePaise > 0 ? (
-                      <span className="mt-1 block text-xs text-gold/90">
-                        Save {formatInrFromPaise(savePaise)} vs MRP · free delivery
-                      </span>
-                    ) : null}
+                    <span className="mt-1 block text-sm text-[#f7f0e5] sm:text-[15px]">
+                      {bundle.id === "four" && savePaise > 0
+                        ? `${formatInrFromPaise(bundle.pricePaise)} · Save ${formatInrFromPaise(savePaise)} vs MRP`
+                        : bundle.subtitle}
+                    </span>
                   </span>
-                  <span className="font-display text-2xl text-gold sm:text-[1.65rem]">
+                  <span className="shrink-0 font-display text-2xl text-gold sm:text-[1.65rem]">
                     {formatInrFromPaise(bundle.pricePaise)}
                   </span>
                 </span>

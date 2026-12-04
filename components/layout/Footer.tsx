@@ -1,5 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { GmailIcon } from "@/components/ui/GmailIcon";
+import { InstagramIcon } from "@/components/ui/InstagramIcon";
+import { PhoneBrandIcon } from "@/components/ui/PhoneBrandIcon";
 import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { brandWordmark } from "@/lib/brand/wordmark";
 import {
@@ -41,14 +44,24 @@ export function Footer() {
         </div>
         <div>
           <p className="eyebrow">Contact</p>
-          <ul className="mt-4 space-y-2 text-sm text-cream/80">
+          <ul className="mt-4 space-y-2.5 text-sm text-cream/80">
             <li>
-              <a href={siteConfig.instagramUrl} className="hover:text-gold" target="_blank" rel="noreferrer">
+              <a
+                href={siteConfig.instagramUrl}
+                className="inline-flex items-center gap-2 hover:text-gold"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <InstagramIcon size={20} className="shrink-0" />
                 {siteConfig.instagramHandle}
               </a>
             </li>
             <li>
-              <a href={`mailto:${siteConfig.contactEmail}`} className="hover:text-gold">
+              <a
+                href={`mailto:${siteConfig.contactEmail}`}
+                className="inline-flex items-center gap-2 hover:text-gold"
+              >
+                <GmailIcon size={20} className="shrink-0" />
                 {siteConfig.contactEmail}
               </a>
             </li>
@@ -60,21 +73,26 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white">
-                    <WhatsAppIcon size={16} variant="mono" className="text-white" />
-                  </span>
+                  <WhatsAppIcon size={20} variant="brand" className="shrink-0" />
                   Chat on WhatsApp
                 </a>
               </li>
             ) : null}
             {siteConfig.contactPhone ? (
               <li>
-                <a href={`tel:${siteConfig.contactPhone}`} className="hover:text-gold">
+                <a
+                  href={`tel:${siteConfig.contactPhone}`}
+                  className="inline-flex items-center gap-2 hover:text-gold"
+                >
+                  <PhoneBrandIcon size={20} className="shrink-0" />
                   {siteConfig.contactPhone}
                 </a>
               </li>
             ) : (
-              <li className="text-cream/50">Phone number pending</li>
+              <li className="inline-flex items-center gap-2 text-cream/50">
+                <PhoneBrandIcon size={20} className="shrink-0" />
+                Phone number pending
+              </li>
             )}
           </ul>
         </div>

@@ -7,7 +7,7 @@ export type FaqItem = { q: string; a: string };
 
 function bundleAnswer() {
   const fourBar = diwaliOffers.bundles.find((b) => b.id === "four")!;
-  return `₹179 per bar — choose Try Your Mood, Double the Mood, Moodly Trio, or the Study Survivor Bundle (4 bars, ${formatInrFromPaise(fourBar.pricePaise)}, pre-selected by default; MRP ${formatInrFromPaise(diwaliOffers.mrpPaisePerBar)} per bar). Free delivery from 4 bars. Gift-ready 4-pack for desks and thank-yous.`;
+  return `₹179 per bar — choose Try Your Mood, Double the Mood, Moodlys Trio, or the Study Survivor Bundle (4 bars, ${formatInrFromPaise(fourBar.pricePaise)}, pre-selected by default; MRP ${formatInrFromPaise(diwaliOffers.mrpPaisePerBar)} per bar). Free delivery from 4 bars. Gift-ready 4-pack for desks and thank-yous.`;
 }
 
 export function getHomeFaqs(): FaqItem[] {

@@ -33,7 +33,7 @@ export default function ChocolateGiftsPage() {
             {formatInrFromPaise(featuredProduct.pricePaise)}.
           </li>
           <li>
-            <strong>Moodly Trio (3 bars)</strong> — a desk or hostel stash without over-ordering.
+            <strong>Moodlys Trio (3 bars)</strong> — a desk or hostel stash without over-ordering.
           </li>
           <li>
             <strong>Study Survivor Bundle (4 bars)</strong> — {formatInrFromPaise(fourBar.pricePaise)}{" "}

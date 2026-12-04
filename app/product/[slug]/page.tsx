@@ -8,7 +8,6 @@ import { buildFaqPageSchema, getProductFaqs } from "@/lib/content/faqs";
 import { absoluteUrl } from "@/lib/seo/social";
 import { shippingConfig } from "@/lib/config/shipping";
 import { productReviews, reviewSummary } from "@/lib/content/reviews";
-import { resolveProductVideo } from "@/lib/product-media";
 
 type Params = { slug: string };
 
@@ -45,7 +44,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const reviewsMeta = reviewSummary(productReviews);
 
   return (
-    <section className="container-wide pb-24 py-10 sm:py-12 lg:pb-12 lg:py-20">
+    <section className="container-wide py-6 pb-16 sm:py-8 lg:pb-12">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -115,7 +114,6 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         product={product}
         titleAs="h1"
         productFaqs={productFaqs}
-        videoSlot={resolveProductVideo(product)}
       />
     </section>
   );

@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Suspense } from "react";
+import { AutoplayProductVideo } from "@/components/product/AutoplayProductVideo";
 import { ProductBuyBox } from "@/components/product/ProductBuyBox";
 import { ProductPurchaseShell } from "@/components/product/ProductPurchaseShell";
 import { Reveal } from "@/components/ui/Reveal";
@@ -11,7 +12,7 @@ export function FeaturedProduct() {
   return (
     <section className="border-t border-cocoa/10 bg-cream">
       <div className="container-wide grid grid-cols-1 items-start gap-8 py-16 sm:gap-10 sm:py-20 xl:grid-cols-2 xl:items-center xl:gap-12 xl:py-24">
-        <div className="mx-auto w-full max-w-md xl:max-w-none">
+        <div className="mx-auto flex w-full max-w-md flex-col gap-4 xl:max-w-lg">
           <div className="overflow-hidden rounded-2xl border-2 border-gold/45 bg-panel p-4 sm:p-6">
             <Image
               src={homeFeaturedImage.src}
@@ -24,6 +25,10 @@ export function FeaturedProduct() {
               sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 540px"
             />
           </div>
+          <AutoplayProductVideo
+            src={product.video?.src ?? "/products/study-survivor/video.mp4"}
+            poster={product.video?.poster ?? product.images[0]?.src}
+          />
         </div>
         <Reveal delay={80} initialShown>
           <p className="eyebrow">Featured bar</p>

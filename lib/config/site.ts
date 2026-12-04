@@ -48,7 +48,7 @@ export const siteConfig = {
     process.env.NEXT_PUBLIC_INSTAGRAM_URL ||
     "https://www.instagram.com/hey.moodlys/",
   whatsappNumber: resolveWhatsAppNumber(),
-  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@moodlys.com",
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "officialmoodlys@gmail.com",
   contactPhone: process.env.NEXT_PUBLIC_CONTACT_PHONE || defaultContactPhone,
   currency: "INR" as const,
   locale: "en-IN",
