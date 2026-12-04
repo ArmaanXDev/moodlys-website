@@ -60,7 +60,7 @@ export function getProductFaqs(): FaqItem[] {
     },
     {
       q: "Does it contain sugar? What is maltitol?",
-      a: "There is no added sugar. The bar is sweetened with maltitol (a polyol). Added sugars are 0.00 g per serving as printed on the pack. Polyols may have a laxative effect if consumed in excess.",
+      a: "There is no added sugar. The bar is sweetened with maltitol (a polyol). Added sugars are 0.00 g per serving as printed on the pack.",
     },
     {
       q: "What are the ingredients and allergens?",

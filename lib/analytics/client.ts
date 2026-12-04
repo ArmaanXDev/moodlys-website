@@ -95,10 +95,12 @@ export function trackPurchase(input: {
     value,
     items: toGa4Items(input.items),
   });
+  const eventID = input.orderId;
   window.fbq?.("track", "Purchase", {
     content_ids: input.items.map((i) => i.itemId),
     content_type: "product",
     value,
     currency: "INR",
-  });
+    order_id: eventID,
+  }, { eventID });
 }

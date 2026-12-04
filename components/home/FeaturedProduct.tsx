@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Suspense } from "react";
 import { ProductBuyBox } from "@/components/product/ProductBuyBox";
+import { ProductPurchaseShell } from "@/components/product/ProductPurchaseShell";
 import { Reveal } from "@/components/ui/Reveal";
 import { featuredProduct, homeFeaturedImage } from "@/lib/config/product";
 
@@ -9,8 +10,8 @@ export function FeaturedProduct() {
 
   return (
     <section className="border-t border-cocoa/10 bg-cream">
-      <div className="container-wide grid items-center gap-8 py-16 sm:gap-12 sm:py-20 lg:grid-cols-2 lg:py-28">
-        <Reveal initialShown>
+      <div className="container-wide grid grid-cols-1 items-start gap-8 py-16 sm:gap-10 sm:py-20 xl:grid-cols-2 xl:items-center xl:gap-12 xl:py-24">
+        <div className="mx-auto w-full max-w-md xl:max-w-none">
           <div className="overflow-hidden rounded-2xl border-2 border-gold/45 bg-panel p-4 sm:p-6">
             <Image
               src={homeFeaturedImage.src}
@@ -18,12 +19,13 @@ export function FeaturedProduct() {
               width={722}
               height={968}
               priority
+              quality={78}
               className="h-auto w-full object-contain"
-              sizes="(max-width: 1024px) 100vw, 50vw"
+              sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 540px"
             />
           </div>
-        </Reveal>
-        <Reveal delay={80}>
+        </div>
+        <Reveal delay={80} initialShown>
           <p className="eyebrow">Featured bar</p>
           <h2 className="section-title mt-3">{product.name}</h2>
           <p className="script-accent mt-2">Made for late nights</p>
@@ -31,8 +33,10 @@ export function FeaturedProduct() {
             {product.shortDescription} No Sugar.
           </p>
           <div className="mt-8 max-w-md">
-            <Suspense fallback={<p className="text-sm text-cocoa/50">Loading…</p>}>
-              <ProductBuyBox product={product} />
+            <Suspense fallback={<p className="text-sm text-cocoa/50">Loading packs…</p>}>
+              <ProductPurchaseShell product={product}>
+                <ProductBuyBox product={product} />
+              </ProductPurchaseShell>
             </Suspense>
           </div>
         </Reveal>

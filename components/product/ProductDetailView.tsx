@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { PinChecker } from "@/components/product/PinChecker";
 import { ProductBuyBox } from "@/components/product/ProductBuyBox";
 import { ProductBenefitGrid } from "@/components/product/ProductBenefitGrid";
+import { ProductLifestyleStrip } from "@/components/product/ProductLifestyleStrip";
+import { ProductReviews } from "@/components/product/ProductReviews";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductPurchaseShell } from "@/components/product/ProductPurchaseShell";
 import { ProductViewTracker } from "@/components/analytics/ProductViewTracker";
@@ -31,10 +33,10 @@ export function ProductDetailView({
         itemName={product.name}
         pricePaise={product.pricePaise}
       />
-      <div className="grid gap-8 lg:grid-cols-2 lg:items-start lg:gap-10 xl:gap-12">
-        <Reveal initialShown className="min-w-0 lg:sticky lg:top-20 lg:max-h-[calc(100vh-5.5rem)] lg:self-start lg:overflow-y-auto">
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] xl:items-start xl:gap-12">
+        <div className="min-w-0 xl:sticky xl:top-20 xl:self-start">
           <ProductGallery images={product.images} videoSlot={videoSlot} />
-        </Reveal>
+        </div>
         <Reveal delay={80} initialShown className="min-w-0">
         <div>
           <p className="eyebrow">{product.collectionLabel}</p>
@@ -71,6 +73,8 @@ export function ProductDetailView({
             <PinChecker />
           </div>
           <ProductBenefitGrid product={product} />
+          <ProductLifestyleStrip product={product} />
+          <ProductReviews />
           {productFaqs.length > 0 ? (
             <div className="mt-14">
               <h2 className="font-display text-2xl text-cocoa">Common questions</h2>

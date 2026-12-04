@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
 import type { ProductImage } from "@/lib/config/product";
+import { siteConfig } from "@/lib/config/site";
 import type { ProductVideoSlot } from "@/lib/product-media";
 import {
   productGalleryMainSizes,
@@ -82,6 +83,31 @@ function ProductVideoPanel({
     );
   }
 
+  if (slot.mode === "embed") {
+    return (
+      <div className="mb-3 overflow-hidden rounded-2xl border-2 border-gold/45 bg-cocoa">
+        <iframe
+          title="MOODLYS product Reel on Instagram"
+          src={`${slot.embedSrc}/?cr=1&v=14`}
+          className="mx-auto block h-[min(28rem,70vh)] w-full max-w-sm bg-cocoa"
+          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+        <p className="border-t border-gold/20 px-3 py-2 text-center text-xs text-cream/75">
+          <a
+            href={slot.permalink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-gold underline underline-offset-4"
+          >
+            Open this Reel on Instagram
+          </a>
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="mb-3 overflow-hidden rounded-2xl border-2 border-gold/45 bg-cocoa">
       <div className="relative aspect-[16/10] max-h-52 w-full sm:max-h-60">
@@ -129,8 +155,15 @@ export function ProductGallery({
   const dragRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const current = images[active] ?? images[0];
   const videoPanel: ProductVideoSlot | null = (() => {
-    if (!videoSlot || videoSlot.mode !== "mp4") return null;
-    if (videoFailed) return null;
+    if (!videoSlot) return null;
+    if (videoSlot.mode === "mp4" && videoFailed) {
+      return {
+        mode: "instagram",
+        poster: videoSlot.poster,
+        instagramUrl: siteConfig.instagramUrl,
+        label: "Short product clips on Instagram",
+      };
+    }
     return videoSlot;
   })();
 

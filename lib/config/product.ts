@@ -33,7 +33,12 @@ export type Product = {
   highlights: { title: string; body: string }[];
   images: ProductImage[];
   /** Optional product video under /public (e.g. /products/study-survivor/video.mp4) */
-  video?: { src: string; poster?: string } | null;
+  video?: {
+    src: string;
+    poster?: string;
+    /** Public Instagram Reel permalink — embedded when the local mp4 is missing. */
+    instagramReel?: string;
+  } | null;
   inStock: boolean;
   sku: string;
   fssaiLicense: string;
@@ -73,6 +78,8 @@ export const products: Product[] = [
     ],
     shortDescription:
       "Premium 58% dark chocolate with Vietnamese coffee flavour — for late nights, desks, and thoughtful gifts.",
+    benefitLead:
+      "A 50g bar of 58% dark couverture with Vietnamese coffee flavour — made for late nights, desks, and gifting. No added sugar (maltitol). The 4-bar bundle is gift-ready with free delivery.",
     description:
       "Study Survivor is a 50g bar of 58% dark couverture chocolate with a distinctive Vietnamese coffee flavour. Made for late-night study sessions, breaks between deadlines, and gifting someone who keeps showing up. No added sugar — sweetened with maltitol (a polyol). Choose a single bar or a gift-ready 4-bar bundle with free delivery.",
     highlights: [
@@ -86,7 +93,7 @@ export const products: Product[] = [
       },
       {
         title: "No added sugar",
-        body: "Sweetened with maltitol (polyol). Added sugars 0.00 g per serving as on pack. Polyols may have a laxative effect.",
+        body: "Sweetened with maltitol (polyol). Added sugars 0.00 g per serving as on pack.",
       },
       {
         title: "Gift-ready presentation",
@@ -126,14 +133,18 @@ export const products: Product[] = [
         alt: "Close-up of Study Survivor ingredients and nutritional information",
       },
     ],
-    video: { src: "/products/study-survivor/video.mp4", poster: "/products/study-survivor/front.jpg" },
+    video: {
+      src: "/products/study-survivor/video.mp4",
+      poster: "/products/study-survivor/front.jpg",
+      instagramReel: "https://www.instagram.com/reel/Dgcen6-P283/",
+    },
     ingredients: {
       verified: true,
       text: "Cocoa mass (43%), cocoa butter (15%), coffee (5%), sweetener (maltitol), emulsifier (sunflower lecithin INS 322).",
     },
     allergens: {
       verified: true,
-      text: "Made in a facility that processes tree nuts and milk solids. This product contains maltitol. Polyols may have a laxative effect.",
+      text: "Made in a facility that processes tree nuts and milk solids. This product contains maltitol.",
     },
     nutrition: {
       verified: true,
@@ -165,7 +176,7 @@ export const products: Product[] = [
 export const featuredProduct = products[0];
 
 export const homeHeroImage = featuredProduct.images[0];
-export const homeFeaturedImage = featuredProduct.images[1] ?? featuredProduct.images[0];
+export const homeFeaturedImage = featuredProduct.images[0];
 export const homeShowcaseImages = featuredProduct.images.slice(1, 5);
 
 export function getProductBySlug(slug: string) {

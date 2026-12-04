@@ -7,6 +7,7 @@ import { siteConfig } from "@/lib/config/site";
 import { buildFaqPageSchema, getProductFaqs } from "@/lib/content/faqs";
 import { absoluteUrl } from "@/lib/seo/social";
 import { shippingConfig } from "@/lib/config/shipping";
+import { productReviews, reviewSummary } from "@/lib/content/reviews";
 import { resolveProductVideo } from "@/lib/product-media";
 
 type Params = { slug: string };
@@ -41,6 +42,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   if (!product) notFound();
   const productFaqs = getProductFaqs();
   const productUrl = absoluteUrl(`/product/${product.slug}`);
+  const reviewsMeta = reviewSummary(productReviews);
 
   return (
     <section className="container-wide pb-24 py-10 sm:py-12 lg:pb-12 lg:py-20">
@@ -71,6 +73,25 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             },
             description: `Free delivery on orders of 4 or more bars (₹716+). Zone shipping below 4 bars.`,
           },
+          ...(reviewsMeta.count > 0
+            ? {
+                aggregateRating: {
+                  "@type": "AggregateRating",
+                  ratingValue: reviewsMeta.average,
+                  reviewCount: reviewsMeta.count,
+                },
+                review: productReviews.map((review) => ({
+                  "@type": "Review",
+                  author: { "@type": "Person", name: review.name },
+                  reviewRating: {
+                    "@type": "Rating",
+                    ratingValue: review.rating,
+                    bestRating: 5,
+                  },
+                  reviewBody: review.body,
+                })),
+              }
+            : {}),
         }}
       />
       <JsonLd

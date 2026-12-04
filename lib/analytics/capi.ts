@@ -1,5 +1,7 @@
 /** Meta Conversions API — server-side Purchase. Skips when token/pixel missing. */
 
+import { resolveMetaPixelId } from "@/lib/analytics/meta-pixel";
+
 export async function sendMetaCapiPurchase(input: {
   eventId?: string;
   orderId: string;
@@ -9,8 +11,7 @@ export async function sendMetaCapiPurchase(input: {
   contentIds?: string[];
 }) {
   const token = process.env.META_CAPI_ACCESS_TOKEN?.trim();
-  const pixelId =
-    process.env.META_CAPI_PIXEL_ID?.trim() || process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
+  const pixelId = process.env.META_CAPI_PIXEL_ID?.trim() || resolveMetaPixelId();
   if (!token || !pixelId) return { ok: false as const, reason: "not_configured" };
 
   const value = Math.round(input.valuePaise) / 100;

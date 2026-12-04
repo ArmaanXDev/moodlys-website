@@ -1,12 +1,15 @@
 import Script from "next/script";
+import { resolveMetaPixelId } from "@/lib/analytics/meta-pixel";
 
 export function AnalyticsScripts() {
+  const gtmEnabled = process.env.NEXT_PUBLIC_GTM_ID !== "false";
   const ga4 = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID?.trim();
-  const pixel = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim();
+  const pixel = resolveMetaPixelId();
+  const loadDirectGa4 = Boolean(ga4) && !gtmEnabled;
 
   return (
     <>
-      {ga4 ? (
+      {loadDirectGa4 ? (
         <>
           <Script src={`https://www.googletagmanager.com/gtag/js?id=${ga4}`} strategy="afterInteractive" />
           <Script id="ga4-init" strategy="afterInteractive">
@@ -20,8 +23,9 @@ export function AnalyticsScripts() {
         </>
       ) : null}
       {pixel ? (
-        <Script id="meta-pixel" strategy="afterInteractive">
-          {`
+        <>
+          <Script id="meta-pixel" strategy="afterInteractive">
+            {`
             !function(f,b,e,v,n,t,s)
             {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
             n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -33,7 +37,18 @@ export function AnalyticsScripts() {
             fbq('init', '${pixel}');
             fbq('track', 'PageView');
           `}
-        </Script>
+          </Script>
+          <noscript>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              height={1}
+              width={1}
+              style={{ display: "none" }}
+              src={`https://www.facebook.com/tr?id=${pixel}&ev=PageView&noscript=1`}
+              alt=""
+            />
+          </noscript>
+        </>
       ) : null}
     </>
   );
