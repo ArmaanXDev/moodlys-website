@@ -129,7 +129,7 @@ export const products: Product[] = [
         alt: "Study Survivor pack showing side panel and back labelling",
       },
       {
-        src: "/products/study-survivor/nutrition.jpg",
+        src: "/products/study-survivor/nutrition-label.jpg",
         alt: "Close-up of Study Survivor ingredients and nutritional information",
       },
     ],

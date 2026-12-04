@@ -15,7 +15,7 @@ const maps = [
   { from: "IMG_6393.PNG", dest: "back.jpg", patchCorner: true },
   { from: "IMG_6396.PNG", dest: "back-angle.jpg", patchCorner: true },
   { from: "IMG_6397.PNG", dest: "back-side.jpg", patchCorner: true },
-  { from: "IMG_6394.PNG", dest: "nutrition.jpg", patchCorner: true },
+  { from: "IMG_6394.PNG", dest: "nutrition.jpg", patchCorner: false, skipTrim: true },
 ];
 
 async function sampleRgb(input, left, top) {
@@ -35,21 +35,23 @@ async function sampleRgb(input, left, top) {
   return { r: Math.round(r / n), g: Math.round(g / n), b: Math.round(b / n) };
 }
 
-async function processOne(inputPath, outputPath, patchCorner) {
+async function processOne(inputPath, outputPath, patchCorner, skipTrim = false) {
   const meta = await sharp(inputPath).metadata();
   const w = meta.width ?? 0;
   const h = meta.height ?? 0;
-  const insetX = Math.round(w * (TRIM_W / 2));
-  const insetY = Math.round(h * (TRIM_H / 2));
-  const cropW = w - Math.round(w * TRIM_W);
-  const cropH = h - Math.round(h * TRIM_H);
+  const insetX = skipTrim ? 0 : Math.round(w * (TRIM_W / 2));
+  const insetY = skipTrim ? 0 : Math.round(h * (TRIM_H / 2));
+  const cropW = skipTrim ? w : w - Math.round(w * TRIM_W);
+  const cropH = skipTrim ? h : h - Math.round(h * TRIM_H);
 
-  let pipeline = sharp(inputPath).extract({
-    left: insetX,
-    top: insetY,
-    width: cropW,
-    height: cropH,
-  });
+  let pipeline = skipTrim
+    ? sharp(inputPath)
+    : sharp(inputPath).extract({
+        left: insetX,
+        top: insetY,
+        width: cropW,
+        height: cropH,
+      });
 
   if (patchCorner) {
     const bg = await sampleRgb(inputPath, Math.min(32, w - 64), Math.min(32, h - 64));
@@ -79,11 +81,11 @@ async function processOne(inputPath, outputPath, patchCorner) {
 
 fs.mkdirSync(destDir, { recursive: true });
 
-for (const { from, dest, patchCorner } of maps) {
+for (const { from, dest, patchCorner, skipTrim } of maps) {
   const input = path.join(srcDir, from);
   if (!fs.existsSync(input)) {
     console.error("Missing", input);
     process.exit(1);
   }
-  await processOne(input, path.join(destDir, dest), patchCorner);
+  await processOne(input, path.join(destDir, dest), patchCorner, skipTrim);
 }

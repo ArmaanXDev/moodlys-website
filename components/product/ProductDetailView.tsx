@@ -2,8 +2,6 @@ import { Suspense } from "react";
 import { PinChecker } from "@/components/product/PinChecker";
 import { ProductBuyBox } from "@/components/product/ProductBuyBox";
 import { ProductBenefitGrid } from "@/components/product/ProductBenefitGrid";
-import { ProductLifestyleStrip } from "@/components/product/ProductLifestyleStrip";
-import { ProductReviews } from "@/components/product/ProductReviews";
 import { ProductGallery } from "@/components/product/ProductGallery";
 import { ProductPurchaseShell } from "@/components/product/ProductPurchaseShell";
 import { ProductViewTracker } from "@/components/analytics/ProductViewTracker";
@@ -11,19 +9,16 @@ import { FaqAccordion } from "@/components/faq/FaqAccordion";
 import { Reveal } from "@/components/ui/Reveal";
 import type { FaqItem } from "@/lib/content/faqs";
 import type { Product } from "@/lib/config/product";
-import type { ProductVideoSlot } from "@/lib/product-media";
 import { formatInrFromPaise } from "@/lib/money";
 
 export function ProductDetailView({
   product,
   titleAs = "h2",
   productFaqs = [],
-  videoSlot = null,
 }: {
   product: Product;
   titleAs?: "h1" | "h2";
   productFaqs?: FaqItem[];
-  videoSlot?: ProductVideoSlot | null;
 }) {
   const Title = titleAs;
   return (
@@ -33,9 +28,9 @@ export function ProductDetailView({
         itemName={product.name}
         pricePaise={product.pricePaise}
       />
-      <div className="grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] xl:items-start xl:gap-12">
-        <div className="min-w-0 xl:sticky xl:top-20 xl:self-start">
-          <ProductGallery images={product.images} videoSlot={videoSlot} />
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,21rem)_minmax(0,1fr)] lg:items-start lg:gap-10">
+        <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+          <ProductGallery images={product.images} />
         </div>
         <Reveal delay={80} initialShown className="min-w-0">
         <div>
@@ -73,8 +68,6 @@ export function ProductDetailView({
             <PinChecker />
           </div>
           <ProductBenefitGrid product={product} />
-          <ProductLifestyleStrip product={product} />
-          <ProductReviews />
           {productFaqs.length > 0 ? (
             <div className="mt-14">
               <h2 className="font-display text-2xl text-cocoa">Common questions</h2>

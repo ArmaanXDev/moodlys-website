@@ -4,8 +4,6 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
 import type { ProductImage } from "@/lib/config/product";
-import { siteConfig } from "@/lib/config/site";
-import type { ProductVideoSlot } from "@/lib/product-media";
 import {
   productGalleryMainSizes,
   productGalleryThumbSizes,
@@ -24,17 +22,19 @@ function GalleryImage({
   loading,
   fetchPriority,
   className,
+  fill = false,
 }: {
   src: string;
   alt: string;
-  width: number;
-  height: number;
+  width?: number;
+  height?: number;
   quality?: number;
   sizes?: string;
   priority?: boolean;
   loading?: "lazy" | "eager";
   fetchPriority?: "high" | "low" | "auto";
   className?: string;
+  fill?: boolean;
 }) {
   const [currentSrc, setCurrentSrc] = useState(src);
   useEffect(() => {
@@ -45,130 +45,35 @@ function GalleryImage({
     <Image
       src={currentSrc}
       alt={alt}
-      width={width}
-      height={height}
+      fill={fill}
+      width={fill ? undefined : width}
+      height={fill ? undefined : height}
       quality={quality}
       sizes={sizes}
       priority={priority}
       loading={loading}
       fetchPriority={fetchPriority}
-      unoptimized={currentSrc.endsWith(".svg")}
+      unoptimized={currentSrc.endsWith(".svg") || currentSrc.includes("nutrition")}
       onError={() => setCurrentSrc(IMAGE_FALLBACK)}
       className={className}
     />
   );
 }
 
-function ProductVideoPanel({
-  slot,
-  onMp4Error,
-}: {
-  slot: ProductVideoSlot;
-  onMp4Error: () => void;
-}) {
-  if (slot.mode === "mp4") {
-    return (
-      <div className="mb-3 overflow-hidden rounded-2xl border-2 border-gold/45 bg-cocoa">
-        <video
-          className="aspect-video w-full object-cover"
-          controls
-          playsInline
-          preload="metadata"
-          poster={slot.poster}
-          onError={onMp4Error}
-        >
-          <source src={slot.src} type="video/mp4" />
-        </video>
-      </div>
-    );
-  }
-
-  if (slot.mode === "embed") {
-    return (
-      <div className="mb-3 overflow-hidden rounded-2xl border-2 border-gold/45 bg-cocoa">
-        <iframe
-          title="MOODLYS product Reel on Instagram"
-          src={`${slot.embedSrc}/?cr=1&v=14`}
-          className="mx-auto block h-[min(28rem,70vh)] w-full max-w-sm bg-cocoa"
-          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-          loading="lazy"
-          referrerPolicy="strict-origin-when-cross-origin"
-        />
-        <p className="border-t border-gold/20 px-3 py-2 text-center text-xs text-cream/75">
-          <a
-            href={slot.permalink}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-gold underline underline-offset-4"
-          >
-            Open this Reel on Instagram
-          </a>
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className="mb-3 overflow-hidden rounded-2xl border-2 border-gold/45 bg-cocoa">
-      <div className="relative aspect-[16/10] max-h-52 w-full sm:max-h-60">
-        {slot.poster ? (
-          <Image
-            src={slot.poster}
-            alt=""
-            fill
-            sizes="(max-width: 1024px) 100vw, 540px"
-            unoptimized={slot.poster.endsWith(".svg")}
-            className="object-cover opacity-90"
-          />
-        ) : null}
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-cocoa/55 px-6 text-center">
-          <p className="text-xs uppercase tracking-[0.2em] text-cream/85">{slot.label ?? "Product video"}</p>
-          <a
-            href={slot.instagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-md border border-gold bg-cream/95 px-4 py-2 text-sm font-medium text-cocoa hover:bg-cream"
-          >
-            Watch on Instagram
-          </a>
-          <p className="max-w-xs text-xs text-cream/70">
-            Reels, size shots, and gifting ideas on Instagram until the on-page clip is added.
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function ProductGallery({
   images,
-  videoSlot,
 }: {
   images: ProductImage[];
-  videoSlot?: ProductVideoSlot | null;
 }) {
   const [active, setActive] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [scale, setScale] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
-  const [videoFailed, setVideoFailed] = useState(false);
   const dragRef = useRef<{ x: number; y: number; px: number; py: number } | null>(null);
   const current = images[active] ?? images[0];
-  const videoPanel: ProductVideoSlot | null = (() => {
-    if (!videoSlot) return null;
-    if (videoSlot.mode === "mp4" && videoFailed) {
-      return {
-        mode: "instagram",
-        poster: videoSlot.poster,
-        instagramUrl: siteConfig.instagramUrl,
-        label: "Short product clips on Instagram",
-      };
-    }
-    return videoSlot;
-  })();
 
   const previewImageClass =
-    "mx-auto h-auto max-h-[min(72vh,720px)] w-full object-contain object-center transition-opacity group-hover:opacity-95";
+    "object-contain object-center";
 
   const lightboxImageClass = "max-h-[85vh] max-w-[min(96vw,960px)] select-none object-contain";
 
@@ -199,40 +104,31 @@ export function ProductGallery({
   };
 
   return (
-    <div className="w-full">
-      {videoPanel ? (
-        <ProductVideoPanel slot={videoPanel} onMp4Error={() => setVideoFailed(true)} />
-      ) : null}
-
+    <div className="w-full max-w-[21rem]">
       <button
         type="button"
         onClick={() => setLightboxOpen(true)}
-        className="group relative flex w-full min-h-[min(52vw,22rem)] items-center justify-center overflow-hidden rounded-2xl border-2 border-gold/45 bg-cream p-3 sm:min-h-[min(42vw,26rem)] sm:p-4"
+        className="relative block h-[min(26rem,calc(100dvh-13.5rem))] w-full overflow-hidden rounded-t-xl border border-b-0 border-gold/30 bg-cream"
         aria-label="Open product image gallery"
       >
         <GalleryImage
           src={current.src}
           alt={current.alt}
-          width={722}
-          height={968}
-          quality={82}
+          fill
+          quality={90}
           sizes={productGalleryMainSizes}
           priority
           fetchPriority="high"
           className={previewImageClass}
         />
-        <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1 text-[10px] uppercase tracking-wider text-cocoa opacity-0 drop-shadow-[0_1px_2px_rgba(247,240,229,0.95)] transition-opacity group-hover:opacity-100 sm:opacity-100">
-          <ZoomIn size={14} strokeWidth={2.25} /> Tap to zoom
-        </span>
       </button>
-
-      <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
+      <div className="flex gap-1.5 overflow-x-auto rounded-b-xl border border-gold/30 bg-cream p-1.5">
         {images.map((image, index) => (
           <button
             key={image.src}
             type="button"
             onClick={() => setActive(index)}
-            className={`min-h-11 overflow-hidden rounded-xl border-2 p-1.5 transition-colors ${
+            className={`relative h-14 min-h-14 w-12 min-w-12 flex-1 overflow-hidden rounded border ${
               index === active ? "border-gold" : "border-gold/25 hover:border-gold/55"
             }`}
             aria-label={`Show image ${index + 1}`}
@@ -241,12 +137,11 @@ export function ProductGallery({
             <GalleryImage
               src={image.src}
               alt=""
-              width={200}
-              height={267}
+              fill
               quality={68}
               sizes={productGalleryThumbSizes}
-              loading="lazy"
-              className="aspect-[3/4] h-auto w-full bg-cream object-contain object-center p-0.5"
+              loading="eager"
+              className="object-cover object-center"
             />
           </button>
         ))}
