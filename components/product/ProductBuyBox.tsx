@@ -6,7 +6,6 @@ import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
 import { ProductTrustBadges } from "@/components/product/ProductTrustBadges";
-import { PurchaseTrustStrip } from "@/components/product/PurchaseTrustStrip";
 import { IngredientsNutritionAccordion } from "@/components/product/IngredientsNutritionAccordion";
 import { BundleSelectionContext } from "@/components/product/BundleSelectionContext";
 import { useBundleSelection } from "@/components/product/useBundleSelection";
@@ -80,7 +79,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
             return (
               <label
                 key={bundle.id}
-                className={`relative flex cursor-pointer flex-col justify-between gap-3 px-5 py-5 motion-safe:hover:-translate-y-0.5 ${bundleCardSurface} ${
+                className={`relative flex cursor-pointer flex-col gap-2 px-5 py-4 motion-safe:hover:-translate-y-0.5 ${bundleCardSurface} ${
                   active ? bundleCardActive : bundleCardIdle
                 }`}
               >
@@ -95,9 +94,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
                   <span className="inline-flex w-fit rounded-full border border-gold bg-gold/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">
                     Most Popular · Free Delivery · Gift-ready
                   </span>
-                ) : (
-                  <span className="h-[26px]" aria-hidden />
-                )}
+                ) : null}
                 <span className="flex items-end justify-between gap-3">
                   <span>
                     <span className="block text-base font-semibold leading-snug text-[#f7f0e5] sm:text-lg">
@@ -196,8 +193,6 @@ export function ProductBuyBox({ product }: { product: Product }) {
           </a>
         </p>
       ) : null}
-
-      <PurchaseTrustStrip />
 
       <IngredientsNutritionAccordion product={product} />
     </div>

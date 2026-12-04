@@ -4,8 +4,8 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { X, ZoomIn, ZoomOut } from "lucide-react";
 import type { ProductImage } from "@/lib/config/product";
-import type { ProductVideoSlot } from "@/lib/product-media";
 import { siteConfig } from "@/lib/config/site";
+import type { ProductVideoSlot } from "@/lib/product-media";
 import {
   productGalleryMainSizes,
   productGalleryThumbSizes,
@@ -83,6 +83,31 @@ function ProductVideoPanel({
     );
   }
 
+  if (slot.mode === "embed") {
+    return (
+      <div className="mb-3 overflow-hidden rounded-2xl border-2 border-gold/45 bg-cocoa">
+        <iframe
+          title="MOODLYS product Reel on Instagram"
+          src={`${slot.embedSrc}/?cr=1&v=14`}
+          className="mx-auto block h-[min(28rem,70vh)] w-full max-w-sm bg-cocoa"
+          allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+        <p className="border-t border-gold/20 px-3 py-2 text-center text-xs text-cream/75">
+          <a
+            href={slot.permalink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-gold underline underline-offset-4"
+          >
+            Open this Reel on Instagram
+          </a>
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className="mb-3 overflow-hidden rounded-2xl border-2 border-gold/45 bg-cocoa">
       <div className="relative aspect-[16/10] max-h-52 w-full sm:max-h-60">
@@ -136,12 +161,10 @@ export function ProductGallery({
         mode: "instagram",
         poster: videoSlot.poster,
         instagramUrl: siteConfig.instagramUrl,
-        label: "Video unavailable — watch on Instagram",
+        label: "Short product clips on Instagram",
       };
     }
-    if (videoSlot.mode === "mp4" && !videoFailed) return videoSlot;
-    if (videoSlot.mode === "instagram") return videoSlot;
-    return null;
+    return videoSlot;
   })();
 
   const previewImageClass =
@@ -184,7 +207,7 @@ export function ProductGallery({
       <button
         type="button"
         onClick={() => setLightboxOpen(true)}
-        className="group relative w-full overflow-hidden rounded-2xl border-2 border-gold/45 bg-cream py-4 sm:py-6"
+        className="group relative flex w-full min-h-[min(52vw,22rem)] items-center justify-center overflow-hidden rounded-2xl border-2 border-gold/45 bg-cream p-3 sm:min-h-[min(42vw,26rem)] sm:p-4"
         aria-label="Open product image gallery"
       >
         <GalleryImage

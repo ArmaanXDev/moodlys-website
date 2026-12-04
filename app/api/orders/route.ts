@@ -277,7 +277,10 @@ async function handleOrderPost(request: Request) {
         valuePaise: totals.totalPaise!,
         email: order.email,
         phone: order.mobile,
-        contentIds: lines.map((line) => line.productId),
+        eventId: getOrderReference(order),
+        contentIds: lines.map(
+          (line) => products.find((entry) => entry.id === line.productId)?.sku ?? line.productId,
+        ),
       });
     });
   }

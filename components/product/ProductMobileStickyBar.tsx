@@ -95,16 +95,16 @@ export function ProductMobileStickyBar({
         <Button
           type="button"
           variant="secondary"
-          className="shrink-0 px-3"
+          className="shrink-0 px-2.5 text-xs sm:px-3 sm:text-sm"
           disabled={!product.inStock}
           onClick={add}
         >
-          Add
+          Add to Cart
         </Button>
         <Button
           type="button"
           variant="gold"
-          className="btn-luxury shrink-0 px-4"
+          className="btn-luxury shrink-0 px-3 text-xs sm:px-4 sm:text-sm"
           disabled={!product.inStock}
           onClick={buyNow}
         >

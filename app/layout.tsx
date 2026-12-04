@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Cormorant_Garamond, Outfit } from "next/font/google";
 import { AnalyticsScripts } from "@/components/analytics/AnalyticsScripts";
+import { GoogleTagManagerBody, GoogleTagManagerHead } from "@/components/analytics/GoogleTagManager";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -54,7 +55,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN" className={`${display.variable} ${sans.variable}`} suppressHydrationWarning>
+      <head>
+        <GoogleTagManagerHead />
+      </head>
       <body className="min-h-screen font-sans" suppressHydrationWarning>
+        <GoogleTagManagerBody />
         <AnalyticsScripts />
         <JsonLd
           data={{
