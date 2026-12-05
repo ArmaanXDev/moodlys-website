@@ -44,7 +44,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
   const reviewsMeta = reviewSummary(productReviews);
 
   return (
-    <section className="container-wide py-6 pb-16 sm:py-8 lg:pb-12">
+    <section className="container-wide py-6 pb-28 sm:py-8 sm:pb-32">
       <JsonLd
         data={{
           "@context": "https://schema.org",

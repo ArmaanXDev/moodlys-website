@@ -79,7 +79,7 @@ export const products: Product[] = [
     shortDescription:
       "Premium 58% dark chocolate with Vietnamese coffee flavour — for late nights, desks, and thoughtful gifts.",
     benefitLead:
-      "A 50g bar of 58% dark couverture with Vietnamese coffee flavour — made for late nights, desks, and gifting. No added sugar (maltitol). The 4-bar bundle is gift-ready with free delivery.",
+      "58% dark chocolate with Vietnamese coffee — for late nights, desks, and gifting. No added sugar.",
     description:
       "Study Survivor is a 50g bar of 58% dark couverture chocolate with a distinctive Vietnamese coffee flavour. Made for late-night study sessions, breaks between deadlines, and gifting someone who keeps showing up. No added sugar — sweetened with maltitol (a polyol). Choose a single bar or a gift-ready 4-bar bundle with free delivery.",
     highlights: [
@@ -176,7 +176,8 @@ export const products: Product[] = [
 export const featuredProduct = products[0];
 
 export const homeHeroImage = featuredProduct.images[0];
-export const homeFeaturedImage = featuredProduct.images[0];
+/** Back of pack under the hero so the two home photos are not the same front shot. */
+export const homeFeaturedImage = featuredProduct.images[2];
 export const homeShowcaseImages = featuredProduct.images.slice(1, 5);
 
 export function getProductBySlug(slug: string) {

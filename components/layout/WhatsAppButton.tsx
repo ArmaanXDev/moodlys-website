@@ -14,11 +14,7 @@ export function WhatsAppButton() {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="fixed z-[90] block cursor-pointer transition-transform motion-safe:hover:scale-[1.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold max-sm:bottom-[max(5.5rem,env(safe-area-inset-bottom))]"
-      style={{
-        bottom: "max(1.25rem, env(safe-area-inset-bottom, 0px))",
-        right: "max(1.25rem, env(safe-area-inset-right, 0px))",
-      }}
+      className="fixed bottom-[max(6.25rem,env(safe-area-inset-bottom))] right-[max(1.25rem,env(safe-area-inset-right))] z-[90] block cursor-pointer transition-transform motion-safe:hover:scale-[1.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
       aria-label="Chat with MOODLYS on WhatsApp"
     >
       <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_4px_18px_rgba(0,0,0,0.28)] ring-2 ring-white/30">

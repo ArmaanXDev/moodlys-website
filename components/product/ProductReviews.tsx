@@ -1,5 +1,5 @@
+import Image from "next/image";
 import { Star } from "lucide-react";
-import { siteConfig } from "@/lib/config/site";
 import { productReviews, reviewSummary, type ProductReview } from "@/lib/content/reviews";
 
 function Stars({ rating }: { rating: number }) {
@@ -19,7 +19,7 @@ function Stars({ rating }: { rating: number }) {
 
 function ReviewCard({ review }: { review: ProductReview }) {
   return (
-    <article className="rounded-xl border border-cocoa/10 bg-beige/20 px-4 py-4">
+    <article className="h-fit rounded-xl border border-cocoa/10 bg-beige/20 px-4 py-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="font-medium text-cocoa">
           {review.name}
@@ -33,49 +33,49 @@ function ReviewCard({ review }: { review: ProductReview }) {
       {review.title ? <p className="mt-2 font-display text-lg text-cocoa">{review.title}</p> : null}
       <p className="mt-2 text-sm leading-6 text-cocoa/80">{review.body}</p>
       {review.photoSrc ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={review.photoSrc}
-          alt=""
-          className="mt-3 max-h-48 w-full rounded-lg object-cover"
-        />
+        <div className="mt-3 overflow-hidden rounded-lg bg-cream">
+          <Image
+            src={review.photoSrc}
+            alt=""
+            width={720}
+            height={960}
+            sizes="(max-width: 640px) 100vw, 420px"
+            className="h-auto w-full max-h-[min(28rem,70vh)] object-contain object-top"
+          />
+        </div>
       ) : null}
     </article>
   );
 }
 
-export function ProductReviews() {
+export function ProductReviews({
+  className,
+  bordered = true,
+}: {
+  className?: string;
+  /** Top divider + spacing when nested on the PDP; false for a standalone home section. */
+  bordered?: boolean;
+}) {
   const reviews = productReviews;
   const { count, average } = reviewSummary(reviews);
 
   if (count === 0) {
-    return (
-      <section className="mt-14 border-t border-cocoa/10 pt-10" aria-labelledby="social-proof-heading">
-        <h2 id="social-proof-heading" className="font-display text-2xl text-cocoa">
-          Real packs, real gifting
-        </h2>
-        <p className="mt-3 max-w-xl text-sm leading-7 text-cocoa/75">
-          Customer reviews and photos will show here as verified orders come in. Until then, see
-          size, unboxings, and gift ideas on Instagram.
-        </p>
-        <a
-          href={siteConfig.instagramUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-flex rounded-md border border-gold bg-cream px-4 py-2 text-sm font-medium text-cocoa hover:bg-beige"
-        >
-          @{siteConfig.instagramHandle.replace(/^@/, "")} on Instagram
-        </a>
-      </section>
-    );
+    return null;
   }
 
+  const sectionClass = [
+    bordered ? "mt-14 border-t border-cocoa/10 pt-10" : "",
+    className ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <section className="mt-14 border-t border-cocoa/10 pt-10" aria-labelledby="reviews-heading">
+    <section className={sectionClass || undefined} aria-labelledby="reviews-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 id="reviews-heading" className="font-display text-2xl text-cocoa">
-            Customer reviews
+          <h2 id="reviews-heading" className="section-title">
+            Let&apos;s See What Our Moodliers Say <span aria-hidden>🤎</span>
           </h2>
           <p className="mt-2 flex items-center gap-2 text-sm text-cocoa/75">
             <Stars rating={average} />
@@ -83,7 +83,7 @@ export function ProductReviews() {
           </p>
         </div>
       </div>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+      <div className="mt-6 grid items-start gap-4 sm:grid-cols-2">
         {reviews.map((review) => (
           <ReviewCard key={review.id} review={review} />
         ))}

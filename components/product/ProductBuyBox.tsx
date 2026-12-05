@@ -11,7 +11,7 @@ import { BundleSelectionContext } from "@/components/product/BundleSelectionCont
 import { useBundleSelection } from "@/components/product/useBundleSelection";
 import { trackAddToCart, trackBeginCheckout } from "@/lib/analytics/client";
 import type { Product } from "@/lib/config/product";
-import { diwaliOffers, savingsVsMrpPaise } from "@/lib/config/offers";
+import { diwaliOffers, savingsVsMrpPaise, UNIT_PRICE_PAISE } from "@/lib/config/offers";
 import { formatInrFromPaise } from "@/lib/money";
 
 const PRESET_BUNDLES = diwaliOffers.bundles;
@@ -22,9 +22,15 @@ const bundleCardIdle = "hover:border-gold";
 const bundleCardActive =
   "border-gold shadow-[0_0_28px_rgba(200,166,106,0.28)] ring-2 ring-gold/50";
 
-export function ProductBuyBox({ product }: { product: Product }) {
+export function ProductBuyBox({
+  product,
+  showDetails = true,
+}: {
+  product: Product;
+  showDetails?: boolean;
+}) {
   const router = useRouter();
-  const { addItem } = useCart();
+  const { addItem, items, setQuantity } = useCart();
   const contextSelection = useContext(BundleSelectionContext);
   const localSelection = useBundleSelection();
   const {
@@ -53,43 +59,50 @@ export function ProductBuyBox({ product }: { product: Product }) {
     );
   };
 
-  const buyNow = () => {
-    addItem(product.id, barCount);
+  const checkoutWithBars = (quantity: number) => {
+    if (!product.inStock) return;
+    const alreadyInCart = items.some((item) => item.productId === product.id);
+    if (alreadyInCart) {
+      setQuantity(product.id, quantity);
+    } else {
+      addItem(product.id, quantity);
+    }
     trackAddToCart({
       itemId: product.sku,
       itemName: product.name,
-      quantity: barCount,
+      quantity,
       pricePaise: product.pricePaise,
     });
     trackBeginCheckout({
-      valuePaise: lineTotalPaise,
-      items: [{ itemId: product.sku, itemName: product.name, quantity: barCount, pricePaise: product.pricePaise }],
+      valuePaise: quantity * UNIT_PRICE_PAISE,
+      items: [{ itemId: product.sku, itemName: product.name, quantity, pricePaise: product.pricePaise }],
     });
     router.push("/checkout");
+  };
+
+  const buyNow = () => {
+    checkoutWithBars(barCount);
   };
 
   return (
     <div className="space-y-6">
       <fieldset className="space-y-3">
         <legend className="mb-3 text-sm uppercase tracking-[0.16em] text-cocoa/80">Choose your pack</legend>
+        <div className="space-y-3" role="radiogroup" aria-label="Choose your pack">
         <div className="grid gap-3 sm:grid-cols-2">
           {PRESET_BUNDLES.map((bundle) => {
             const active = selectedId === bundle.id;
             const savePaise = savingsVsMrpPaise(bundle.quantity, bundle.pricePaise);
             return (
-              <label
+              <button
                 key={bundle.id}
-                className={`relative flex h-full cursor-pointer flex-col gap-2 px-5 py-4 motion-safe:hover:-translate-y-0.5 ${bundleCardSurface} ${
+                type="button"
+                disabled={!product.inStock}
+                onClick={() => checkoutWithBars(bundle.quantity)}
+                className={`relative flex h-full cursor-pointer flex-col gap-2 px-5 py-4 text-left motion-safe:hover:-translate-y-0.5 ${bundleCardSurface} ${
                   active ? bundleCardActive : bundleCardIdle
                 }`}
               >
-                <input
-                  type="radio"
-                  name="bundle"
-                  className="sr-only"
-                  checked={active}
-                  onChange={() => setSelectedId(bundle.id)}
-                />
                 <span className="inline-flex min-h-7 w-fit items-center rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">
                   {bundle.id === "four"
                     ? "Most popular · Free delivery"
@@ -110,23 +123,26 @@ export function ProductBuyBox({ product }: { product: Product }) {
                     {formatInrFromPaise(bundle.pricePaise)}
                   </span>
                 </span>
-              </label>
+              </button>
             );
           })}
         </div>
-        <label
-          className={`flex cursor-pointer items-center justify-between gap-4 px-5 py-4 ${bundleCardSurface} ${
+        <div
+          role="radio"
+          aria-checked={selectedId === "custom"}
+          tabIndex={0}
+          onClick={() => setSelectedId("custom")}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              setSelectedId("custom");
+            }
+          }}
+          className={`relative flex cursor-pointer items-center justify-between gap-4 px-5 py-4 ${bundleCardSurface} ${
             selectedId === "custom" ? bundleCardActive : bundleCardIdle
           }`}
         >
           <span className="flex min-w-0 flex-1 items-center gap-3 text-[#f7f0e5]">
-            <input
-              type="radio"
-              name="bundle"
-              className="sr-only"
-              checked={selectedId === "custom"}
-              onChange={() => setSelectedId("custom")}
-            />
             <span>
               <span className="block text-base font-semibold text-[#f7f0e5] sm:text-lg">5+ bars</span>
               <span className="mt-1 block text-sm text-[#f7f0e5] sm:text-[15px]">
@@ -134,23 +150,26 @@ export function ProductBuyBox({ product }: { product: Product }) {
               </span>
             </span>
           </span>
-          {selectedId === "custom" ? (
-            <QuantitySelector
-              value={customQty}
-              onChange={setCustomQty}
-              min={5}
-              max={20}
-              variant="dark"
-            />
-          ) : (
-            <span className="shrink-0 text-base font-semibold text-[#f7f0e5] sm:text-lg">Custom</span>
-          )}
-        </label>
+          <div onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
+            {selectedId === "custom" ? (
+              <QuantitySelector
+                value={customQty}
+                onChange={setCustomQty}
+                min={5}
+                max={20}
+                variant="dark"
+              />
+            ) : (
+              <span className="shrink-0 text-base font-semibold text-[#f7f0e5] sm:text-lg">Custom</span>
+            )}
+          </div>
+        </div>
+        </div>
       </fieldset>
 
       <ProductTrustBadges />
 
-      <p className="text-sm text-cocoa/70">
+      <p className="text-sm text-cocoa/70" aria-live="polite">
         Total for this selection:{" "}
         <span className="font-display text-lg text-gold">{formatInrFromPaise(lineTotalPaise)}</span>
         {barCount >= 4 ? (
@@ -193,7 +212,7 @@ export function ProductBuyBox({ product }: { product: Product }) {
         </p>
       ) : null}
 
-      <IngredientsNutritionAccordion product={product} />
+      {showDetails ? <IngredientsNutritionAccordion product={product} /> : null}
     </div>
   );
 }

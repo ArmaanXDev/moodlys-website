@@ -1,6 +1,7 @@
 "use client";
 
 import { useContext, useEffect, useState, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
@@ -11,32 +12,45 @@ import { formatInrFromPaise } from "@/lib/money";
 
 export function ProductMobileStickyBar({
   product,
-  sentinelRef,
+  unlockRef,
 }: {
   product: Product;
-  sentinelRef: RefObject<HTMLElement | null>;
+  unlockRef?: RefObject<HTMLElement | null>;
 }) {
   const selection = useContext(BundleSelectionContext);
   const { addItem } = useCart();
   const router = useRouter();
-  const [visible, setVisible] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const [unlocked, setUnlocked] = useState(!unlockRef);
 
   useEffect(() => {
-    const node = sentinelRef.current;
-    if (!node || !selection) return;
+    setMounted(true);
+  }, []);
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setVisible(!entry.isIntersecting);
-      },
-      { root: null, threshold: 0, rootMargin: "0px 0px -40px 0px" },
-    );
+  useEffect(() => {
+    if (!unlockRef) {
+      setUnlocked(true);
+      return;
+    }
+    const node = unlockRef.current;
+    if (!node) return;
 
+    const update = () => {
+      setUnlocked(node.getBoundingClientRect().top <= window.innerHeight * 0.88);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    const observer = new IntersectionObserver(update, { threshold: 0 });
     observer.observe(node);
-    return () => observer.disconnect();
-  }, [sentinelRef, selection]);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      observer.disconnect();
+    };
+  }, [unlockRef]);
 
-  if (!selection) return null;
+  if (!selection || !mounted || !unlocked) return null;
 
   const { barCount, lineTotalPaise } = selection;
 
@@ -72,15 +86,12 @@ export function ProductMobileStickyBar({
     router.push("/checkout");
   };
 
-  return (
+  return createPortal(
     <div
-      className={`fixed inset-x-0 bottom-0 z-[85] border-t border-gold/20 bg-cream/95 backdrop-blur transition-transform duration-[250ms] lg:hidden ${
-        visible ? "translate-y-0" : "pointer-events-none translate-y-full"
-      }`}
+      className="fixed inset-x-0 bottom-0 z-[85] border-t border-gold/20 bg-cream/95 backdrop-blur"
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       role="region"
       aria-label="Quick add to cart"
-      aria-hidden={!visible}
     >
       <div className="container-wide flex items-center gap-3 py-3">
         <div className="min-w-0 flex-1 text-sm">
@@ -111,6 +122,7 @@ export function ProductMobileStickyBar({
           Buy Now
         </Button>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
