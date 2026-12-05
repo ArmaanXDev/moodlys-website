@@ -115,10 +115,10 @@ export function ProductGallery({
           src={current.src}
           alt={current.alt}
           fill
-          quality={90}
+          quality={88}
           sizes={productGalleryMainSizes}
-          priority
-          fetchPriority="high"
+          priority={active === 0}
+          fetchPriority={active === 0 ? "high" : "auto"}
           className={previewImageClass}
         />
       </button>

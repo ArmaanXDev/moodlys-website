@@ -1,6 +1,6 @@
 /** Shared `sizes` hints for responsive next/image usage. */
 export const productGalleryMainSizes =
-  "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 540px";
+  "(max-width: 640px) 100vw, (max-width: 1024px) 40vw, 336px";
 
 export const productGalleryThumbSizes = "80px";
 
