@@ -1,58 +1,72 @@
 "use client";
 
-import { useContext, useEffect, useState, type RefObject } from "react";
+import { useContext, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import { BundleSelectionContext } from "@/components/product/BundleSelectionContext";
 import { trackAddToCart, trackBeginCheckout } from "@/lib/analytics/client";
-import type { Product } from "@/lib/config/product";
+import { featuredProduct } from "@/lib/config/product";
+import { UNIT_PRICE_PAISE } from "@/lib/config/offers";
 import { formatInrFromPaise } from "@/lib/money";
 
-export function ProductMobileStickyBar({
-  product,
-  unlockRef,
-}: {
-  product: Product;
-  unlockRef?: RefObject<HTMLElement | null>;
-}) {
+const DEFAULT_BARS = 4;
+
+export function ProductMobileStickyBar() {
   const selection = useContext(BundleSelectionContext);
+  const product = featuredProduct;
   const { addItem } = useCart();
   const router = useRouter();
+  const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
-  const [unlocked, setUnlocked] = useState(!unlockRef);
+  const [unlocked, setUnlocked] = useState(true);
+  const [footerInView, setFooterInView] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
   useEffect(() => {
-    if (!unlockRef) {
+    if (pathname !== "/") {
       setUnlocked(true);
       return;
     }
-    const node = unlockRef.current;
-    if (!node) return;
-
+    const node = document.querySelector("[data-featured-product]");
+    if (!node) {
+      setUnlocked(true);
+      return;
+    }
     const update = () => {
       setUnlocked(node.getBoundingClientRect().top <= window.innerHeight * 0.88);
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
-    const observer = new IntersectionObserver(update, { threshold: 0 });
-    observer.observe(node);
     return () => {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
-      observer.disconnect();
     };
-  }, [unlockRef]);
+  }, [pathname]);
 
-  if (!selection || !mounted || !unlocked) return null;
+  useEffect(() => {
+    if (!mounted) return;
+    const footer = document.querySelector("footer");
+    if (!footer) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setFooterInView(entry.isIntersecting);
+      },
+      { threshold: 0, rootMargin: "0px 0px -12% 0px" },
+    );
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, [mounted, pathname]);
 
-  const { barCount, lineTotalPaise } = selection;
+  if (!mounted || !unlocked || footerInView) return null;
+
+  const barCount = selection?.barCount ?? DEFAULT_BARS;
+  const lineTotalPaise = selection?.lineTotalPaise ?? barCount * UNIT_PRICE_PAISE;
 
   const add = () => {
     addItem(product.id, barCount);

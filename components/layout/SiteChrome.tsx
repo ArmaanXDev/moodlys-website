@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { HeaderWelcomeSlot } from "@/components/auth/HeaderWelcomeSlot";
+import { ProductMobileStickyBar } from "@/components/product/ProductMobileStickyBar";
 
 const MINIMAL_CHROME_PATHS = new Set(["/checkout"]);
 
@@ -29,6 +30,7 @@ export function SiteChromeFooter() {
   return (
     <>
       <Footer />
+      <ProductMobileStickyBar />
       <WhatsAppButton />
     </>
   );
