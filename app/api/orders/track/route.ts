@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   let query = supabase
     .from("orders")
     .select(
-      "id, order_ref, status, fulfillment_status, shipped_at, tracking_ref, whatsapp_delivery_status, customer_name, email, mobile, subtotal_paise, total_paise, delivery_label, items, created_at, payment_provider",
+      "id, order_ref, status, fulfillment_status, shipped_at, tracking_ref, courier_partner, shadowfax_status, shadowfax_reverse_awb, whatsapp_delivery_status, customer_name, email, mobile, subtotal_paise, total_paise, delivery_label, items, created_at, payment_provider",
     );
 
   if (lookup.kind === "uuid") {
@@ -94,6 +94,9 @@ export async function POST(request: Request) {
       fulfillmentStatus: fulfillmentStatusLabel(order.fulfillment_status ?? null) ?? "Processing",
       shippedAt: order.shipped_at,
       trackingRef: order.tracking_ref,
+      courierPartner: order.courier_partner ?? null,
+      courierStatus: order.shadowfax_status ?? null,
+      reversePickupAwb: order.shadowfax_reverse_awb ?? null,
       whatsappDelivery: order.whatsapp_delivery_status,
       deliveryLabel: order.delivery_label,
       items: order.items,

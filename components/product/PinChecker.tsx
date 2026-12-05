@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { qualifiesForFourBarFreeDelivery } from "@/lib/cart";
 import { isValidIndianPin, normalizePinCode } from "@/lib/config/shipping";
@@ -8,6 +9,37 @@ export function PinChecker() {
   const { destinationPin, setDestinationPin, totals } = useCart();
   const pin = normalizePinCode(destinationPin);
   const fourBarFree = qualifiesForFourBarFreeDelivery(totals.quantity);
+  const [courierNote, setCourierNote] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isValidIndianPin(pin)) {
+      setCourierNote(null);
+      return;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      fetch(`/api/shipping/courier-serviceability?pin=${encodeURIComponent(pin)}`, {
+        signal: controller.signal,
+      })
+        .then((res) => res.json())
+        .then((data: { shadowfax?: boolean; serviceable?: boolean | null; message?: string }) => {
+          if (!data.shadowfax || data.serviceable == null) {
+            setCourierNote(null);
+            return;
+          }
+          setCourierNote(
+            data.serviceable
+              ? "Shadowfax can deliver to this PIN."
+              : "This PIN may not be serviceable via our courier partner. You can still place an order — we will confirm before dispatch.",
+          );
+        })
+        .catch(() => setCourierNote(null));
+    }, 400);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [pin]);
 
   return (
     <div className="space-y-3">
@@ -31,6 +63,11 @@ export function PinChecker() {
       {pin && !isValidIndianPin(pin) ? (
         <p className="text-sm text-red-800" role="status">
           Enter a valid 6-digit Indian PIN code.
+        </p>
+      ) : null}
+      {courierNote ? (
+        <p className="text-xs leading-5 text-cocoa/65" role="status">
+          {courierNote}
         </p>
       ) : null}
     </div>
