@@ -9,7 +9,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <SiteChromeHeader />
-      <main id="main">
+      <main id="main" className="pb-28">
         <PageTransition>{children}</PageTransition>
       </main>
       <SiteChromeFooter />

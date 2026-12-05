@@ -15,7 +15,11 @@ export function FeaturedProduct() {
   const unlockRef = useRef<HTMLElement>(null);
 
   return (
-    <section ref={unlockRef} className="border-t border-cocoa/10 bg-cream">
+    <section
+      ref={unlockRef}
+      data-featured-product
+      className="border-t border-cocoa/10 bg-cream"
+    >
       <div className="container-wide grid grid-cols-1 items-start gap-8 py-16 sm:gap-10 sm:py-20 xl:grid-cols-2 xl:gap-12 xl:py-24">
         <div className="mx-auto flex w-full max-w-md flex-col gap-6 xl:mt-10">
           <div className="mx-auto w-full max-w-[16rem] overflow-hidden rounded-2xl border-2 border-gold/45 bg-panel p-3 sm:p-4">
