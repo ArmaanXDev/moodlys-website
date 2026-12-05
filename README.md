@@ -86,6 +86,8 @@ Without those env vars, checkout stays honest: the form validates, but nothing i
 
 **Guest track:** `/track-order` — reference (e.g. `MD001`) + email or mobile. **Mark shipped:** `POST /api/orders/fulfill` with header `Authorization: Bearer $ORDER_FULFILLMENT_SECRET` and JSON `{ "orderId": "<uuid or MD ref>", "trackingRef": "optional" }` (sends customer email + WhatsApp). Run `supabase/migrations/005_order_ref.sql` in Supabase for `MD###` refs.
 
+**Shadowfax (optional):** Set `SHADOWFAX_*` in `.env.example`. Run `supabase/migrations/007_shadowfax.sql`. With `SHADOWFAX_ENABLED=true`, `POST /api/orders/fulfill` without `trackingRef` creates a forward delivery (marketplace) and stores the AWB on the order. Manual AWB: `{ "shadowfax": false, "trackingRef": "..." }`. Reverse pickup (returns): `POST /api/orders/return-pickup` with `{ "orderId": "MD001", "returnReason": "Damaged in transit" }`. Webhook: `POST /api/shadowfax/webhook` (optional header `x-shadowfax-webhook-secret`). PIN check: `GET /api/shipping/courier-serviceability?pin=560034`. Docs: [Forward](https://developer.shadowfax.in/docs/forward-logistics/quickstart), [Reverse](https://developer.shadowfax.in/docs/reverse-logistics/quickstart).
+
 ## Sign-in (Google)
 
 Optional account area at `/account`. Guest checkout still works. Orders placed while signed in are linked to your Supabase user and listed on `/account`.
