@@ -13,7 +13,7 @@ export type ProductReview = {
 export const productReviews: ProductReview[] = [
   {
     id: "ss-01",
-    name: "Verified customer",
+    name: "Aditya Sharma",
     rating: 5,
     verifiedPurchase: true,
     body:
@@ -22,7 +22,7 @@ export const productReviews: ProductReview[] = [
   },
   {
     id: "ss-03",
-    name: "_rkshthakurr",
+    name: "Rakesh Thakur",
     rating: 5,
     verifiedPurchase: true,
     body:
@@ -31,7 +31,7 @@ export const productReviews: ProductReview[] = [
   },
   {
     id: "ss-04",
-    name: "Verified customer",
+    name: "Divya Jain",
     rating: 5,
     verifiedPurchase: true,
     body:
@@ -40,7 +40,7 @@ export const productReviews: ProductReview[] = [
   },
   {
     id: "ss-05",
-    name: "Verified customer",
+    name: "Anushka Sharma",
     rating: 5,
     verifiedPurchase: true,
     body:
@@ -49,7 +49,7 @@ export const productReviews: ProductReview[] = [
   },
   {
     id: "ss-06",
-    name: "Verified customer",
+    name: "Aryan Raj Sharma",
     rating: 5,
     verifiedPurchase: true,
     body:
@@ -58,7 +58,7 @@ export const productReviews: ProductReview[] = [
   },
   {
     id: "ss-07",
-    name: "Verified customer",
+    name: "Riddhi",
     rating: 5,
     verifiedPurchase: true,
     body:
@@ -67,7 +67,7 @@ export const productReviews: ProductReview[] = [
   },
   {
     id: "ss-08",
-    name: "Verified customer",
+    name: "Rakesh Sharma",
     rating: 5,
     verifiedPurchase: true,
     body:
@@ -76,7 +76,7 @@ export const productReviews: ProductReview[] = [
   },
   {
     id: "ss-09",
-    name: "Verified customer",
+    name: "Rashi Singh",
     rating: 5,
     verifiedPurchase: true,
     body:
@@ -85,7 +85,7 @@ export const productReviews: ProductReview[] = [
   },
   {
     id: "ss-10",
-    name: "Verified customer",
+    name: "Saloni",
     rating: 5,
     verifiedPurchase: true,
     body:
@@ -94,7 +94,7 @@ export const productReviews: ProductReview[] = [
   },
   {
     id: "ss-11",
-    name: "Verified customer",
+    name: "Aman Gupta",
     rating: 5,
     verifiedPurchase: true,
     body:
@@ -103,7 +103,7 @@ export const productReviews: ProductReview[] = [
   },
   {
     id: "ss-02",
-    name: "Verified customer",
+    name: "Rahul Kriplani",
     rating: 5,
     verifiedPurchase: true,
     body: "Hi mam chocolate is good. My niece and nephew very happy",
