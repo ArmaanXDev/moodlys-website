@@ -88,9 +88,15 @@ check("savings never negative for 1..20 bars", () => {
 });
 
 // ---- 6. Coupon rules ----
-check("FIRSTMOOD rejected below ₹358 threshold", () => {
+check("FIRSTMOOD applies at exactly ₹358 (Duo price)", () => {
   const r = evaluateCoupon({ code: "FIRSTMOOD", subtotalPaise: 35800, hasPriorOrder: false });
-  assert.equal(r.ok, false, "₹358 exactly must not qualify");
+  assert.equal(r.ok, true, "₹358 must qualify — it is the Duo price");
+  assert.equal(r.amountOffPaise, 2500);
+});
+
+check("FIRSTMOOD rejected below ₹358 (single bar)", () => {
+  const r = evaluateCoupon({ code: "FIRSTMOOD", subtotalPaise: 17900, hasPriorOrder: false });
+  assert.equal(r.ok, false);
 });
 
 check("FIRSTMOOD accepted above ₹358 for a first order", () => {
@@ -159,6 +165,27 @@ check("2 bars + FIRSTMOOD, NCR = 339 - 25 + 40 = ₹354", () => {
     discountPaise: 2500,
   });
   assert.equal(t.totalPaise, 33900 - 2500 + 4000);
+});
+
+check("Duo subtotal ₹339 is BELOW the ₹358 threshold", () => {
+  // The Duo is the cheapest pack, and it never qualifies on its own.
+  const t = calculateTotals([{ productId: products[0].id, quantity: 2 }], products, "110001");
+  const r = evaluateCoupon({
+    code: "FIRSTMOOD",
+    subtotalPaise: t.subtotalPaise,
+    hasPriorOrder: false,
+  });
+  assert.equal(r.ok, false, "Duo at ₹339 must not qualify");
+});
+
+check("single bar ₹179 does not qualify", () => {
+  const t = calculateTotals([{ productId: products[0].id, quantity: 1 }], products, "110001");
+  const r = evaluateCoupon({
+    code: "FIRSTMOOD",
+    subtotalPaise: t.subtotalPaise,
+    hasPriorOrder: false,
+  });
+  assert.equal(r.ok, false);
 });
 
 // ---- Report ----
