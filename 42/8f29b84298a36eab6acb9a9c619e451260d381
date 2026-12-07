@@ -1,0 +1,30 @@
+components/home/FeaturedProduct.tsx
+  s_29c257280136c3::t_35e8302f3f74e8 20,22
+components/product/ProductMobileStickyBar.tsx
+  s_29c257280136c3::t_a0ee2fc30a6a57 47-50,55
+  s_29c257280136c3::t_a45c5465c50846 23-28,36,46,51-54,56-69
+components/home/Hero.tsx
+  s_29c257280136c3::t_97ddd1af2b342d 6
+  s_29c257280136c3::t_6d42fdadb2fe55 39-44,46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "428f29b84298a36eab6acb9a9c619e451260d381",
+  "prompts": {},
+  "humans": {
+    "h_62286ac48fef8c": {
+      "author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  },
+  "sessions": {
+    "s_29c257280136c3": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3100270b-9836-451a-a041-0b924dabcb3d",
+        "model": "deepseek-v41-flash-1017"
+      },
+      "human_author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  }
+}
