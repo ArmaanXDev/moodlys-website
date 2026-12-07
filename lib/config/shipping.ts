@@ -1,4 +1,4 @@
-import { UNIT_PRICE_PAISE } from "@/lib/config/offers";
+import { FREE_DELIVERY_MIN_BARS, SINGLE_BAR_PAISE } from "@/lib/pricing";
 
 export const shippingConfig = {
   deliveryNcrPaise: 4000,
@@ -9,8 +9,9 @@ export const shippingConfig = {
   freeDelivery: {
     enabled: true,
     when: "four-or-more-bars" as const,
-    minBars: 4,
-    minSubtotalPaise: UNIT_PRICE_PAISE * 4,
+    minBars: FREE_DELIVERY_MIN_BARS,
+    /** Retained for compatibility; free delivery is decided by bar count. */
+    minSubtotalPaise: SINGLE_BAR_PAISE * FREE_DELIVERY_MIN_BARS,
   },
   estimatedDeliveryCopy:
     "Typical delivery is 3–7 working days after dispatch, depending on your location and courier.",
