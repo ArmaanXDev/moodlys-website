@@ -31,7 +31,7 @@ function check(name, fn) {
 check("Single bar = ₹179", () => assert.equal(getBundleById("one").pricePaise, 17900));
 check("Duo = ₹339", () => assert.equal(getBundleById("two").pricePaise, 33900));
 check("Trio = ₹499", () => assert.equal(getBundleById("three").pricePaise, 49900));
-check("Bundle = ₹679", () => assert.equal(getBundleById("four").pricePaise, 67900));
+check("Bundle = ₹649", () => assert.equal(getBundleById("four").pricePaise, 64900));
 check("all four packs are offered", () => {
   assert.equal(productBundles.length, 4);
   assert.deepEqual(
@@ -41,22 +41,20 @@ check("all four packs are offered", () => {
 });
 
 // ---- 2. No arbitrage: the 4-bar bundle must not be beatable by 2 x Duo ----
-// Duo is ₹339, so 2 x Duo = ₹678 vs the ₹679 bundle. That ₹1 gap is deliberate:
-// the bundle also ships free, so it is not actually worse. Guard against the
-// old ₹699 pricing, which let 2 x Duo undercut it by ₹21.
-check("4-bar is not meaningfully worse than 2 x Duo", () => {
+// Duo is ₹339, so 2 x Duo = ₹678. The ₹649 bundle must be genuinely cheaper,
+// otherwise the larger pack is a worse deal than buying two smaller ones.
+check("4-bar bundle is cheaper than 2 x Duo", () => {
   const twoDuos = getBundleById("two").pricePaise * 2;
   const fourBar = getBundleById("four").pricePaise;
   assert.ok(
-    fourBar - twoDuos <= 100,
-    `4-bar ₹${fourBar / 100} vs 2xDuo ₹${twoDuos / 100}: gap must stay ≤ ₹1`,
+    fourBar < twoDuos,
+    `4-bar ₹${fourBar / 100} must be below 2xDuo ₹${twoDuos / 100}`,
   );
 });
 
 // ---- 3. Effective cost per bar (product + delivery) never rises with qty ----
-// Product-only per-bar dips at 3 (₹166.33) then rises at 4 (₹169.75), but the
-// 4-bar includes free delivery so the customer's real cost per bar keeps falling.
-// That effective number is what matters for "bigger is a better deal".
+// Per-bar must fall at every step, including the 5+ ladder — otherwise buying
+// more costs more per bar than the pack it is meant to beat.
 check("effective per-bar non-increasing across 1..8 bars", () => {
   let previous = Infinity;
   for (let qty = 1; qty <= 8; qty++) {
@@ -72,11 +70,11 @@ check("effective per-bar non-increasing across 1..8 bars", () => {
 });
 
 // ---- 4. Custom ladder above 4 bars ----
-check("5 bars uses the ₹166 ladder", () => {
+check("5 bars uses the ₹160 ladder", () => {
   assert.equal(priceForQuantity(5).pricePaise, 5 * CUSTOM_BAR_PAISE);
 });
-check("7 bars = 7 x ₹166", () => {
-  assert.equal(priceForQuantity(7).pricePaise, 7 * 16600);
+check("7 bars = 7 x ₹160", () => {
+  assert.equal(priceForQuantity(7).pricePaise, 7 * 16000);
 });
 
 // ---- 5. savingsVsMrp is never negative ----
@@ -154,9 +152,9 @@ check("3 bars NCR = ₹499 + ₹40 = ₹539", () => {
   assert.equal(t.totalPaise, 49900 + 4000);
 });
 
-check("4 bars = ₹679 with free delivery", () => {
+check("4 bars = ₹649 with free delivery", () => {
   const t = calculateTotals([{ productId: products[0].id, quantity: 4 }], products, "110001");
-  assert.equal(t.totalPaise, 67900);
+  assert.equal(t.totalPaise, 64900);
 });
 
 check("2 bars + FIRSTMOOD, NCR = 339 - 25 + 40 = ₹354", () => {

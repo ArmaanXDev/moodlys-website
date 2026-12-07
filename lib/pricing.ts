@@ -5,21 +5,20 @@
  * this file. The server never trusts a client-supplied amount: `/api/orders`
  * re-runs `calculateTotals` from the cart items it receives and charges that.
  *
- * Price ladder (per-bar gets cheaper as packs grow, so bigger packs are always
- * the better deal):
+ * Price ladder. Per-bar cost falls at every step, so the bigger pack is always
+ * visibly the better deal and the upsell needs no explaining:
  *
  *   Single   1 bar   ₹179   ₹179.00/bar
- *   Duo      2 bars  ₹339   ₹169.50/bar
- *   Trio     3 bars  ₹499   ₹166.33/bar
- *   Bundle   4 bars  ₹679   ₹169.75/bar  (+ free delivery)
- *   5+ bars          ₹166/bar
+ *   Duo      2 bars  ₹339   ₹169.50/bar   (-5.3% vs single)
+ *   Trio     3 bars  ₹499   ₹166.33/bar   (-7.1%)
+ *   Bundle   4 bars  ₹649   ₹162.25/bar   (-9.4%) + free delivery
+ *   5+ bars          ₹160/bar              (-10.6%)
  *
- * The 4-bar product price is marginally worse per bar than the Trio, but it
- * includes free delivery — so effective cost per bar (product + shipping) still
- * falls at every step: ₹219 → ₹189.50 → ₹179.67 → ₹169.75 → ₹166.
- *
- * The bundle was ₹699 alongside a ₹339 Duo, which let 2 x Duo (₹678) undercut it
- * by ₹21. It is now ₹679, so that arbitrage is closed.
+ * History: the bundle was ₹699, which two Duos (₹678) beat outright for the
+ * same 4 bars with the same free delivery. ₹679 closed that gap but left the
+ * bundle only ₹0.25/bar off a Duo, so the "best value" claim belonged to the
+ * Trio instead. ₹649 makes the bundle genuinely cheapest per bar and ₹29 below
+ * 2 x Duo, so the ladder rewards the larger order at every step.
  */
 
 export type BundleId = "one" | "two" | "three" | "four";
@@ -42,8 +41,14 @@ export type Bundle = {
 /** Single-bar price, used for the custom 5+ ladder and as the MRP comparison. */
 export const SINGLE_BAR_PAISE = 17900;
 
-/** Per-bar price for 5+ bars. Beats every preset pack, so upsell always pays. */
-export const CUSTOM_BAR_PAISE = 16600;
+/**
+ * Per-bar price for 5+ bars.
+ *
+ * Must stay below the 4-bar bundle rate (₹649 / 4 = ₹162.25), otherwise buying
+ * more costs more per bar than the pack you are trying to upsell past.
+ * ₹160 keeps the ladder honest all the way up.
+ */
+export const CUSTOM_BAR_PAISE = 16000;
 
 export const CUSTOM_MIN_QUANTITY = 5;
 export const MAX_QUANTITY = 20;
@@ -80,18 +85,18 @@ export const productBundles: readonly Bundle[] = [
     quantity: 3,
     pricePaise: 49900,
     title: "Moodlys Trio",
-    subtitle: "3 bars · best value per bar",
-    badge: "Best value",
+    subtitle: "3 bars · 50g each",
+    badge: "3 bars",
     featured: false,
     showInHomePromo: true,
   },
   {
     id: "four",
     quantity: 4,
-    pricePaise: 67900,
+    pricePaise: 64900,
     title: "Study Survivor Bundle",
     subtitle: "4 bars · gift-ready pack",
-    badge: "Most popular · Free delivery",
+    badge: "Best value · Free delivery",
     featured: true,
     defaultSelected: true,
     showInHomePromo: true,
@@ -130,7 +135,7 @@ export function priceForQuantity(quantity: number): {
   const preset = getBundleByQuantity(qty);
 
   // Preset packs win. Below the custom ladder (5 bars) an unpreset quantity is
-  // just single bars, so it must never borrow the cheaper ₹166 bulk rate.
+  // just single bars, so it must never borrow the cheaper bulk rate.
   const pricePaise = preset
     ? preset.pricePaise
     : qty >= CUSTOM_MIN_QUANTITY

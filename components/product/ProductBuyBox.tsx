@@ -12,7 +12,6 @@ import { useBundleSelection } from "@/components/product/useBundleSelection";
 import { trackAddToCart, trackBeginCheckout } from "@/lib/analytics/client";
 import type { Product } from "@/lib/config/product";
 import {
-  CUSTOM_BAR_PAISE,
   CUSTOM_MIN_QUANTITY,
   MAX_QUANTITY,
   MRP_PER_BAR_PAISE,
@@ -165,10 +164,7 @@ export function ProductBuyBox({
                   {CUSTOM_MIN_QUANTITY}+ bars
                 </span>
                 <span className="mt-1 block text-sm text-[#f7f0e5]/80 sm:text-[15px]">
-                  <span className="text-[#f7f0e5]/55 line-through">
-                    {rupees(MRP_PER_BAR_PAISE)}
-                  </span>{" "}
-                  {rupees(CUSTOM_BAR_PAISE)} per bar · free delivery
+                  Save more per bar · free delivery
                 </span>
               </span>
             </span>

@@ -61,7 +61,7 @@ export function clampQuantity(quantity: number) {
  *
  * The cart stores a single product with a quantity, so this is one line — but it
  * is priced through `priceForQuantity`, which applies preset pack pricing for
- * 2/3/4 bars and the ₹166/bar ladder above that.
+ * 2/3/4 bars and the per-bar ladder above that.
  */
 export function bundlePricePaise(quantity: number): { paise: number; bundles: BundleLine[] } {
   const qty = Math.max(0, Math.floor(quantity));
