@@ -17,7 +17,7 @@ export const journalPosts: JournalPost[] = [
       "Study Survivor is the first bar from MOODLYS — a premium Indian chocolate brand organised around moods, not just flavour variants.",
       "Each 50g pack is 58% dark chocolate with a distinctive Vietnamese coffee flavour. The pack is labelled No Sugar; nutritional values are printed on the back of every bar and on the product page.",
       "We describe Study Survivor as chocolate for late nights, study breaks, and the pause between tasks. We do not market it as a health, energy, or concentration product.",
-      "You can buy a single bar from ₹179, choose duo or trio packs, or order the 4-bar Study Survivor Bundle for free nationwide delivery. Use the shop page to compare pack sizes, then checkout as a guest — signing in with Google is optional.",
+      "You can buy a single bar from ₹179, choose a Duo or Trio pack, or order the 4-bar Study Survivor Bundle for free nationwide delivery. First order? Use code FIRSTMOOD for ₹25 off above ₹358. Checkout as a guest — signing in with Google is optional.",
     ],
   },
 ];

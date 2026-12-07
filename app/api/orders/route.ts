@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { calculateTotals, clampQuantity, type CartItem } from "@/lib/cart";
+import { evaluateCoupon } from "@/lib/coupons";
 import { products } from "@/lib/config/product";
 import { isRazorpayServerReady, paymentConfig } from "@/lib/config/payments";
 import { normalizePinCode } from "@/lib/config/shipping";
@@ -146,7 +147,9 @@ async function handleOrderPost(request: Request) {
     console.error("Order auth lookup failed:", error);
   }
 
-  const totals = calculateTotals(input.items, products, input.pin);
+  const baseTotals = calculateTotals(input.items, products, input.pin);
+  let totals = baseTotals;
+
   const lines: OrderLine[] = input.items.flatMap((item) => {
     const product = products.find((entry) => entry.id === item.productId);
     if (!product) return [];
@@ -193,6 +196,46 @@ async function handleOrderPost(request: Request) {
     } satisfies OrderSubmitResult);
   }
 
+  /**
+   * Coupon validation — server-side and authoritative.
+   *
+   * FIRSTMOOD is first-order-only, so eligibility depends on whether this email
+   * or mobile has ordered before. That lookup needs the admin client, which is
+   * why pricing is finalised here rather than earlier. `hasPriorOrder` fails
+   * closed: if the check errors we treat the customer as ineligible rather than
+   * risk handing out unlimited discounts.
+   */
+  const requestedCoupon = asString(body.couponCode).toUpperCase();
+  if (requestedCoupon) {
+    let hasPriorOrder = true;
+    try {
+      const { data: prior } = await supabase
+        .from("orders")
+        .select("id")
+        .or(`email.eq.${input.email},mobile.eq.${input.mobile}`)
+        .not("status", "eq", "failed")
+        .limit(1);
+      hasPriorOrder = Boolean(prior && prior.length > 0);
+    } catch (error) {
+      console.error("Coupon history lookup failed:", error);
+      hasPriorOrder = true;
+    }
+
+    const check = evaluateCoupon({
+      code: requestedCoupon,
+      // Discounts apply to the product subtotal, never to delivery.
+      subtotalPaise: baseTotals.subtotalPaise,
+      hasPriorOrder,
+    });
+
+    if (check.ok) {
+      totals = calculateTotals(input.items, products, input.pin, {
+        couponCode: check.coupon!.code,
+        discountPaise: check.amountOffPaise,
+      });
+    }
+  }
+
   const paymentMethod = body.paymentMethod === "cod" ? "cod" : "razorpay";
   const canCharge =
     paymentMethod !== "cod" &&
@@ -200,33 +243,52 @@ async function handleOrderPost(request: Request) {
     totals.totalPaise != null &&
     totals.totalPaise > 0;
 
-  const { data, error } = await supabase
+  const orderRow = {
+    status: paymentMethod === "cod" ? "pending_payment" : canCharge ? "pending_payment" : "enquiry",
+    source: "checkout",
+    user_id: userId,
+    customer_name: input.name,
+    mobile: input.mobile,
+    email: input.email,
+    address: input.address,
+    city: input.city,
+    state: input.state,
+    pin: input.pin,
+    items: lines,
+    bundles: totals.bundles,
+    subtotal_paise: totals.subtotalPaise,
+    savings_paise: totals.savingsPaise,
+    delivery_paise: totals.deliveryPaise,
+    total_paise: totals.totalPaise,
+    delivery_label: totals.deliveryLabel,
+    free_delivery_applied: totals.freeDeliveryApplied,
+    payment_provider: paymentMethod === "cod" ? "cod" : canCharge ? "razorpay" : paymentConfig.provider,
+  };
+
+  const orderSelect =
+    "id, order_ref, status, payment_provider, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at";
+
+  let insert = await supabase
     .from("orders")
     .insert({
-      status: paymentMethod === "cod" ? "pending_payment" : canCharge ? "pending_payment" : "enquiry",
-      source: "checkout",
-      user_id: userId,
-      customer_name: input.name,
-      mobile: input.mobile,
-      email: input.email,
-      address: input.address,
-      city: input.city,
-      state: input.state,
-      pin: input.pin,
-      items: lines,
-      bundles: totals.bundles,
-      subtotal_paise: totals.subtotalPaise,
-      savings_paise: totals.savingsPaise,
-      delivery_paise: totals.deliveryPaise,
-      total_paise: totals.totalPaise,
-      delivery_label: totals.deliveryLabel,
-      free_delivery_applied: totals.freeDeliveryApplied,
-      payment_provider: paymentMethod === "cod" ? "cod" : canCharge ? "razorpay" : paymentConfig.provider,
+      ...orderRow,
+      coupon_code: totals.couponCode,
+      discount_paise: totals.discountPaise,
     })
-    .select(
-      "id, order_ref, status, payment_provider, customer_name, mobile, email, address, city, state, pin, items, bundles, subtotal_paise, savings_paise, delivery_paise, total_paise, delivery_label, free_delivery_applied, created_at",
-    )
+    .select(orderSelect)
     .single();
+
+  /**
+   * Migration 008 adds coupon_code / discount_paise. If it has not been applied
+   * yet, retry without those columns so a deploy never blocks checkout — the
+   * discount is still honoured because total_paise already reflects it.
+   */
+  if (insert.error && /coupon_code|discount_paise/i.test(insert.error.message)) {
+    console.warn("Orders table missing coupon columns — run migration 008_coupons.sql.");
+    insert = await supabase.from("orders").insert(orderRow).select(orderSelect).single();
+  }
+
+  const { data, error } = insert;
 
   if (error || !data) {
     return NextResponse.json({

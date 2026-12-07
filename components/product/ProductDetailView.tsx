@@ -13,6 +13,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import type { FaqItem } from "@/lib/content/faqs";
 import type { Product } from "@/lib/config/product";
 import { formatInrFromPaise } from "@/lib/money";
+import { MRP_PER_BAR_PAISE } from "@/lib/pricing";
 
 export function ProductDetailView({
   product,
@@ -48,8 +49,14 @@ export function ProductDetailView({
           <ProductRatingSnippet className="mt-3" />
           <p className="script-accent mt-2">Made for late nights</p>
           <p className="mt-3 text-sm leading-6 text-cocoa/75">
-            {product.cocoaPercent}% cocoa · {product.netWeightGrams}g · No added sugar · from{" "}
-            {formatInrFromPaise(product.pricePaise)} per bar · Free delivery on 4+ bars
+            {product.cocoaPercent}% cocoa · {product.netWeightGrams}g · No added sugar ·{" "}
+            <span className="text-cocoa/45 line-through">
+              {formatInrFromPaise(MRP_PER_BAR_PAISE)}
+            </span>{" "}
+            <span className="font-medium text-cocoa">
+              {formatInrFromPaise(product.pricePaise)} per bar
+            </span>{" "}
+            · Free delivery on 4+ bars
           </p>
           <p className="mt-2 text-xs text-cocoa/60">
             FSSAI licence {product.fssaiLicense} · Marketer: {product.collectionLabel}
