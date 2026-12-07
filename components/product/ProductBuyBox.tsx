@@ -166,6 +166,11 @@ export function ProductBuyBox({
                 <span className="mt-1 block text-sm text-[#f7f0e5]/80 sm:text-[15px]">
                   Save more per bar · free delivery
                 </span>
+                {selectedId === "custom" ? (
+                  <span className="mt-1 block text-xs text-gold">
+                    {barCount} bars · {formatInrFromPaise(lineTotalPaise)}
+                  </span>
+                ) : null}
               </span>
             </span>
             <div
@@ -190,8 +195,10 @@ export function ProductBuyBox({
         </div>
       </fieldset>
 
-      <ProductTrustBadges />
-
+      {/* Trust badges used to sit between the pack cards and the buttons,
+          adding ~56px and pushing Add to Cart / Buy Now off a phone screen.
+          Moved below the actions so the primary CTA follows the selection
+          immediately. */}
       <p className="text-sm text-cocoa/70" aria-live="polite">
         Total for this selection:{" "}
         {priced.savingsPaise > 0 ? (
@@ -241,6 +248,8 @@ export function ProductBuyBox({
           </a>
         </p>
       ) : null}
+
+      <ProductTrustBadges />
 
       {showDetails ? <IngredientsNutritionAccordion product={product} /> : null}
     </div>
