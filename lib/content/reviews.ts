@@ -120,3 +120,11 @@ export function reviewSummary(reviews: ProductReview[] = productReviews) {
     average: Math.round((sum / reviews.length) * 10) / 10,
   };
 }
+
+/**
+ * Always render one decimal place, so a perfect score reads "5.0" rather than
+ * "5" — matching how marketplace listings present ratings.
+ */
+export function formatRating(average: number): string {
+  return average.toFixed(1);
+}

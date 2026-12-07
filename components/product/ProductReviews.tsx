@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { Star } from "lucide-react";
-import { productReviews, reviewSummary, type ProductReview } from "@/lib/content/reviews";
+import { productReviews, reviewSummary, formatRating, type ProductReview } from "@/lib/content/reviews";
 
 function Stars({ rating }: { rating: number }) {
   return (
@@ -79,7 +79,7 @@ export function ProductReviews({
           </h2>
           <p className="mt-2 flex items-center gap-2 text-sm text-cocoa/75">
             <Stars rating={average} />
-            {average} · {count} {count === 1 ? "review" : "reviews"}
+            {formatRating(average)} · {count} {count === 1 ? "review" : "reviews"}
           </p>
         </div>
       </div>
