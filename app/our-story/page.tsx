@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
+import { PRODUCT_PATH } from "@/lib/config/site";
 
 export const metadata: Metadata = {
   title: "Our Story",
@@ -96,7 +97,7 @@ export default function OurStoryPage() {
         <p className="font-medium text-cocoa">MOODLYS — Your mood. Your moment.</p>
       </Reveal>
       <Reveal className="mt-10 flex flex-col gap-3 sm:flex-row" delay={100}>
-        <ButtonLink href="/shop">Shop Study Survivor</ButtonLink>
+          <ButtonLink href={PRODUCT_PATH}>Shop Study Survivor</ButtonLink>
         <ButtonLink href="/product/study-survivor" variant="secondary">
           View bundles
         </ButtonLink>

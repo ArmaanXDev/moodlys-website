@@ -8,10 +8,11 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "check:integrations": "node --env-file=.env.local scripts/check-integrations.mjs",
+    "test:pricing": "tsx --tsconfig tsconfig.json scripts/check-pricing.mjs",
     "test:shadowfax": "node scripts/shadowfax-smoke-test.mjs"
   },
   "dependencies": {
-    "@fontsource/dancing-script": "^5.3.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.118.0",
     "@vercel/functions": "^3.11.3",
@@ -33,6 +34,7 @@
     "postcss": "^8.5.3",
     "sharp": "^0.35.5",
     "tailwindcss": "^3.4.17",
+    "tsx": "^4.23.15",
     "typescript": "^5.8.2"
   }
 }
