@@ -1,0 +1,51 @@
+lib/config/shipping.ts
+  s_29c257280136c3::t_1e8d8f4ba2d6bb 1,12-14
+lib/pricing.ts
+  s_29c257280136c3::t_a7075fea18778e 1-10,12,16,23-24,26-58,69-71,73-81,83-90,92-130,139-148,150-154
+  s_29c257280136c3::t_065375e75de914 59-68
+  s_29c257280136c3::t_7ab3aec4d4593b 131-138
+  s_29c257280136c3::t_681fec93d0a04d 149
+  s_29c257280136c3::t_b661a85c0cdb32 11,13-15,17-22
+  s_29c257280136c3::t_a4c864f0349da6 25
+  s_29c257280136c3::t_d6712f443cff66 72
+  s_29c257280136c3::t_bc4d4c5bb2d797 91
+  s_29c257280136c3::t_493acf16e687d7 82
+lib/config/offers.ts
+  s_29c257280136c3::t_50ba3aba16b9f6 1-18,33-46,55,58,62,66,70,75
+supabase/migrations/008_coupons.sql
+  s_29c257280136c3::t_68ef264f6d801b 1-15
+lib/coupons.ts
+  s_29c257280136c3::t_6e3d672627cc4c 1-96
+lib/config/product.ts
+  s_29c257280136c3::t_28e517660c89cd 138
+lib/cart.ts
+  s_29c257280136c3::t_f40983fb98f78f 3-10,31-32,41-43,50-51,56,59-65,67-84,87,89-91,101,109,113,119-121,128,131,137,139,147-148,155,157-164
+  s_29c257280136c3::t_a9059afe2cd0d7 92-94
+  s_29c257280136c3::t_e46138d0fd3536 2
+scripts/check-pricing.mjs
+  s_29c257280136c3::t_41cdb3215fa9f3 43-47,51-52
+  s_29c257280136c3::t_ef83ab70a6adc3 31,35-41
+  s_29c257280136c3::t_aef702236b488f 1-30,32-34,42,48-50,53-55,61-62,66-67,69-172
+  s_29c257280136c3::t_1e9745f5a9d9b4 56-60,63-65,68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "451f158c960dc454e079d148edfd5d0aa1bc58d4",
+  "prompts": {},
+  "humans": {
+    "h_62286ac48fef8c": {
+      "author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  },
+  "sessions": {
+    "s_29c257280136c3": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3100270b-9836-451a-a041-0b924dabcb3d",
+        "model": "deepseek-v41-flash-1017"
+      },
+      "human_author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  }
+}
