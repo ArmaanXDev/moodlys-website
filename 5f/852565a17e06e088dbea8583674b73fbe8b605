@@ -1,0 +1,33 @@
+components/product/ProductReviews.tsx
+  s_29c257280136c3::t_743f282ea80eab 3
+  s_29c257280136c3::t_ff0b87fd2db150 82
+components/product/ProductRatingSnippet.tsx
+  s_29c257280136c3::t_fcf0812740bce4 2
+  s_29c257280136c3::t_963a855a7bc0ce 21
+lib/content/reviews.ts
+  s_29c257280136c3::t_c8df3f06fadf88 122-129
+app/product/[slug]/page.tsx
+  s_29c257280136c3::t_5b232d905fbd6e 10
+  s_29c257280136c3::t_90f8b9d7cdd5e9 79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5f852565a17e06e088dbea8583674b73fbe8b605",
+  "prompts": {},
+  "humans": {
+    "h_62286ac48fef8c": {
+      "author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  },
+  "sessions": {
+    "s_29c257280136c3": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3100270b-9836-451a-a041-0b924dabcb3d",
+        "model": "deepseek-v41-flash-1017"
+      },
+      "human_author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  }
+}
