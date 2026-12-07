@@ -1,5 +1,5 @@
 import { Star } from "lucide-react";
-import { productReviews, reviewSummary } from "@/lib/content/reviews";
+import { productReviews, reviewSummary, formatRating } from "@/lib/content/reviews";
 
 export function ProductRatingSnippet({ className }: { className?: string }) {
   const { count, average } = reviewSummary(productReviews);
@@ -18,7 +18,7 @@ export function ProductRatingSnippet({ className }: { className?: string }) {
         ))}
       </span>
       <span>
-        {average} · {count} reviews
+        {formatRating(average)} · {count} reviews
       </span>
     </p>
   );

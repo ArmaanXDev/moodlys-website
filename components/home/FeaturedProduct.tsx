@@ -17,8 +17,9 @@ export function FeaturedProduct() {
   return (
     <section
       ref={unlockRef}
+      id="featured-product"
       data-featured-product
-      className="border-t border-cocoa/10 bg-cream"
+      className="scroll-mt-24 border-t border-cocoa/10 bg-cream"
     >
       <div className="container-wide grid grid-cols-1 items-start gap-8 py-16 sm:gap-10 sm:py-20 xl:grid-cols-2 xl:gap-12 xl:py-24">
         <div className="mx-auto flex w-full max-w-md flex-col gap-6 xl:mt-10">

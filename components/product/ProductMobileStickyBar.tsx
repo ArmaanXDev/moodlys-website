@@ -20,7 +20,12 @@ export function ProductMobileStickyBar() {
   const router = useRouter();
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
-  const [unlocked, setUnlocked] = useState(true);
+  /**
+   * Starts locked. The bar carries the primary "Buy Now" and must not compete
+   * with the hero on first paint — it unlocks only once the shopper has scrolled
+   * past the featured section's top edge.
+   */
+  const [unlocked, setUnlocked] = useState(false);
   const [footerInView, setFooterInView] = useState(false);
 
   useEffect(() => {
@@ -28,6 +33,7 @@ export function ProductMobileStickyBar() {
   }, []);
 
   useEffect(() => {
+    // Only the homepage gates the bar behind scroll; elsewhere show it at once.
     if (pathname !== "/") {
       setUnlocked(true);
       return;
@@ -37,19 +43,30 @@ export function ProductMobileStickyBar() {
       setUnlocked(true);
       return;
     }
-    // IntersectionObserver instead of per-scroll getBoundingClientRect():
-    // a negative bottom margin makes the "root" the top 88% of the viewport, so
-    // first intersection == the section top has risen above 88vh.
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        setUnlocked(true);
-        observer.disconnect();
-      },
-      { rootMargin: "0px 0px -12% 0px", threshold: 0 },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
+
+    // Unlock only once the featured section's top edge has risen well up the
+    // viewport — i.e. the shopper has scrolled past the hero and is looking at
+    // the product. 0.6 (not 0.88) because the hero is often taller than one
+    // screen on mobile; at 0.88 the bar appeared almost immediately.
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const top = node.getBoundingClientRect().top;
+      setUnlocked(top <= window.innerHeight * 0.6);
+    };
+    const onScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [pathname]);
 
   useEffect(() => {

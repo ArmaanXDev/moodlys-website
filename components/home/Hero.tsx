@@ -3,7 +3,7 @@ import { FestiveBandSparkles } from "@/components/festive/FestiveBandSparkles";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { homeHeroImage } from "@/lib/config/product";
-import { PRODUCT_PATH, siteConfig } from "@/lib/config/site";
+import { siteConfig } from "@/lib/config/site";
 
 export function Hero() {
   return (
@@ -36,8 +36,14 @@ export function Hero() {
             </p>
           </div>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+            {/*
+              On the homepage this anchors down to the FeaturedProduct section,
+              where the size selector and Buy Now live. Sending people to the PDP
+              duplicated that choice (the old /shop problem). On other pages that
+              render this hero it still navigates to the product.
+            */}
             <ButtonLink
-              href={PRODUCT_PATH}
+              href="#featured-product"
               variant="gold"
               className="btn-luxury w-full sm:w-auto"
             >

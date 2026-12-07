@@ -8,6 +8,13 @@ export type ShadowfaxWarehouse = {
   pincode: string;
 };
 
+/** Text that means "someone forgot to fill this in" rather than a real address. */
+const PLACEHOLDER_PATTERN = /^(replace\b|your\b|todo|tbd|xxx+$|n\/?a$|-+$|example\b|placeholder\b)/i;
+
+function looksLikePlaceholder(value: string) {
+  return PLACEHOLDER_PATTERN.test(value.trim());
+}
+
 function warehouseFromEnv(prefix: "SHADOWFAX_PICKUP" | "SHADOWFAX_RETURN"): ShadowfaxWarehouse | null {
   const name = process.env[`${prefix}_NAME`]?.trim();
   const contact = process.env[`${prefix}_CONTACT`]?.trim()?.replace(/\D/g, "").slice(-10);
@@ -15,6 +22,14 @@ function warehouseFromEnv(prefix: "SHADOWFAX_PICKUP" | "SHADOWFAX_RETURN"): Shad
   const city = process.env[`${prefix}_CITY`]?.trim();
   const pincode = process.env[`${prefix}_PIN`]?.trim()?.replace(/\D/g, "").slice(0, 6);
   if (!name || !contact || contact.length !== 10 || !addressLine1 || !city || !pincode || pincode.length !== 6) {
+    return null;
+  }
+  /**
+   * Refuse obvious placeholders. Without this, a warehouse whose address reads
+   * "Replace with your real dispatch address line" passes every structural
+   * check and dispatches a courier to a non-existent pickup point.
+   */
+  if (looksLikePlaceholder(addressLine1) || addressLine1.length < 10) {
     return null;
   }
   return { name, contact, addressLine1, city, pincode };

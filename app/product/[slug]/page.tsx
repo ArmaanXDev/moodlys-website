@@ -7,7 +7,7 @@ import { siteConfig } from "@/lib/config/site";
 import { buildFaqPageSchema, getProductFaqs } from "@/lib/content/faqs";
 import { absoluteUrl } from "@/lib/seo/social";
 import { shippingConfig } from "@/lib/config/shipping";
-import { productReviews, reviewSummary } from "@/lib/content/reviews";
+import { productReviews, reviewSummary, formatRating } from "@/lib/content/reviews";
 
 type Params = { slug: string };
 
@@ -76,7 +76,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
             ? {
                 aggregateRating: {
                   "@type": "AggregateRating",
-                  ratingValue: reviewsMeta.average,
+                  ratingValue: formatRating(reviewsMeta.average),
                   reviewCount: reviewsMeta.count,
                 },
                 review: productReviews.map((review) => ({

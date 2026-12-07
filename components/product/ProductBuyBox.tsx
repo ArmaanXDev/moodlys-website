@@ -12,7 +12,6 @@ import { useBundleSelection } from "@/components/product/useBundleSelection";
 import { trackAddToCart, trackBeginCheckout } from "@/lib/analytics/client";
 import type { Product } from "@/lib/config/product";
 import {
-  CUSTOM_BAR_PAISE,
   CUSTOM_MIN_QUANTITY,
   MAX_QUANTITY,
   MRP_PER_BAR_PAISE,
@@ -165,11 +164,13 @@ export function ProductBuyBox({
                   {CUSTOM_MIN_QUANTITY}+ bars
                 </span>
                 <span className="mt-1 block text-sm text-[#f7f0e5]/80 sm:text-[15px]">
-                  <span className="text-[#f7f0e5]/55 line-through">
-                    {rupees(MRP_PER_BAR_PAISE)}
-                  </span>{" "}
-                  {rupees(CUSTOM_BAR_PAISE)} per bar · free delivery
+                  Save more per bar · free delivery
                 </span>
+                {selectedId === "custom" ? (
+                  <span className="mt-1 block text-xs text-gold">
+                    {barCount} bars · {formatInrFromPaise(lineTotalPaise)}
+                  </span>
+                ) : null}
               </span>
             </span>
             <div
@@ -194,8 +195,10 @@ export function ProductBuyBox({
         </div>
       </fieldset>
 
-      <ProductTrustBadges />
-
+      {/* Trust badges used to sit between the pack cards and the buttons,
+          adding ~56px and pushing Add to Cart / Buy Now off a phone screen.
+          Moved below the actions so the primary CTA follows the selection
+          immediately. */}
       <p className="text-sm text-cocoa/70" aria-live="polite">
         Total for this selection:{" "}
         {priced.savingsPaise > 0 ? (
@@ -245,6 +248,8 @@ export function ProductBuyBox({
           </a>
         </p>
       ) : null}
+
+      <ProductTrustBadges />
 
       {showDetails ? <IngredientsNutritionAccordion product={product} /> : null}
     </div>

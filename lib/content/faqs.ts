@@ -14,7 +14,7 @@ function bundleAnswer() {
     `Save more with packs: ${duo.title} ${formatInrFromPaise(duo.pricePaise)} (${duo.quantity} bars), ` +
     `${trio.title} ${formatInrFromPaise(trio.pricePaise)} (${trio.quantity} bars), or the ` +
     `${bundle.title} ${formatInrFromPaise(bundle.pricePaise)} (${bundle.quantity} bars, free delivery, pre-selected). ` +
-    `Free delivery from ${shippingConfig.freeDelivery.minBars} bars. First order? Use code FIRSTMOOD for ₹25 off orders above ₹358.`
+    `Free delivery from ${shippingConfig.freeDelivery.minBars} bars. First order? Use code FIRSTMOOD for ₹25 off orders of ₹358 or more.`
   );
 }
 

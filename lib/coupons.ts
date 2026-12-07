@@ -10,7 +10,7 @@ export type Coupon = {
   code: string;
   /** Flat amount off the subtotal, in paise. */
   amountOffPaise: number;
-  /** Subtotal must be strictly greater than this. */
+  /** Minimum subtotal required, inclusive (₹358 qualifies at exactly ₹358). */
   minSubtotalPaise: number;
   /** Only valid if the customer has no prior order. */
   firstOrderOnly: boolean;
@@ -20,11 +20,11 @@ export type Coupon = {
 };
 
 /**
- * FIRSTMOOD — ₹25 off, first order only, on subtotals above ₹358.
+ * FIRSTMOOD — ₹25 off, first order only, on subtotals of ₹358 or more.
  *
- * The ₹358 threshold equals the Duo price, so it excludes a single bar (₹179)
- * but includes every pack. Kept as a strict `>` so ₹358 exactly does not qualify,
- * matching "above ₹358".
+ * ₹358 is the Duo price, and it qualifies. The threshold is inclusive, so the
+ * Duo — the cheapest pack that should qualify — actually gets the discount.
+ * A single bar at ₹179 still does not.
  */
 export const coupons: readonly Coupon[] = [
   {
@@ -33,7 +33,7 @@ export const coupons: readonly Coupon[] = [
     minSubtotalPaise: 35800,
     firstOrderOnly: true,
     label: "₹25 off your first order",
-    ineligibleMessage: "FIRSTMOOD is only valid on a first order above ₹358.",
+    ineligibleMessage: "FIRSTMOOD is valid on first orders of ₹358 or more.",
   },
 ] as const;
 
@@ -66,12 +66,13 @@ export function evaluateCoupon(input: {
     return { ok: false, amountOffPaise: 0, message: "That code is not valid." };
   }
 
-  if (input.subtotalPaise <= coupon.minSubtotalPaise) {
+  // Inclusive: a subtotal of exactly ₹358 qualifies.
+  if (input.subtotalPaise < coupon.minSubtotalPaise) {
     return {
       ok: false,
       amountOffPaise: 0,
       coupon,
-      message: `Spend over ₹${coupon.minSubtotalPaise / 100} to use ${coupon.code}.`,
+      message: `Spend ₹${coupon.minSubtotalPaise / 100} or more to use ${coupon.code}.`,
     };
   }
 

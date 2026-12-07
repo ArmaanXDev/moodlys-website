@@ -130,11 +130,11 @@ function couponPreview(input: {
 }): { ok: boolean; amountOffPaise: number; message: string } {
   const coupon = findCoupon(input.code);
   if (!coupon) return { ok: false, amountOffPaise: 0, message: "That code is not valid." };
-  if (input.subtotalPaise <= coupon.minSubtotalPaise) {
+  if (input.subtotalPaise < coupon.minSubtotalPaise) {
     return {
       ok: false,
       amountOffPaise: 0,
-      message: `Spend over ₹${coupon.minSubtotalPaise / 100} to use ${coupon.code}.`,
+      message: `Spend ₹${coupon.minSubtotalPaise / 100} or more to use ${coupon.code}.`,
     };
   }
   return {
@@ -548,7 +548,7 @@ export function CheckoutForm() {
             </p>
           ) : (
             <p className="text-xs text-ink/50">
-              First order? Try FIRSTMOOD for ₹25 off orders above ₹358.
+              First order? Try FIRSTMOOD for ₹25 off orders of ₹358 or more.
             </p>
           )}
         </section>
