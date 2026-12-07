@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { BundleSelectionContext } from "@/components/product/BundleSelectionContext";
 import { trackAddToCart, trackBeginCheckout } from "@/lib/analytics/client";
 import { featuredProduct } from "@/lib/config/product";
-import { UNIT_PRICE_PAISE } from "@/lib/config/offers";
+import { priceForQuantity } from "@/lib/pricing";
 import { formatInrFromPaise } from "@/lib/money";
 
 const DEFAULT_BARS = 4;
@@ -37,16 +37,19 @@ export function ProductMobileStickyBar() {
       setUnlocked(true);
       return;
     }
-    const update = () => {
-      setUnlocked(node.getBoundingClientRect().top <= window.innerHeight * 0.88);
-    };
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
+    // IntersectionObserver instead of per-scroll getBoundingClientRect():
+    // a negative bottom margin makes the "root" the top 88% of the viewport, so
+    // first intersection == the section top has risen above 88vh.
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setUnlocked(true);
+        observer.disconnect();
+      },
+      { rootMargin: "0px 0px -12% 0px", threshold: 0 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
   }, [pathname]);
 
   useEffect(() => {
@@ -66,7 +69,10 @@ export function ProductMobileStickyBar() {
   if (!mounted || !unlocked || footerInView) return null;
 
   const barCount = selection?.barCount ?? DEFAULT_BARS;
-  const lineTotalPaise = selection?.lineTotalPaise ?? barCount * UNIT_PRICE_PAISE;
+  const priced = priceForQuantity(barCount);
+  const lineTotalPaise = selection?.lineTotalPaise ?? priced.pricePaise;
+  const mrpPaise = priced.mrpPaise;
+  const savingsPaise = Math.max(0, mrpPaise - lineTotalPaise);
 
   const add = () => {
     addItem(product.id, barCount);
@@ -102,7 +108,7 @@ export function ProductMobileStickyBar() {
 
   return createPortal(
     <div
-      className="fixed inset-x-0 bottom-0 z-[85] border-t border-gold/20 bg-cream/95 backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-[85] border-t border-gold/20 bg-cream"
       style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       role="region"
       aria-label="Quick add to cart"
@@ -111,7 +117,18 @@ export function ProductMobileStickyBar() {
         <div className="min-w-0 flex-1 text-sm">
           <p className="truncate font-medium text-cocoa">{product.name}</p>
           <p className="text-cocoa/65">
-            {barCount} {barCount === 1 ? "bar" : "bars"} · {formatInrFromPaise(lineTotalPaise)}
+            {barCount} {barCount === 1 ? "bar" : "bars"}
+            {savingsPaise > 0 ? (
+              <>
+                {" · "}
+                <span className="text-cocoa/40 line-through">
+                  {formatInrFromPaise(mrpPaise)}
+                </span>
+              </>
+            ) : null}{" "}
+            <span className={savingsPaise > 0 ? "font-medium text-cocoa" : undefined}>
+              {formatInrFromPaise(lineTotalPaise)}
+            </span>
             {barCount >= 4 ? (
               <span className="ml-1 text-[10px] uppercase tracking-wider text-gold">Free delivery</span>
             ) : null}

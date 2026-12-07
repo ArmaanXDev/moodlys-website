@@ -1,13 +1,21 @@
-import { diwaliOffers } from "@/lib/config/offers";
 import { formatInrFromPaise } from "@/lib/money";
 import { siteConfig } from "@/lib/config/site";
 import { shippingConfig } from "@/lib/config/shipping";
+import { MRP_PER_BAR_PAISE, SINGLE_BAR_PAISE, getBundleById } from "@/lib/pricing";
 
 export type FaqItem = { q: string; a: string };
 
 function bundleAnswer() {
-  const fourBar = diwaliOffers.bundles.find((b) => b.id === "four")!;
-  return `₹179 per bar — choose Try Your Mood, Double the Mood, Moodlys Trio, or the Study Survivor Bundle (4 bars, ${formatInrFromPaise(fourBar.pricePaise)}, pre-selected by default; MRP ${formatInrFromPaise(diwaliOffers.mrpPaisePerBar)} per bar). Free delivery from 4 bars. Gift-ready 4-pack for desks and thank-yous.`;
+  const duo = getBundleById("two")!;
+  const trio = getBundleById("three")!;
+  const bundle = getBundleById("four")!;
+  return (
+    `Single bars are ${formatInrFromPaise(SINGLE_BAR_PAISE)} (MRP ${formatInrFromPaise(MRP_PER_BAR_PAISE)}). ` +
+    `Save more with packs: ${duo.title} ${formatInrFromPaise(duo.pricePaise)} (${duo.quantity} bars), ` +
+    `${trio.title} ${formatInrFromPaise(trio.pricePaise)} (${trio.quantity} bars), or the ` +
+    `${bundle.title} ${formatInrFromPaise(bundle.pricePaise)} (${bundle.quantity} bars, free delivery, pre-selected). ` +
+    `Free delivery from ${shippingConfig.freeDelivery.minBars} bars. First order? Use code FIRSTMOOD for ₹25 off orders above ₹358.`
+  );
 }
 
 export function getHomeFaqs(): FaqItem[] {
@@ -38,7 +46,7 @@ export function getHomeFaqs(): FaqItem[] {
     },
     {
       q: "When is delivery free?",
-      a: "Nationwide free delivery when your cart has 4 or more bars (₹716+). Below that, delivery is ₹40 (Delhi NCR) or ₹60 (rest of India) depending on your delivery PIN at checkout.",
+      a: `Nationwide free delivery when your cart has ${shippingConfig.freeDelivery.minBars} or more bars. Below that, delivery is ₹40 (Delhi NCR) or ₹60 (rest of India) depending on your delivery PIN at checkout.`,
     },
     {
       q: "How can I place an order?",

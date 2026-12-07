@@ -135,7 +135,7 @@ export const products: Product[] = [
     ],
     video: {
       src: "/products/study-survivor/video.mp4",
-      poster: "/products/study-survivor/front.jpg",
+      poster: "/products/study-survivor/video-poster.jpg",
       instagramReel: "https://www.instagram.com/reel/Dgcen6-P283/",
     },
     ingredients: {

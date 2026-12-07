@@ -1,7 +1,18 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
+/**
+ * Autoplaying product video.
+ *
+ * Two things keep this off the critical path:
+ *  - the <video> element is not created until it is near the viewport, so the
+ *    media file never competes with the hero for bandwidth;
+ *  - the poster is a responsive next/image (lazy by default) instead of a raw
+ *    full-size JPEG.
+ * `preload="none"` plus metadata-only loading means nothing is fetched until play().
+ */
 export function AutoplayProductVideo({
   src,
   poster,
@@ -21,6 +32,15 @@ export function AutoplayProductVideo({
   useEffect(() => {
     const node = wrapRef.current;
     if (!node) return;
+
+    // Respect data-saver / slow connections: show the poster and let the
+    // shopper opt in with the Unmute-style button rather than pulling megabytes.
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+    ).connection;
+    if (connection?.saveData) return;
+    if (connection?.effectiveType && /(^|-)2g$/.test(connection.effectiveType)) return;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry?.isIntersecting) {
@@ -28,7 +48,7 @@ export function AutoplayProductVideo({
           observer.disconnect();
         }
       },
-      { rootMargin: "120px" },
+      { rootMargin: "200px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -67,10 +87,13 @@ export function AutoplayProductVideo({
           <source src={src} type="video/mp4" />
         </video>
       ) : poster ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Image
           src={poster}
           alt=""
+          width={640}
+          height={898}
+          sizes="(max-width: 640px) 80vw, 320px"
+          quality={70}
           className="mx-auto block h-auto max-h-[22rem] w-full object-contain"
         />
       ) : (

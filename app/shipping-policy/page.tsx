@@ -28,7 +28,8 @@ export default function ShippingPolicyPage() {
             {DELHI_NCR_PIN_PREFIXES.join(", ")}).
           </li>
           <li>
-            Orders of <strong>4 or more bars</strong> (₹716+ subtotal): <strong>free delivery</strong>
+            Orders of <strong>{shippingConfig.freeDelivery.minBars} or more bars</strong>:{" "}
+            <strong>free delivery</strong>
             {diwaliOffers.freeDeliveryOnFourBarOffer ? "" : " when that offer is enabled on the site"}.
           </li>
         </ul>

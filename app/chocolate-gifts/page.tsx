@@ -4,7 +4,8 @@ import { Reveal } from "@/components/ui/Reveal";
 import { diwaliOffers } from "@/lib/config/offers";
 import { featuredProduct } from "@/lib/config/product";
 import { formatInrFromPaise } from "@/lib/money";
-import { siteConfig } from "@/lib/config/site";
+import { siteConfig, PRODUCT_PATH } from "@/lib/config/site";
+import { getBundleById } from "@/lib/pricing";
 
 const fourBar = diwaliOffers.bundles.find((b) => b.id === "four")!;
 
@@ -29,15 +30,21 @@ export default function ChocolateGiftsPage() {
         <h2 className="mt-10 font-display text-2xl text-cocoa">Popular gift packs</h2>
         <ul className="mt-4 space-y-3 text-sm leading-7 text-ink/75">
           <li>
-            <strong>Try Your Mood (1 bar)</strong> — a simple introduction at{" "}
+            <strong>Single bar</strong> — a simple introduction at{" "}
             {formatInrFromPaise(featuredProduct.pricePaise)}.
           </li>
           <li>
-            <strong>Moodlys Trio (3 bars)</strong> — a desk or hostel stash without over-ordering.
+            <strong>{getBundleById("two")!.title}</strong> —{" "}
+            {formatInrFromPaise(getBundleById("two")!.pricePaise)}, an easy first gift.
           </li>
           <li>
-            <strong>Study Survivor Bundle (4 bars)</strong> — {formatInrFromPaise(fourBar.pricePaise)}{" "}
-            with free delivery; our default gifting and “care package” size.
+            <strong>{getBundleById("three")!.title}</strong> —{" "}
+            {formatInrFromPaise(getBundleById("three")!.pricePaise)}, a desk or hostel stash without
+            over-ordering.
+          </li>
+          <li>
+            <strong>{fourBar.title}</strong> — {formatInrFromPaise(fourBar.pricePaise)} with free
+            delivery; our default gifting and “care package” size.
           </li>
         </ul>
         <p className="mt-6 text-sm leading-7 text-ink/75">
@@ -49,7 +56,7 @@ export default function ChocolateGiftsPage() {
         </p>
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
           <ButtonLink href={`/product/${featuredProduct.slug}?bundle=four`}>Shop 4-bar gift</ButtonLink>
-          <ButtonLink href="/shop" variant="secondary">
+          <ButtonLink href={PRODUCT_PATH} variant="secondary">
             Compare packs
           </ButtonLink>
         </div>

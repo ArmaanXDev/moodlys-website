@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { getJournalPost, journalPosts } from "@/lib/content/journal";
+import { PRODUCT_PATH } from "@/lib/config/site";
 
 type Params = { slug: string };
 
@@ -46,7 +47,7 @@ export default async function JournalPostPage({ params }: { params: Promise<Para
           ))}
         </div>
         <div className="mt-10 flex flex-wrap gap-3">
-          <ButtonLink href="/shop">Shop packs</ButtonLink>
+          <ButtonLink href={PRODUCT_PATH}>Shop packs</ButtonLink>
           <ButtonLink href="/product/study-survivor" variant="secondary">
             Study Survivor
           </ButtonLink>

@@ -4,12 +4,14 @@ import Link from "next/link";
 import { CheckoutProductImage } from "@/components/checkout/CheckoutProductImage";
 import { useCart } from "@/components/cart/CartProvider";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
-import { presetBundleTitle } from "@/lib/config/offers";
 import { getProductById } from "@/lib/config/product";
 import { formatInrFromPaise } from "@/lib/money";
+import type { CartTotals } from "@/lib/cart";
 
-export function CheckoutOrderSummary() {
-  const { items, totals, setQuantity } = useCart();
+export function CheckoutOrderSummary({ totals: providedTotals }: { totals?: CartTotals } = {}) {
+  const { items, totals: cartTotals, setQuantity } = useCart();
+  // The checkout form passes discounted totals; fall back to the cart's own.
+  const totals = providedTotals ?? cartTotals;
 
   const lines = items
     .map((item) => {
@@ -56,7 +58,7 @@ export function CheckoutOrderSummary() {
           <dl className="mt-6 space-y-2 border-t border-cocoa/10 pt-4 text-sm text-ink/80">
             {totals.bundles.map((line) => (
               <div key={`${line.quantity}-${line.count}`} className="flex justify-between gap-3">
-                <dt className="text-ink/65">{presetBundleTitle(line.quantity)}</dt>
+                <dt className="text-ink/65">{line.label}</dt>
                 <dd>{formatInrFromPaise(line.linePaise)}</dd>
               </div>
             ))}
@@ -64,10 +66,26 @@ export function CheckoutOrderSummary() {
               <dt className="text-ink/65">Subtotal</dt>
               <dd>{formatInrFromPaise(totals.subtotalPaise)}</dd>
             </div>
+            {totals.discountPaise > 0 ? (
+              <div className="flex justify-between text-cocoa">
+                <dt className="text-ink/65">
+                  Discount {totals.couponCode ? `(${totals.couponCode})` : ""}
+                </dt>
+                <dd>−{formatInrFromPaise(totals.discountPaise)}</dd>
+              </div>
+            ) : null}
             {totals.savingsPaise > 0 ? (
               <div className="flex justify-between">
-                <dt className="text-ink/65">Saved vs MRP</dt>
-                <dd className="text-cocoa">−{formatInrFromPaise(totals.savingsPaise)}</dd>
+                <dt className="text-ink/65">MRP</dt>
+                <dd className="text-ink/45 line-through">
+                  {formatInrFromPaise(totals.mrpPaise)}
+                </dd>
+              </div>
+            ) : null}
+            {totals.savingsPaise > 0 ? (
+              <div className="flex justify-between">
+                <dt className="text-ink/65">You save</dt>
+                <dd className="text-cocoa">{formatInrFromPaise(totals.savingsPaise)}</dd>
               </div>
             ) : null}
             <div className="flex justify-between">

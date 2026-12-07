@@ -3,7 +3,7 @@ import { FestiveBandSparkles } from "@/components/festive/FestiveBandSparkles";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { homeHeroImage } from "@/lib/config/product";
-import { siteConfig } from "@/lib/config/site";
+import { PRODUCT_PATH, siteConfig } from "@/lib/config/site";
 
 export function Hero() {
   return (
@@ -37,7 +37,7 @@ export function Hero() {
           </div>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
             <ButtonLink
-              href="/shop"
+              href={PRODUCT_PATH}
               variant="gold"
               className="btn-luxury w-full sm:w-auto"
             >

@@ -70,7 +70,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                 description: shippingConfig.estimatedDeliveryCopy,
               },
             },
-            description: `Free delivery on orders of 4 or more bars (₹716+). Zone shipping below 4 bars.`,
+            description: `Free delivery on orders of ${shippingConfig.freeDelivery.minBars} or more bars. Zone shipping below ${shippingConfig.freeDelivery.minBars} bars.`,
           },
           ...(reviewsMeta.count > 0
             ? {
@@ -99,7 +99,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
-            { "@type": "ListItem", position: 2, name: "Shop", item: absoluteUrl("/shop") },
+            { "@type": "ListItem", position: 2, name: "Shop", item: productUrl },
             {
               "@type": "ListItem",
               position: 3,

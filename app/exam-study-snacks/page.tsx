@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { featuredProduct } from "@/lib/config/product";
-import { siteConfig } from "@/lib/config/site";
+import { PRODUCT_PATH, siteConfig } from "@/lib/config/site";
 
 export const metadata: Metadata = {
   title: "Exam & Study Snacks | No Sugar Dark Chocolate",
@@ -27,12 +27,11 @@ export default function ExamStudySnacksPage() {
         </p>
         <h2 className="mt-10 font-display text-2xl text-cocoa">Why students reach for Study Survivor</h2>
         <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-7 text-ink/75">
-          <li>Single-bar trial from ₹179 — easy to tuck into a bag or desk drawer.</li>
-          <li>4-bar bundle with free delivery — popular for exam weeks and care packages.</li>
+          <li>Single-bar trial from ₹179 — easy to tuck into a bag or desk drawer.</li>          <li>4-bar bundle with free delivery — popular for exam weeks and care packages.</li>
           <li>Premium pack presentation that works as a small reward after a tough session.</li>
         </ul>
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-          <ButtonLink href="/shop">Shop bundles</ButtonLink>
+          <ButtonLink href={PRODUCT_PATH}>Shop bundles</ButtonLink>
           <ButtonLink href={`/product/${featuredProduct.slug}`} variant="secondary">
             Product details
           </ButtonLink>

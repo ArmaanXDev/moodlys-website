@@ -8,7 +8,6 @@ import { ButtonLink } from "@/components/ui/Button";
 import { QuantitySelector } from "@/components/ui/QuantitySelector";
 import { PinChecker } from "@/components/product/PinChecker";
 import { getProductById } from "@/lib/config/product";
-import { presetBundleTitle } from "@/lib/config/offers";
 import { formatInrFromPaise } from "@/lib/money";
 import { Reveal } from "@/components/ui/Reveal";
 
@@ -79,7 +78,7 @@ export function CartView() {
             <div key={`${line.quantity}-${line.count}`} className="flex justify-between gap-4">
               <dt>
                 {line.count > 1 ? `${line.count} × ` : ""}
-                {presetBundleTitle(line.quantity)}
+                {line.label}
               </dt>
               <dd>{formatInrFromPaise(line.linePaise)}</dd>
             </div>
@@ -88,9 +87,21 @@ export function CartView() {
             <dt>Subtotal</dt>
             <dd>{formatInrFromPaise(totals.subtotalPaise)}</dd>
           </div>
-          {totals.savingsPaise > 0 ? (
+          {totals.discountPaise > 0 ? (
             <div className="flex justify-between text-cocoa">
-              <dt>Saved vs MRP</dt>
+              <dt>Discount {totals.couponCode ? `(${totals.couponCode})` : ""}</dt>
+              <dd>−{formatInrFromPaise(totals.discountPaise)}</dd>
+            </div>
+          ) : null}
+          {totals.savingsPaise > 0 ? (
+            <div className="flex justify-between text-cocoa/70">
+              <dt>MRP</dt>
+              <dd className="line-through">{formatInrFromPaise(totals.mrpPaise)}</dd>
+            </div>
+          ) : null}
+          {totals.savingsPaise > 0 ? (
+            <div className="flex justify-between text-cocoa/70">
+              <dt>You save</dt>
               <dd>{formatInrFromPaise(totals.savingsPaise)}</dd>
             </div>
           ) : null}

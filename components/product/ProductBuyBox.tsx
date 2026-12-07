@@ -11,16 +11,27 @@ import { BundleSelectionContext } from "@/components/product/BundleSelectionCont
 import { useBundleSelection } from "@/components/product/useBundleSelection";
 import { trackAddToCart, trackBeginCheckout } from "@/lib/analytics/client";
 import type { Product } from "@/lib/config/product";
-import { diwaliOffers, savingsVsMrpPaise, UNIT_PRICE_PAISE } from "@/lib/config/offers";
+import {
+  CUSTOM_BAR_PAISE,
+  CUSTOM_MIN_QUANTITY,
+  MAX_QUANTITY,
+  MRP_PER_BAR_PAISE,
+  priceForQuantity,
+  productBundles,
+} from "@/lib/pricing";
 import { formatInrFromPaise } from "@/lib/money";
-
-const PRESET_BUNDLES = diwaliOffers.bundles;
 
 const bundleCardSurface =
   "rounded-xl border-2 border-gold/55 bg-[#3a2119] text-[#f7f0e5] shadow-none transition-[border-color,box-shadow,transform] duration-[250ms]";
 const bundleCardIdle = "hover:border-gold";
 const bundleCardActive =
   "border-gold shadow-[0_0_28px_rgba(200,166,106,0.28)] ring-2 ring-gold/50";
+
+/** Rupees, dropping the trailing .00 that formatInrFromPaise keeps. */
+function rupees(paise: number) {
+  const value = paise / 100;
+  return Number.isInteger(value) ? `₹${value}` : `₹${value.toFixed(2)}`;
+}
 
 export function ProductBuyBox({
   product,
@@ -33,27 +44,25 @@ export function ProductBuyBox({
   const { addItem, items, setQuantity } = useCart();
   const contextSelection = useContext(BundleSelectionContext);
   const localSelection = useBundleSelection();
-  const {
-    selectedId,
-    setSelectedId,
-    customQty,
-    setCustomQty,
-    barCount,
-    lineTotalPaise,
-  } = contextSelection ?? localSelection;
+  const { selectedId, setSelectedId, customQty, setCustomQty, barCount, lineTotalPaise } =
+    contextSelection ?? localSelection;
 
   const [notice, setNotice] = useState("");
-  const fourBarSave =
-    barCount >= 4 ? savingsVsMrpPaise(barCount, lineTotalPaise) : 0;
+  const priced = priceForQuantity(barCount);
+  const freeDelivery = barCount >= 4;
 
-  const add = () => {
-    addItem(product.id, barCount);
+  const track = (quantity: number) => {
     trackAddToCart({
       itemId: product.sku,
       itemName: product.name,
-      quantity: barCount,
+      quantity,
       pricePaise: product.pricePaise,
     });
+  };
+
+  const add = () => {
+    addItem(product.id, barCount);
+    track(barCount);
     setNotice(
       barCount === 1 ? `${product.name} added to cart.` : `${barCount} bars added to cart.`,
     );
@@ -67,103 +76,121 @@ export function ProductBuyBox({
     } else {
       addItem(product.id, quantity);
     }
-    trackAddToCart({
-      itemId: product.sku,
-      itemName: product.name,
-      quantity,
-      pricePaise: product.pricePaise,
-    });
+    track(quantity);
     trackBeginCheckout({
-      valuePaise: quantity * UNIT_PRICE_PAISE,
-      items: [{ itemId: product.sku, itemName: product.name, quantity, pricePaise: product.pricePaise }],
+      valuePaise: priceForQuantity(quantity).pricePaise,
+      items: [
+        { itemId: product.sku, itemName: product.name, quantity, pricePaise: product.pricePaise },
+      ],
     });
     router.push("/checkout");
   };
 
-  const buyNow = () => {
-    checkoutWithBars(barCount);
-  };
+  const buyNow = () => checkoutWithBars(barCount);
 
   return (
     <div className="space-y-6">
       <fieldset className="space-y-3">
-        <legend className="mb-3 text-sm uppercase tracking-[0.16em] text-cocoa/80">Choose your pack</legend>
+        <legend className="mb-3 text-sm uppercase tracking-[0.16em] text-cocoa/80">
+          Choose your pack
+        </legend>
         <div className="space-y-3" role="radiogroup" aria-label="Choose your pack">
-        <div className="grid gap-3 sm:grid-cols-2">
-          {PRESET_BUNDLES.map((bundle) => {
-            const active = selectedId === bundle.id;
-            const savePaise = savingsVsMrpPaise(bundle.quantity, bundle.pricePaise);
-            return (
-              <button
-                key={bundle.id}
-                type="button"
-                disabled={!product.inStock}
-                onClick={() => checkoutWithBars(bundle.quantity)}
-                className={`relative flex h-full cursor-pointer flex-col gap-2 px-5 py-4 text-left motion-safe:hover:-translate-y-0.5 ${bundleCardSurface} ${
-                  active ? bundleCardActive : bundleCardIdle
-                }`}
-              >
-                <span className="inline-flex min-h-7 w-fit items-center rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">
-                  {bundle.id === "four"
-                    ? "Most popular · Free delivery"
-                    : `${bundle.quantity} ${bundle.quantity === 1 ? "bar" : "bars"} · 50g`}
-                </span>
-                <span className="mt-auto flex items-end justify-between gap-3">
-                  <span className="min-w-0">
-                    <span className="block min-h-[2.75rem] text-base font-semibold leading-snug text-[#f7f0e5] sm:text-lg">
-                      {bundle.title}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {productBundles.map((bundle) => {
+              const active = selectedId === bundle.id;
+              const mrp = MRP_PER_BAR_PAISE * bundle.quantity;
+              const savePaise = Math.max(0, mrp - bundle.pricePaise);
+              return (
+                <button
+                  key={bundle.id}
+                  type="button"
+                  disabled={!product.inStock}
+                  onClick={() => checkoutWithBars(bundle.quantity)}
+                  className={`relative flex h-full cursor-pointer flex-col gap-2 px-5 py-4 text-left motion-safe:hover:-translate-y-0.5 ${bundleCardSurface} ${
+                    active ? bundleCardActive : bundleCardIdle
+                  }`}
+                >
+                  <span className="inline-flex min-h-7 w-fit items-center rounded-full border border-gold/40 bg-gold/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">
+                    {bundle.badge}
+                  </span>
+                  <span className="mt-auto flex items-end justify-between gap-3">
+                    <span className="min-w-0">
+                      <span className="block min-h-[2.75rem] text-base font-semibold leading-snug text-[#f7f0e5] sm:text-lg">
+                        {bundle.title}
+                      </span>
+                      <span className="mt-1 block text-sm text-[#f7f0e5]/80 sm:text-[15px]">
+                        Buy {bundle.quantity} {bundle.quantity === 1 ? "bar" : "bars"}
+                        {bundle.quantity >= 4 ? " + free delivery" : ""}
+                      </span>
                     </span>
-                    <span className="mt-1 block text-sm text-[#f7f0e5] sm:text-[15px]">
-                      {bundle.id === "four" && savePaise > 0
-                        ? `${formatInrFromPaise(bundle.pricePaise)} · Save ${formatInrFromPaise(savePaise)} vs MRP`
-                        : bundle.subtitle}
+                    <span className="shrink-0 text-right">
+                      {savePaise > 0 ? (
+                        <span className="block text-sm text-[#f7f0e5]/55 line-through">
+                          {rupees(mrp)}
+                        </span>
+                      ) : null}
+                      <span className="block font-display text-2xl text-gold sm:text-[1.65rem]">
+                        {formatInrFromPaise(bundle.pricePaise)}
+                      </span>
+                      {savePaise > 0 ? (
+                        <span className="mt-0.5 block text-[11px] uppercase tracking-[0.1em] text-gold/90">
+                          Save {rupees(savePaise)}
+                        </span>
+                      ) : null}
                     </span>
                   </span>
-                  <span className="shrink-0 font-display text-2xl text-gold sm:text-[1.65rem]">
-                    {formatInrFromPaise(bundle.pricePaise)}
-                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div
+            role="radio"
+            aria-checked={selectedId === "custom"}
+            tabIndex={0}
+            onClick={() => setSelectedId("custom")}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                setSelectedId("custom");
+              }
+            }}
+            className={`relative flex cursor-pointer items-center justify-between gap-4 px-5 py-4 ${bundleCardSurface} ${
+              selectedId === "custom" ? bundleCardActive : bundleCardIdle
+            }`}
+          >
+            <span className="flex min-w-0 flex-1 items-center gap-3 text-[#f7f0e5]">
+              <span>
+                <span className="block text-base font-semibold text-[#f7f0e5] sm:text-lg">
+                  {CUSTOM_MIN_QUANTITY}+ bars
                 </span>
-              </button>
-            );
-          })}
-        </div>
-        <div
-          role="radio"
-          aria-checked={selectedId === "custom"}
-          tabIndex={0}
-          onClick={() => setSelectedId("custom")}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              setSelectedId("custom");
-            }
-          }}
-          className={`relative flex cursor-pointer items-center justify-between gap-4 px-5 py-4 ${bundleCardSurface} ${
-            selectedId === "custom" ? bundleCardActive : bundleCardIdle
-          }`}
-        >
-          <span className="flex min-w-0 flex-1 items-center gap-3 text-[#f7f0e5]">
-            <span>
-              <span className="block text-base font-semibold text-[#f7f0e5] sm:text-lg">5+ bars</span>
-              <span className="mt-1 block text-sm text-[#f7f0e5] sm:text-[15px]">
-                ₹179 per bar · free delivery at 4+
+                <span className="mt-1 block text-sm text-[#f7f0e5]/80 sm:text-[15px]">
+                  <span className="text-[#f7f0e5]/55 line-through">
+                    {rupees(MRP_PER_BAR_PAISE)}
+                  </span>{" "}
+                  {rupees(CUSTOM_BAR_PAISE)} per bar · free delivery
+                </span>
               </span>
             </span>
-          </span>
-          <div onClick={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}>
-            {selectedId === "custom" ? (
-              <QuantitySelector
-                value={customQty}
-                onChange={setCustomQty}
-                min={5}
-                max={20}
-                variant="dark"
-              />
-            ) : (
-              <span className="shrink-0 text-base font-semibold text-[#f7f0e5] sm:text-lg">Custom</span>
-            )}
+            <div
+              onClick={(event) => event.stopPropagation()}
+              onKeyDown={(event) => event.stopPropagation()}
+            >
+              {selectedId === "custom" ? (
+                <QuantitySelector
+                  value={customQty}
+                  onChange={setCustomQty}
+                  min={CUSTOM_MIN_QUANTITY}
+                  max={MAX_QUANTITY}
+                  variant="dark"
+                />
+              ) : (
+                <span className="shrink-0 text-base font-semibold text-[#f7f0e5] sm:text-lg">
+                  Custom
+                </span>
+              )}
+            </div>
           </div>
-        </div>
         </div>
       </fieldset>
 
@@ -171,13 +198,20 @@ export function ProductBuyBox({
 
       <p className="text-sm text-cocoa/70" aria-live="polite">
         Total for this selection:{" "}
-        <span className="font-display text-lg text-gold">{formatInrFromPaise(lineTotalPaise)}</span>
-        {barCount >= 4 ? (
+        {priced.savingsPaise > 0 ? (
+          <span className="mr-2 text-cocoa/45 line-through">
+            {formatInrFromPaise(priced.mrpPaise)}
+          </span>
+        ) : null}
+        <span className="font-display text-lg text-gold">
+          {formatInrFromPaise(lineTotalPaise)}
+        </span>
+        {freeDelivery ? (
           <span className="ml-2 text-xs uppercase tracking-wide text-gold">Free delivery</span>
         ) : null}
-        {fourBarSave > 0 ? (
+        {priced.savingsPaise > 0 ? (
           <span className="ml-2 text-xs text-cocoa/55">
-            · Save {formatInrFromPaise(fourBarSave)} vs MRP
+            · You save {formatInrFromPaise(priced.savingsPaise)}
           </span>
         ) : null}
       </p>

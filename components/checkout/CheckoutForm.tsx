@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { InputHTMLAttributes, Dispatch, SetStateAction } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button, ButtonLink } from "@/components/ui/Button";
-import { getProductById } from "@/lib/config/product";
+import { getProductById, products } from "@/lib/config/product";
+import { calculateTotals } from "@/lib/cart";
 import { isPaymentReady, RAZORPAY_CHECKOUT_SCRIPT } from "@/lib/config/payments";
-import { isWhatsAppConfigured, whatsappLink } from "@/lib/config/site";
 import { indiaStates } from "@/lib/india-states";
 import { formatInrFromPaise } from "@/lib/money";
 import { normalizePinCode } from "@/lib/config/shipping";
-import { presetBundleTitle } from "@/lib/config/offers";
+import { findCoupon } from "@/lib/coupons";
 import type { OrderSubmitResult, RazorpayCheckoutPayload } from "@/lib/orders";
 import { siteConfig } from "@/lib/config/site";
 import { CheckoutOrderSummary } from "@/components/checkout/CheckoutOrderSummary";
@@ -123,6 +123,27 @@ type FormState = {
   pin: string;
 };
 
+/** Client mirror of the server rule, so the field can confirm the code before submit. */
+function couponPreview(input: {
+  code: string;
+  subtotalPaise: number;
+}): { ok: boolean; amountOffPaise: number; message: string } {
+  const coupon = findCoupon(input.code);
+  if (!coupon) return { ok: false, amountOffPaise: 0, message: "That code is not valid." };
+  if (input.subtotalPaise <= coupon.minSubtotalPaise) {
+    return {
+      ok: false,
+      amountOffPaise: 0,
+      message: `Spend over ₹${coupon.minSubtotalPaise / 100} to use ${coupon.code}.`,
+    };
+  }
+  return {
+    ok: true,
+    amountOffPaise: Math.min(coupon.amountOffPaise, input.subtotalPaise),
+    message: `${coupon.code} will be applied — ₹${coupon.amountOffPaise / 100} off. Confirmed at payment.`,
+  };
+}
+
 const empty: FormState = {
   firstName: "",
   lastName: "",
@@ -137,13 +158,41 @@ const empty: FormState = {
 export function CheckoutForm() {
   const { items, totals, hydrated, destinationPin, setDestinationPin, clear } = useCart();
   const [form, setForm] = useState<FormState>({ ...empty, pin: destinationPin });
-  const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentMethod>("razorpay");
+  const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentMethod>(
+    // Default to online payment only when it can actually work; otherwise COD.
+    isPaymentReady() ? "razorpay" : "cod",
+  );
   const [marketingOptIn, setMarketingOptIn] = useState(false);
+  const [couponInput, setCouponInput] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountPaise: number } | null>(
+    null,
+  );
+  const [couponMessage, setCouponMessage] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<OrderSubmitResult | null>(null);
 
   const fullName = `${form.firstName} ${form.lastName}`.trim();
+
+  /**
+   * Effective totals including any applied coupon.
+   *
+   * Recomputed locally so the summary and pay button update instantly. The
+   * server independently re-derives the same numbers and is the source of truth
+   * for the amount actually charged.
+   */
+  const effectiveTotals = useMemo(
+    () =>
+      calculateTotals(
+        items,
+        products,
+        destinationPin,
+        appliedCoupon
+          ? { couponCode: appliedCoupon.code, discountPaise: appliedCoupon.discountPaise }
+          : undefined,
+      ),
+    [items, destinationPin, appliedCoupon],
+  );
 
   useEffect(() => {
     setForm((current) => (current.pin ? current : { ...current, pin: destinationPin }));
@@ -163,9 +212,9 @@ export function CheckoutForm() {
 
   const [checkoutTracked, setCheckoutTracked] = useState(false);
   useEffect(() => {
-    if (!hydrated || items.length === 0 || totals.totalPaise == null || checkoutTracked) return;
+    if (!hydrated || items.length === 0 || effectiveTotals.totalPaise == null || checkoutTracked) return;
     trackBeginCheckout({
-      valuePaise: totals.totalPaise,
+      valuePaise: effectiveTotals.totalPaise,
       items: lines.map(({ product, quantity }) => ({
         itemId: product.sku,
         itemName: product.name,
@@ -174,7 +223,7 @@ export function CheckoutForm() {
       })),
     });
     setCheckoutTracked(true);
-  }, [hydrated, items.length, totals.totalPaise, checkoutTracked, lines]);
+  }, [hydrated, items.length, effectiveTotals.totalPaise, checkoutTracked, lines]);
 
   if (!hydrated) return <p className="px-4 py-10 text-sm text-ink/50">Loading checkout…</p>;
 
@@ -242,40 +291,12 @@ export function CheckoutForm() {
     if (!form.city.trim()) next.push("Enter your city.");
     if (!form.state) next.push("Select your state.");
     if (!/^[1-9][0-9]{5}$/.test(form.pin)) next.push("Enter a valid delivery PIN code.");
-    if (isPaymentReady() && totals.totalPaise == null) {
+    if (isPaymentReady() && effectiveTotals.totalPaise == null) {
       next.push("Add items to your cart before paying.");
     }
     setErrors(next);
     return next.length === 0;
   };
-
-  const message = [
-    "Hello MOODLYS, I would like to place an order enquiry.",
-    "",
-    ...lines.map(({ product, quantity }) => `${product.name} x ${quantity}`),
-    ...totals.bundles.map(
-      (line) => `${presetBundleTitle(line.quantity)} — ${formatInrFromPaise(line.linePaise)}`,
-    ),
-    `Subtotal: ${formatInrFromPaise(totals.subtotalPaise)}`,
-    totals.savingsPaise > 0 ? `Saved vs MRP: ${formatInrFromPaise(totals.savingsPaise)}` : "",
-    totals.deliveryPaise == null
-      ? "Delivery: see cart"
-      : totals.freeDeliveryApplied
-        ? "Delivery: free (4+ bars)"
-        : `Delivery: ${formatInrFromPaise(totals.deliveryPaise)}`,
-    totals.totalPaise == null
-      ? `Payable: ${formatInrFromPaise(totals.subtotalPaise)} + delivery`
-      : `Payable: ${formatInrFromPaise(totals.totalPaise)}`,
-    "",
-    `Name: ${fullName}`,
-    `Mobile: ${form.mobile}`,
-    `Email: ${form.email}`,
-    `Address: ${form.address}, ${form.city}, ${form.state} ${form.pin}`,
-    "",
-    "Please review this message before sending. Opening WhatsApp does not confirm an order.",
-  ]
-    .filter(Boolean)
-    .join("\n");
 
   const field = (key: keyof FormState, label: string, props: InputHTMLAttributes<HTMLInputElement> = {}) => (
     <label className="block text-sm">
@@ -295,16 +316,16 @@ export function CheckoutForm() {
 
   const payLabel =
     paymentMethod === "cod"
-      ? totals.totalPaise != null
-        ? `Place order · ${formatInrFromPaise(totals.totalPaise)} COD`
+      ? effectiveTotals.totalPaise != null
+        ? `Place order · ${formatInrFromPaise(effectiveTotals.totalPaise)} COD`
         : "Place order (COD)"
-      : isPaymentReady() && totals.totalPaise != null
-        ? `Pay ${formatInrFromPaise(totals.totalPaise)}`
+      : isPaymentReady() && effectiveTotals.totalPaise != null
+        ? `Pay ${formatInrFromPaise(effectiveTotals.totalPaise)}`
         : isPaymentReady()
           ? "Pay now"
-          : isWhatsAppConfigured()
-            ? "Save enquiry and review on WhatsApp"
-            : "Save enquiry";
+          : effectiveTotals.totalPaise != null
+            ? `Place order · ${formatInrFromPaise(effectiveTotals.totalPaise)}`
+            : "Place order";
 
   return (
     <div className="mx-auto grid max-w-6xl items-start lg:grid-cols-[minmax(0,1fr)_min(400px,42%)]">
@@ -330,6 +351,7 @@ export function CheckoutForm() {
                 pin: form.pin,
                 marketingOptIn,
                 paymentMethod,
+                couponCode: appliedCoupon?.code ?? "",
                 items: items.map((item) => ({
                   productId: item.productId,
                   quantity: item.quantity,
@@ -361,10 +383,10 @@ export function CheckoutForm() {
             }
             setResult(data);
             if (data.ok && paymentMethod === "cod" && data.stored) {
-              if (totals.totalPaise != null) {
+              if (effectiveTotals.totalPaise != null) {
                 trackPurchase({
                   orderId: data.ref || data.id || "cod",
-                  valuePaise: totals.totalPaise,
+                  valuePaise: effectiveTotals.totalPaise,
                   items: lines.map(({ product, quantity }) => ({
                     itemId: product.sku,
                     itemName: product.name,
@@ -391,10 +413,10 @@ export function CheckoutForm() {
                   message: payment.message,
                 });
                 if (payment.paid) {
-                  if (totals.totalPaise != null) {
+                  if (effectiveTotals.totalPaise != null) {
                     trackPurchase({
                       orderId: data.ref || data.id,
-                      valuePaise: totals.totalPaise,
+                      valuePaise: effectiveTotals.totalPaise,
                       items: lines.map(({ product, quantity }) => ({
                         itemId: product.sku,
                         itemName: product.name,
@@ -424,9 +446,6 @@ export function CheckoutForm() {
                   "Your details were saved, but Razorpay could not be started. Check Razorpay keys on the server and try again.",
               });
               return;
-            }
-            if (data.ok && isWhatsAppConfigured() && !isPaymentReady()) {
-              window.open(whatsappLink(message), "_blank", "noreferrer");
             }
           } catch {
             setResult({
@@ -474,6 +493,66 @@ export function CheckoutForm() {
 
         <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} />
 
+        <section className="space-y-3">
+          <h2 className="font-display text-xl text-cocoa">Discount code</h2>
+          <div className="flex gap-2">
+            <input
+              className="h-11 w-full rounded-md border border-cocoa/15 bg-white px-3 uppercase tracking-wide text-cocoa shadow-sm outline-none transition-colors placeholder:normal-case placeholder:tracking-normal focus:border-gold focus:ring-1 focus:ring-gold/30"
+              placeholder="Enter code"
+              value={couponInput}
+              onChange={(event) => {
+                setCouponInput(event.target.value.toUpperCase());
+                setCouponMessage("");
+              }}
+              aria-label="Discount code"
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              className="shrink-0 px-5"
+              onClick={() => {
+                const preview = couponPreview({
+                  code: couponInput,
+                  subtotalPaise: totals.subtotalPaise,
+                });
+                setCouponMessage(preview.message);
+                setAppliedCoupon(
+                  preview.ok
+                    ? { code: couponInput.trim().toUpperCase(), discountPaise: preview.amountOffPaise }
+                    : null,
+                );
+              }}
+            >
+              Apply
+            </Button>
+          </div>
+          {appliedCoupon ? (
+            <p className="text-sm text-cocoa" role="status">
+              <span className="font-medium">{appliedCoupon.code}</span> applied — save{" "}
+              {formatInrFromPaise(appliedCoupon.discountPaise)}.{" "}
+              <button
+                type="button"
+                className="text-gold underline underline-offset-4"
+                onClick={() => {
+                  setAppliedCoupon(null);
+                  setCouponInput("");
+                  setCouponMessage("");
+                }}
+              >
+                Remove
+              </button>
+            </p>
+          ) : couponMessage ? (
+            <p className="text-sm text-ink/60" role="status">
+              {couponMessage}
+            </p>
+          ) : (
+            <p className="text-xs text-ink/50">
+              First order? Try FIRSTMOOD for ₹25 off orders above ₹358.
+            </p>
+          )}
+        </section>
+
         {errors.length > 0 ? (
           <ul className="list-disc space-y-1 rounded-md border border-red-200 bg-red-50 px-4 py-3 pl-8 text-sm text-red-800">
             {errors.map((error) => (
@@ -517,7 +596,7 @@ export function CheckoutForm() {
       </form>
 
       <div className="order-1 lg:sticky lg:top-16 lg:z-10 lg:order-2 lg:max-h-[calc(100vh-4rem)] lg:self-start">
-        <CheckoutOrderSummary />
+        <CheckoutOrderSummary totals={effectiveTotals} />
       </div>
     </div>
   );

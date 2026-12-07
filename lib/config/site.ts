@@ -41,7 +41,7 @@ export const siteConfig = {
   seoTitle: "MOODLYS | No Sugar Dark Chocolate",
   announcement: "STUDY SURVIVOR — NO SUGAR DARK CHOCOLATE",
   description:
-    "Shop MOODLYS Study Survivor — 58% no-sugar dark chocolate with Vietnamese coffee flavour. From ₹179 per bar with bundles and free delivery on 4+ bars. Order online across India.",
+    "Shop MOODLYS Study Survivor — 58% no-sugar dark chocolate with Vietnamese coffee flavour. From ₹179 per bar, with packs from ₹339 and free delivery on 4+ bars. Order online across India.",
   url: resolvePublicSiteUrl(),
   instagramHandle: "@hey.moodlys",
   instagramUrl:
@@ -54,23 +54,30 @@ export const siteConfig = {
   locale: "en-IN",
 } as const;
 
+/**
+ * The one purchasable product. Every "Shop" call-to-action points here directly
+ * rather than at /shop, which only redirects — a redirect hop costs the shopper
+ * a round-trip and costs us a needless server request.
+ */
+export const PRODUCT_PATH = "/product/study-survivor";
+
+/**
+ * Header nav is the same on every route. It used to collapse to a 2-item
+ * "purchase focus" list on /product and /checkout, which — combined with the
+ * /shop → /product redirect — meant clicking "Shop" hid Our Story, Wholesale,
+ * and Contact on the very page that link leads to.
+ */
 export const navigation = [
   { href: "/", label: "Home" },
-  { href: "/shop", label: "Shop" },
+  { href: PRODUCT_PATH, label: "Shop" },
   { href: "/our-story", label: "Our Story" },
   { href: "/track-order", label: "Track order" },
   { href: "/wholesale", label: "Wholesale" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
-/** Slim primary nav on product / checkout so shoppers stay focused on purchase. */
-export const purchaseFocusNavigation = [
-  { href: "/shop", label: "Shop" },
-  { href: "/track-order", label: "Track order" },
-] as const;
-
 export const footerNavigation = [
-  { href: "/shop", label: "Shop" },
+  { href: PRODUCT_PATH, label: "Shop" },
   { href: "/our-story", label: "Our Story" },
   { href: "/exam-study-snacks", label: "Study snacks" },
   { href: "/chocolate-gifts", label: "Chocolate gifts" },

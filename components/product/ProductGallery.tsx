@@ -53,7 +53,7 @@ function GalleryImage({
       priority={priority}
       loading={loading}
       fetchPriority={fetchPriority}
-      unoptimized={currentSrc.endsWith(".svg") || currentSrc.includes("nutrition")}
+      unoptimized={currentSrc.endsWith(".svg")}
       onError={() => setCurrentSrc(IMAGE_FALLBACK)}
       className={className}
     />
@@ -140,7 +140,6 @@ export function ProductGallery({
               fill
               quality={68}
               sizes={productGalleryThumbSizes}
-              loading="eager"
               className="object-cover object-center"
             />
           </button>

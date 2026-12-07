@@ -3,142 +3,48 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, ShoppingBag, X } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
-import { createPortal } from "react-dom";
+import { Menu, ShoppingBag } from "lucide-react";
+import { useState, type ReactNode } from "react";
 import { brandWordmark } from "@/lib/brand/wordmark";
-import { navigation, purchaseFocusNavigation, siteConfig } from "@/lib/config/site";
-import { isNavItemActive, resolveNavHref, type SiteNavItem } from "@/lib/nav/items";
+import { navigation } from "@/lib/config/site";
+import { isNavItemActive, resolveNavHref } from "@/lib/nav/items";
 import { useCart } from "@/components/cart/CartProvider";
 import { AuthNav } from "@/components/auth/AuthNav";
 import { useAuthSession } from "@/components/auth/useAuthSession";
-
-function usePrimaryNav(pathname: string): readonly SiteNavItem[] {
-  if (pathname.startsWith("/product") || pathname.startsWith("/checkout")) {
-    return purchaseFocusNavigation;
-  }
-  return navigation;
-}
-
-function MobileMenu({
-  open,
-  onClose,
-  pathname,
-  signedIn,
-  items,
-}: {
-  open: boolean;
-  onClose: () => void;
-  pathname: string;
-  signedIn: boolean;
-  items: readonly SiteNavItem[];
-}) {
-  const [mounted, setMounted] = useState(false);
-  const [render, setRender] = useState(false);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (open) {
-      setRender(true);
-      const frame = requestAnimationFrame(() => {
-        requestAnimationFrame(() => setVisible(true));
-      });
-      return () => cancelAnimationFrame(frame);
-    }
-    setVisible(false);
-    const timer = window.setTimeout(() => setRender(false), 340);
-    return () => window.clearTimeout(timer);
-  }, [open]);
-
-  useEffect(() => {
-    if (!render) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = previous;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [render, onClose]);
-
-  if (!mounted || !render) return null;
-
-  return createPortal(
-    <div className="fixed inset-0 z-[200] lg:hidden" role="presentation">
-      <button
-        type="button"
-        className={`mobile-drawer-backdrop absolute inset-0 bg-cocoa/55 ${visible ? "is-open" : ""}`}
-        aria-label="Close menu"
-        onClick={onClose}
-      />
-      <div
-        className={`mobile-drawer-panel absolute inset-y-0 right-0 flex w-[min(100%,19rem)] max-w-[85vw] flex-col bg-cocoa shadow-[-12px_0_40px_rgba(0,0,0,0.25)] ${visible ? "is-open" : ""}`}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Menu"
-      >
-        <div className="flex h-16 shrink-0 items-center justify-between border-b border-cream/10 px-5">
-          <Link href="/" onClick={onClose} className="font-display text-lg text-cream">
-            {siteConfig.name}
-          </Link>
-          <button
-            type="button"
-            className="flex h-11 w-11 items-center justify-center text-cream"
-            onClick={onClose}
-            aria-label="Close menu"
-          >
-            <X size={22} />
-          </button>
-        </div>
-        <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-5 pb-8 pt-4">
-          {items.map((item) => {
-            const active = isNavItemActive(item, pathname);
-            const href = resolveNavHref(item, signedIn);
-            return (
-              <Link
-                key={item.href}
-                href={href}
-                onClick={onClose}
-                className={`border-b border-cream/10 py-3.5 font-display text-2xl sm:text-3xl ${
-                  active ? "text-gold" : "text-cream"
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-    </div>,
-    document.body,
-  );
-}
+import { MobileMenu } from "@/components/layout/MobileMenu";
 
 export function Header({ welcome }: { welcome?: ReactNode }) {
   const pathname = usePathname();
   const { itemCount, hydrated } = useCart();
   const { signedIn } = useAuthSession();
-  const [open, setOpen] = useState(false);
-  const navItems = usePrimaryNav(pathname);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navItems = navigation;
+
+  // The drawer is only rendered once the shopper asks for it, so nothing
+  // animation- or portal-related ships in the critical path on mobile.
+  const [menuMounted, setMenuMounted] = useState(false);
+
+  const openMenu = () => {
+    setMenuMounted(true);
+    setMenuOpen(true);
+  };
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-cocoa/10 bg-cream/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-cocoa/10 bg-cream">
         <div className="container-wide flex min-h-16 items-center justify-between gap-2 py-2 sm:min-h-[4.5rem] sm:gap-3">
-          <Link href="/" className="flex min-w-0 shrink-0 items-center" aria-label="MOODLYS home">
+          <Link
+            href="/"
+            className="flex min-w-0 shrink-0 items-center"
+            aria-label="MOODLYS home"
+          >
             <Image
               src={brandWordmark.header.src}
               alt="MOODLYS"
               width={brandWordmark.header.width}
               height={brandWordmark.header.height}
               sizes="(max-width: 640px) 114px, 143px"
+              priority
               className="h-8 w-auto max-w-[9.5rem] sm:h-10 sm:max-w-[11rem]"
             />
           </Link>
@@ -174,6 +80,7 @@ export function Header({ welcome }: { welcome?: ReactNode }) {
             <AuthNav />
             <Link
               href="/cart"
+              prefetch={false}
               className="relative flex h-11 w-11 items-center justify-center text-cocoa focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
               aria-label={hydrated ? `Cart, ${itemCount} items` : "Cart"}
             >
@@ -187,9 +94,9 @@ export function Header({ welcome }: { welcome?: ReactNode }) {
             <button
               type="button"
               className="flex h-11 w-11 items-center justify-center text-cocoa lg:hidden"
-              onClick={() => setOpen(true)}
+              onClick={openMenu}
               aria-label="Open menu"
-              aria-expanded={open}
+              aria-expanded={menuOpen}
             >
               <Menu size={22} />
             </button>
@@ -197,13 +104,15 @@ export function Header({ welcome }: { welcome?: ReactNode }) {
         </div>
       </header>
 
-      <MobileMenu
-        open={open}
-        onClose={() => setOpen(false)}
-        pathname={pathname}
-        signedIn={signedIn}
-        items={navItems}
-      />
+      {menuMounted ? (
+        <MobileMenu
+          open={menuOpen}
+          onClose={() => setMenuOpen(false)}
+          pathname={pathname}
+          signedIn={signedIn}
+          items={navItems}
+        />
+      ) : null}
     </>
   );
 }

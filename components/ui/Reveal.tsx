@@ -1,70 +1,37 @@
-"use client";
-
-import { useEffect, useRef, useState, type ReactNode } from "react";
-
+/**
+ * Fade-and-rise on scroll, done entirely in CSS.
+ *
+ * This used to be a client component that rendered `opacity: 0` and only became
+ * visible after React hydrated and an IntersectionObserver fired. On a slow
+ * connection that meant large parts of the page were blank while the JS bundle
+ * downloaded — it *looked* like the site was still loading long after the server
+ * had sent finished HTML.
+ *
+ * Now the content is visible by default and the animation is layered on with
+ * scroll-driven CSS (`animation-timeline: view()`) where the browser supports it.
+ * Browsers without support simply show the content with no animation, and there
+ * is no JavaScript and no hydration cost either way.
+ */
 export function Reveal({
   children,
   className = "",
   delay = 0,
+  /** Kept for API compatibility: above-the-fold blocks never animate. */
   initialShown = false,
 }: {
-  children: ReactNode;
+  children: React.ReactNode;
   className?: string;
   delay?: number;
-  /** Set on above-the-fold blocks (e.g. hero) to avoid a hidden-then-reveal flash. */
   initialShown?: boolean;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [shown, setShown] = useState(initialShown);
-
-  useEffect(() => {
-    if (initialShown) return;
-    const node = ref.current;
-    if (!node) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setShown(true);
-      return;
-    }
-
-    let cancelled = false;
-    const reveal = () => {
-      if (!cancelled) setShown(true);
-    };
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          reveal();
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.06, rootMargin: "0px 0px -8% 0px" },
-    );
-    observer.observe(node);
-
-    // Wait for paint so in-viewport blocks still animate (e.g. client nav to Shop).
-    const frame = requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const rect = node.getBoundingClientRect();
-        if (rect.top < window.innerHeight * 0.92 && rect.bottom > 0) {
-          reveal();
-          observer.disconnect();
-        }
-      });
-    });
-
-    return () => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-    };
-  }, [initialShown]);
+  const classes = ["reveal", initialShown ? "reveal-static" : "", className]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <div
-      ref={ref}
-      className={`reveal ${shown ? "reveal-in" : ""} ${className}`}
-      style={{ transitionDelay: `${delay}ms` }}
+      className={classes}
+      style={delay ? ({ "--reveal-delay": `${delay}ms` } as React.CSSProperties) : undefined}
     >
       {children}
     </div>
