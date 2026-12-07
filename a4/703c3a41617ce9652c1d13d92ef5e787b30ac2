@@ -1,0 +1,65 @@
+lib/supabase/env.ts
+  s_29c257280136c3::t_d9f5e6a4caf658 1-18,20,27,31-50
+app/sitemap.ts
+  s_29c257280136c3::t_973fa86063de46 4
+  s_29c257280136c3::t_79bdcef4b099ed 9
+app/chocolate-gifts/page.tsx
+  s_29c257280136c3::t_860dd8591a41e4 59
+  s_29c257280136c3::t_536e7d2c402bb8 33
+  s_29c257280136c3::t_e51853ec8a6f61 8
+  s_29c257280136c3::t_c295e670c2ce06 37-38,41-47
+  s_29c257280136c3::t_8704f23ed48c7e 7
+lib/supabase/session-paths.ts
+  s_29c257280136c3::t_26c1a990f96e1e 8-28
+app/journal/[slug]/page.tsx
+  s_29c257280136c3::t_69b2f4ecdcb0fc 50
+  s_29c257280136c3::t_54cad10508e4df 7
+app/shipping-policy/page.tsx
+  s_29c257280136c3::t_5d0d15319f5a2c 31-32
+lib/config/site.ts
+  s_29c257280136c3::t_5d49b6a6840d31 58-64,72,80
+  s_29c257280136c3::t_6d815edc37e1ff 44
+  s_29c257280136c3::t_70f123105333f7 57,65-69
+lib/supabase/admin.ts
+  s_29c257280136c3::t_92255fbdd2d2a8 2-6,9,13-14
+package.json
+  s_29c257280136c3::t_536392edf81cdf 11-12
+  s_29c257280136c3::t_d9e68fd5f08882 37
+scripts/check-integrations.mjs
+  s_29c257280136c3::t_edcdc371f5be8a 1-148
+app/product/[slug]/page.tsx
+  s_29c257280136c3::t_aee9bbeb85bd43 102
+  s_29c257280136c3::t_36b5e8dc1975ed 73
+app/exam-study-snacks/page.tsx
+  s_29c257280136c3::t_bf96a70c9100cb 34
+  s_29c257280136c3::t_40366f8850ba04 5
+  s_29c257280136c3::t_5fb2e5b64333f2 30
+app/our-story/page.tsx
+  s_29c257280136c3::t_d624e96ee3fecf 4
+  s_29c257280136c3::t_d94023c0f58de5 100
+components/checkout/PaymentMethodPicker.tsx
+  s_29c257280136c3::t_9dc586b7e372ff 4,13-20,22-40,48-50,57,68,76,82,88,97
+package-lock.json
+  s_29c257280136c3::t_3ba3a0748507b0 32,82-523,3615-3656,7629-7647
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a4703c3a41617ce9652c1d13d92ef5e787b30ac2",
+  "prompts": {},
+  "humans": {
+    "h_62286ac48fef8c": {
+      "author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  },
+  "sessions": {
+    "s_29c257280136c3": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3100270b-9836-451a-a041-0b924dabcb3d",
+        "model": "deepseek-v41-flash-1017"
+      },
+      "human_author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  }
+}
