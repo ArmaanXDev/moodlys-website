@@ -1,0 +1,65 @@
+components/layout/Header.tsx
+  s_29c257280136c3::t_79e3d79f5597c1 6-7,14,20,22-30,34,36-40,47,83,97,99,107-115
+  s_29c257280136c3::t_74f4c893b0e855 9-10,21
+components/analytics/GoogleTagManager.tsx
+  s_29c257280136c3::t_470c5e3d3a9d74 8,10,17,47-51
+  s_29c257280136c3::t_12a9265ef9e555 1
+  s_29c257280136c3::t_75b7256f40c6a0 9,11-16,22-28
+app/layout.tsx
+  s_29c257280136c3::t_718f30b191c9e3 6,16-19,23-25,31-46,80-84,106
+components/layout/ChromeGate.tsx
+  s_29c257280136c3::t_e52b599f30787a 1-23
+next.config.ts
+  s_29c257280136c3::t_ea761efcbad5d4 19-24,27
+  s_29c257280136c3::t_b27785d516dc11 33-37
+components/layout/SiteChrome.tsx
+  s_29c257280136c3::t_1fd3afa014aa19 2,9-10,12-15,18,21,27,31,33
+components/home/Hero.tsx
+  s_29c257280136c3::t_82582c0b103b82 40
+  s_29c257280136c3::t_34b5e509a2c885 6
+middleware.ts
+  s_29c257280136c3::t_44bf63efe983e3 27-38
+components/auth/useAuthSession.ts
+  s_29c257280136c3::t_7c5b7f70f638b1 3,8-28,30-82,84-104
+  s_29c257280136c3::t_79e929507f3cf6 29
+components/auth/AuthNav.tsx
+  s_29c257280136c3::t_adf1a722015a6e 5,11-13,16
+components/product/ProductGallery.tsx
+  s_29c257280136c3::t_4e9304c033a14c 56
+components/ui/Reveal.tsx
+  s_29c257280136c3::t_3ec109b7ae8220 1-14,19,22,27-29,33-34
+components/analytics/AnalyticsScripts.tsx
+  s_29c257280136c3::t_e7c6ce8db575e9 3,6-7,14,21,25-26,28,69
+  s_29c257280136c3::t_ed32351873e04c 15-20,22,27,29
+app/globals.css
+  s_29c257280136c3::t_95c77c61e008be 281-287,289,292,294-315
+  s_29c257280136c3::t_1fae3159623e29 48
+  s_29c257280136c3::t_875f0a8763f56e 473-474
+components/home/FeaturedProduct.tsx
+  s_29c257280136c3::t_103d0da48df257 31
+components/layout/MobileMenu.tsx
+  s_29c257280136c3::t_ae4ca5fdbe7e20 1-109
+components/product/AutoplayProductVideo.tsx
+  s_29c257280136c3::t_18f67046b0ed34 3,6-15,35-43,51,90,93-96,120
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "e1f3ab2f5e5be7b29e586f01e079d9e0a99ffbe2",
+  "prompts": {},
+  "humans": {
+    "h_62286ac48fef8c": {
+      "author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  },
+  "sessions": {
+    "s_29c257280136c3": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3100270b-9836-451a-a041-0b924dabcb3d",
+        "model": "deepseek-v41-flash-1017"
+      },
+      "human_author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  }
+}
