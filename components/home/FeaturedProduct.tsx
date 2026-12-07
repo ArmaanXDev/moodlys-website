@@ -28,8 +28,7 @@ export function FeaturedProduct() {
               alt={homeFeaturedImage.alt}
               width={1426}
               height={2000}
-              priority
-              quality={92}
+              quality={82}
               className="mx-auto h-auto max-h-[22rem] w-full object-contain"
               sizes="(max-width: 640px) 80vw, 640px"
             />

@@ -1,18 +1,32 @@
 import Script from "next/script";
 import { resolveMetaPixelId } from "@/lib/analytics/meta-pixel";
+import { gtmContainerSrc } from "@/components/analytics/GoogleTagManager";
 
 export function AnalyticsScripts() {
-  const gtmEnabled = process.env.NEXT_PUBLIC_GTM_ID !== "false";
+  const gtmSrc = gtmContainerSrc();
+  const gtmEnabled = Boolean(gtmSrc);
   const ga4 = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID?.trim();
   const pixel = resolveMetaPixelId();
   const loadDirectGa4 = Boolean(ga4) && !gtmEnabled;
 
   return (
     <>
+      {/*
+        lazyOnload = fetch once the page has finished loading, off the critical path.
+        Next emits a <link rel="preload"> for any script it renders, and with
+        `beforeInteractive` that put gtm.js ahead of the hero image in the network
+        queue. Nothing is lost: the dataLayer bootstrap in <head> is
+        `beforeInteractive`, so events queued before the container arrives are
+        replayed by GTM when it loads.
+      */}
+      {gtmEnabled ? <Script id="gtm-script" strategy="lazyOnload" src={gtmSrc} /> : null}
       {loadDirectGa4 ? (
         <>
-          <Script src={`https://www.googletagmanager.com/gtag/js?id=${ga4}`} strategy="afterInteractive" />
-          <Script id="ga4-init" strategy="afterInteractive">
+          <Script
+            src={`https://www.googletagmanager.com/gtag/js?id=${ga4}`}
+            strategy="lazyOnload"
+          />
+          <Script id="ga4-init" strategy="lazyOnload">
             {`
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
