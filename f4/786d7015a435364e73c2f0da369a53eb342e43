@@ -1,0 +1,35 @@
+scripts/check-pricing.mjs
+  s_29c257280136c3::t_968a2d229c33f9 170-190
+  s_29c257280136c3::t_ea56f68ee5af4d 91,93-99
+lib/content/faqs.ts
+  s_29c257280136c3::t_e6b500f1f77ac1 17
+lib/content/journal.ts
+  s_29c257280136c3::t_8bbaf062ecd716 20
+lib/coupons.ts
+  s_29c257280136c3::t_cccab05a41e19d 69-70,75
+  s_29c257280136c3::t_b58495400a476f 13,23,25-27,36
+components/checkout/CheckoutForm.tsx
+  s_29c257280136c3::t_d13ffdee7b97d1 133,137
+  s_29c257280136c3::t_d0986760d6bd34 551
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f4786d7015a435364e73c2f0da369a53eb342e43",
+  "prompts": {},
+  "humans": {
+    "h_62286ac48fef8c": {
+      "author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  },
+  "sessions": {
+    "s_29c257280136c3": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3100270b-9836-451a-a041-0b924dabcb3d",
+        "model": "deepseek-v41-flash-1017"
+      },
+      "human_author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  }
+}
