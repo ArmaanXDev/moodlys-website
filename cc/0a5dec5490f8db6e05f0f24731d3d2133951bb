@@ -1,0 +1,24 @@
+components/layout/Header.tsx
+  s_29c257280136c3::t_79417fa97c47bc 53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cc0a5dec5490f8db6e05f0f24731d3d2133951bb",
+  "prompts": {},
+  "humans": {
+    "h_62286ac48fef8c": {
+      "author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  },
+  "sessions": {
+    "s_29c257280136c3": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3100270b-9836-451a-a041-0b924dabcb3d",
+        "model": "deepseek-v41-flash-1017"
+      },
+      "human_author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  }
+}
