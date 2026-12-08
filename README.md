@@ -104,7 +104,7 @@ Optional account area at `/account`. Guest checkout still works. Orders placed w
 
 - Vercel Production: `NEXT_PUBLIC_SITE_URL=https://www.moodlys.com`
 - Branded email: `NEXT_PUBLIC_CONTACT_EMAIL=hello@moodlys.com`, `ORDER_ALERT_FROM=MOODLYS <hello@moodlys.com>`
-- Analytics (optional): `NEXT_PUBLIC_GA4_MEASUREMENT_ID`, `NEXT_PUBLIC_META_PIXEL_ID`; server CAPI: `META_CAPI_ACCESS_TOKEN` (+ optional `META_CAPI_PIXEL_ID`)
+- Analytics (optional): `NEXT_PUBLIC_GTM_ID` (defaults to `GTM-5FCVCVDL`), `NEXT_PUBLIC_GA4_MEASUREMENT_ID`. The Meta pixel and Conversions API were removed; re-add Meta tracking as a tag inside the GTM container rather than in app code.
 - Supabase Site URL: `https://www.moodlys.com`
 - Supabase Redirect URLs: `https://www.moodlys.com/auth/callback`, `http://localhost:3000/auth/callback` (avoid relying on `*.vercel.app` for live sign-in)
 - Razorpay live checkout: register `https://www.moodlys.com` in the Razorpay dashboard

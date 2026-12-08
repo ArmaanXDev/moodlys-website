@@ -1,12 +1,20 @@
 import Script from "next/script";
-import { resolveMetaPixelId } from "@/lib/analytics/meta-pixel";
 import { gtmContainerSrc } from "@/components/analytics/GoogleTagManager";
 
+/**
+ * Third-party analytics.
+ *
+ * Google Tag Manager only. The Meta pixel was removed deliberately: it loaded
+ * fbevents.js on every page and emitted PageView, ViewContent, AddToCart,
+ * InitiateCheckout and Purchase. If Meta tracking is needed again, add it inside
+ * the GTM container rather than re-introducing a hard-coded pixel here — the
+ * container can then be changed without a deploy, and consent can be handled in
+ * one place.
+ */
 export function AnalyticsScripts() {
   const gtmSrc = gtmContainerSrc();
   const gtmEnabled = Boolean(gtmSrc);
   const ga4 = process.env.NEXT_PUBLIC_GA4_MEASUREMENT_ID?.trim();
-  const pixel = resolveMetaPixelId();
   const loadDirectGa4 = Boolean(ga4) && !gtmEnabled;
 
   return (
@@ -34,34 +42,6 @@ export function AnalyticsScripts() {
               gtag('config', '${ga4}');
             `}
           </Script>
-        </>
-      ) : null}
-      {pixel ? (
-        <>
-          <Script id="meta-pixel" strategy="afterInteractive">
-            {`
-            !function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '${pixel}');
-            fbq('track', 'PageView');
-          `}
-          </Script>
-          <noscript>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              height={1}
-              width={1}
-              style={{ display: "none" }}
-              src={`https://www.facebook.com/tr?id=${pixel}&ev=PageView&noscript=1`}
-              alt=""
-            />
-          </noscript>
         </>
       ) : null}
     </>

@@ -115,8 +115,6 @@ group("Shipping (Shadowfax)", [
 
 group("Analytics", [
   ["NEXT_PUBLIC_GTM_ID", has("NEXT_PUBLIC_GTM_ID"), () => val("NEXT_PUBLIC_GTM_ID")],
-  ["NEXT_PUBLIC_META_PIXEL_ID", has("NEXT_PUBLIC_META_PIXEL_ID"), () => val("NEXT_PUBLIC_META_PIXEL_ID")],
-  ["META_CAPI_ACCESS_TOKEN (server Purchase)", has("META_CAPI_ACCESS_TOKEN"), () => mask("META_CAPI_ACCESS_TOKEN")],
 ]);
 
 group("Forms & ops", [
