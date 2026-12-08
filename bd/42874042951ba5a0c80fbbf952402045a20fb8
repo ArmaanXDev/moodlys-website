@@ -1,0 +1,30 @@
+README.md
+  s_29c257280136c3::t_fd322736fd539f 107
+.env.example
+  s_29c257280136c3::t_b8d6bcad24a478 18-19
+components/analytics/AnalyticsScripts.tsx
+  s_29c257280136c3::t_cad27b17304ab7 4-13
+lib/analytics/client.ts
+  s_29c257280136c3::t_fb445ad193bbeb 28-36,60,68,81,84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "bd42874042951ba5a0c80fbbf952402045a20fb8",
+  "prompts": {},
+  "humans": {
+    "h_62286ac48fef8c": {
+      "author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  },
+  "sessions": {
+    "s_29c257280136c3": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3100270b-9836-451a-a041-0b924dabcb3d",
+        "model": "deepseek-v41-flash-1017"
+      },
+      "human_author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  }
+}
