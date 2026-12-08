@@ -7,13 +7,10 @@ import {
   whatsappOrderAlert,
   whatsappOrderConfirmationToCustomer,
 } from "@/lib/orders-notify";
-import { sendMetaCapiPurchase } from "@/lib/analytics/capi";
-import { products } from "@/lib/config/product";
 import { verifyRazorpaySignature } from "@/lib/razorpay";
 import type { StoredOrder } from "@/lib/orders";
 import { getOrderReference } from "@/lib/orders/reference";
 import { persistCustomerWhatsappWamid } from "@/lib/orders/persist-whatsapp";
-import { deferServerTask } from "@/lib/defer-server-task";
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -133,24 +130,6 @@ export async function POST(request: Request) {
     await whatsappOrderAlert(order);
   } catch {
     /* already paid */
-  }
-
-  if (order.total_paise != null) {
-    const items = Array.isArray(order.items)
-      ? (order.items as { productId?: string }[]).map((item) => item.productId).filter(Boolean)
-      : [];
-    deferServerTask(async () => {
-      await sendMetaCapiPurchase({
-        eventId: getOrderReference(order),
-        orderId: getOrderReference(order),
-        valuePaise: order.total_paise!,
-        email: order.email,
-        phone: order.mobile,
-        contentIds: (items as string[]).map(
-          (id) => products.find((entry) => entry.id === id)?.sku ?? id,
-        ),
-      });
-    });
   }
 
   return NextResponse.json({

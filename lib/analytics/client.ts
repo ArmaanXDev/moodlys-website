@@ -9,7 +9,6 @@ declare global {
   interface Window {
     dataLayer?: unknown[];
     gtag?: (...args: unknown[]) => void;
-    fbq?: (...args: unknown[]) => void;
   }
 }
 
@@ -25,6 +24,15 @@ function toGa4Items(items: AnalyticsItem[]) {
     price: paiseToInr(item.pricePaise),
   }));
 }
+
+/**
+ * GA4 / dataLayer events.
+ *
+ * These all go through `window.gtag`, which is defined by the GTM dataLayer
+ * bootstrap. The equivalent Meta pixel (`fbq`) calls were removed along with the
+ * pixel itself — leaving them would have kept Meta-shaped payloads (content_ids,
+ * content_type) in the bundle for an integration that no longer exists.
+ */
 
 export function trackViewItem(input: {
   itemId: string;
@@ -44,42 +52,21 @@ export function trackViewItem(input: {
       },
     ],
   });
-  window.fbq?.("track", "ViewContent", {
-    content_ids: [input.itemId],
-    content_type: "product",
-    value,
-    currency: "INR",
-  });
 }
 
 export function trackAddToCart(item: AnalyticsItem) {
-  const value = paiseToInr(item.pricePaise * item.quantity);
   window.gtag?.("event", "add_to_cart", {
     currency: "INR",
-    value,
+    value: paiseToInr(item.pricePaise * item.quantity),
     items: toGa4Items([item]),
-  });
-  window.fbq?.("track", "AddToCart", {
-    content_ids: [item.itemId],
-    content_type: "product",
-    value,
-    currency: "INR",
   });
 }
 
 export function trackBeginCheckout(input: { valuePaise: number; items: AnalyticsItem[] }) {
-  const value = paiseToInr(input.valuePaise);
   window.gtag?.("event", "begin_checkout", {
     currency: "INR",
-    value,
+    value: paiseToInr(input.valuePaise),
     items: toGa4Items(input.items),
-  });
-  window.fbq?.("track", "InitiateCheckout", {
-    content_ids: input.items.map((i) => i.itemId),
-    content_type: "product",
-    value,
-    currency: "INR",
-    num_items: input.items.reduce((sum, i) => sum + i.quantity, 0),
   });
 }
 
@@ -88,19 +75,10 @@ export function trackPurchase(input: {
   valuePaise: number;
   items: AnalyticsItem[];
 }) {
-  const value = paiseToInr(input.valuePaise);
   window.gtag?.("event", "purchase", {
     transaction_id: input.orderId,
     currency: "INR",
-    value,
+    value: paiseToInr(input.valuePaise),
     items: toGa4Items(input.items),
   });
-  const eventID = input.orderId;
-  window.fbq?.("track", "Purchase", {
-    content_ids: input.items.map((i) => i.itemId),
-    content_type: "product",
-    value,
-    currency: "INR",
-    order_id: eventID,
-  }, { eventID });
 }
