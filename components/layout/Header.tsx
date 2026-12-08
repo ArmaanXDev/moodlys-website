@@ -50,7 +50,7 @@ export function Header({ welcome }: { welcome?: ReactNode }) {
           </Link>
 
           <nav
-            className="hidden min-w-0 flex-1 flex-wrap items-center justify-end gap-x-4 gap-y-1 lg:flex xl:gap-x-5"
+            className="hidden min-w-0 flex-1 items-center justify-center gap-x-4 gap-y-1 lg:flex xl:gap-x-5"
             aria-label="Primary"
           >
             {navItems.map((item) => {
