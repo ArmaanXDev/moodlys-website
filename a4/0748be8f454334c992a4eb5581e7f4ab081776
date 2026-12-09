@@ -1,0 +1,27 @@
+components/checkout/CheckoutForm.tsx
+  s_29c257280136c3::t_bc64ec02029b5e 418-419,422,431-436
+  s_29c257280136c3::t_a628216c9cec47 5
+  s_29c257280136c3::t_ab94895b1bca7a 175-198
+  s_29c257280136c3::t_1736c70c983a22 380-381,384,393-399
+  s_29c257280136c3::t_f77b8b7ab7bea3 255-259,261-263,268,270-273
+app/thankyou/page.tsx
+  s_29c257280136c3::t_d4e4ee2f4d5c54 1-143
+components/layout/SiteChrome.tsx
+  s_29c257280136c3::t_4d641344e3d90f 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a40748be8f454334c992a4eb5581e7f4ab081776",
+  "prompts": {},
+  "sessions": {
+    "s_29c257280136c3": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3100270b-9836-451a-a041-0b924dabcb3d",
+        "model": "deepseek-v41-flash-1017"
+      },
+      "human_author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  }
+}
