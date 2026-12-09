@@ -1,0 +1,19 @@
+next.config.ts
+  s_29c257280136c3::t_95250d10016df0 34-42,44-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "90c8b14b256762519f44a2377f90eba015852155",
+  "prompts": {},
+  "sessions": {
+    "s_29c257280136c3": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "3100270b-9836-451a-a041-0b924dabcb3d",
+        "model": "deepseek-v41-flash-1017"
+      },
+      "human_author": "Armaan Sharma <armaan.sharma.ext@armaan.sharma.ext>"
+    }
+  }
+}
