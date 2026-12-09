@@ -7,7 +7,7 @@ import { HeaderWelcomeSlot } from "@/components/auth/HeaderWelcomeSlot";
 import { ProductMobileStickyBar } from "@/components/product/ProductMobileStickyBar";
 
 /** Routes that hide the announcement bar, header, footer, and floating widgets. */
-const MINIMAL_CHROME_PATHS = ["/checkout"] as const;
+const MINIMAL_CHROME_PATHS = ["/checkout", "/thankyou"] as const;
 
 /**
  * Server Component. Header/Footer are rendered on the server and passed into the

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { InputHTMLAttributes, Dispatch, SetStateAction } from "react";
+import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { getProductById, products } from "@/lib/config/product";
@@ -171,6 +172,30 @@ export function CheckoutForm() {
   const [errors, setErrors] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<OrderSubmitResult | null>(null);
+  /** True while navigating to /thankyou, so the cleared cart does not flash an empty state. */
+  const [redirecting, setRedirecting] = useState(false);
+  const router = useRouter();
+
+  /**
+   * Send the shopper to the confirmation page.
+   *
+   * `replace` rather than `push` so the browser Back button does not return to a
+   * checkout screen whose cart has already been emptied.
+   */
+  const goToThankYou = (input: {
+    ref: string | null;
+    id: string | null;
+    totalPaise: number | null;
+    paid: boolean;
+  }) => {
+    const ref = input.ref ?? (input.id ? input.id.slice(0, 8).toUpperCase() : null);
+    const query = new URLSearchParams();
+    if (ref) query.set("ref", ref);
+    if (input.totalPaise != null) query.set("total", String(input.totalPaise));
+    query.set("status", input.paid ? "paid" : "cod");
+    setRedirecting(true);
+    router.replace(`/thankyou?${query.toString()}`);
+  };
 
   const fullName = `${form.firstName} ${form.lastName}`.trim();
 
@@ -227,56 +252,25 @@ export function CheckoutForm() {
 
   if (!hydrated) return <p className="px-4 py-10 text-sm text-ink/50">Loading checkout…</p>;
 
-  const orderJustPlaced = Boolean(result?.ok && result.stored);
+  /**
+   * After a successful order the cart is cleared, which would otherwise render
+   * "Nothing to check out yet" for a moment before the route change lands.
+   */
+  if (redirecting) {
+    return (
+      <div className="py-10" role="status">
+        <h1 className="font-display text-4xl text-cocoa">Order confirmed.</h1>
+        <p className="mt-4 text-sm text-ink/70">Taking you to your confirmation…</p>
+      </div>
+    );
+  }
 
-  if (items.length === 0 && !orderJustPlaced) {
+  if (items.length === 0) {
     return (
       <div className="py-10">
         <h1 className="font-display text-4xl text-cocoa">Nothing to check out yet.</h1>
         <div className="mt-8">
           <ButtonLink href="/product/study-survivor">Return to shop</ButtonLink>
-        </div>
-      </div>
-    );
-  }
-
-  if (orderJustPlaced && items.length === 0 && result) {
-    const ref = result.ref ?? (result.id ? result.id.slice(0, 8).toUpperCase() : null);
-    const paidOnline = Boolean(result.paid);
-    const headline = paidOnline ? "Payment confirmed." : "Order placed.";
-    const followUp = paidOnline
-      ? "We've emailed your payment confirmation. We'll notify you when your pack ships."
-      : "We've emailed you a confirmation if your address was valid.";
-    return (
-      <div className="mx-auto max-w-lg py-10">
-        <h1 className="font-display text-4xl text-cocoa">{headline}</h1>
-        <p className="mt-4 text-sm leading-relaxed text-ink/75" role="status">
-          {result.message}
-          {ref ? ` Reference ${ref}.` : ""}
-        </p>
-        <p className="mt-3 text-sm text-ink/60">
-          {followUp} Track with your MD### ref + email or mobile — no account required. Need help?{" "}
-          <a href={`mailto:${siteConfig.contactEmail}`} className="text-gold underline underline-offset-4">
-            {siteConfig.contactEmail}
-          </a>
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <ButtonLink href="/product/study-survivor">Continue shopping</ButtonLink>
-          <ButtonLink
-            href={
-              ref
-                ? `/track-order?ref=${encodeURIComponent(ref)}&email=${encodeURIComponent(form.email)}`
-                : "/track-order"
-            }
-            variant="secondary"
-          >
-            Track order
-          </ButtonLink>
-          {result.id ? (
-            <ButtonLink href={`/account`} variant="secondary">
-              View orders
-            </ButtonLink>
-          ) : null}
         </div>
       </div>
     );
@@ -383,10 +377,11 @@ export function CheckoutForm() {
             }
             setResult(data);
             if (data.ok && paymentMethod === "cod" && data.stored) {
-              if (effectiveTotals.totalPaise != null) {
+              const totalPaise = effectiveTotals.totalPaise;
+              if (totalPaise != null) {
                 trackPurchase({
                   orderId: data.ref || data.id || "cod",
-                  valuePaise: effectiveTotals.totalPaise,
+                  valuePaise: totalPaise,
                   items: lines.map(({ product, quantity }) => ({
                     itemId: product.sku,
                     itemName: product.name,
@@ -395,6 +390,13 @@ export function CheckoutForm() {
                   })),
                 });
               }
+              // Capture the amount before clearing the cart.
+              goToThankYou({
+                ref: data.ref,
+                id: data.id,
+                totalPaise,
+                paid: false,
+              });
               clear();
               return;
             }
@@ -413,10 +415,11 @@ export function CheckoutForm() {
                   message: payment.message,
                 });
                 if (payment.paid) {
-                  if (effectiveTotals.totalPaise != null) {
+                  const totalPaise = effectiveTotals.totalPaise;
+                  if (totalPaise != null) {
                     trackPurchase({
                       orderId: data.ref || data.id,
-                      valuePaise: effectiveTotals.totalPaise,
+                      valuePaise: totalPaise,
                       items: lines.map(({ product, quantity }) => ({
                         itemId: product.sku,
                         itemName: product.name,
@@ -425,6 +428,12 @@ export function CheckoutForm() {
                       })),
                     });
                   }
+                  goToThankYou({
+                    ref: data.ref,
+                    id: data.id,
+                    totalPaise,
+                    paid: true,
+                  });
                   clear();
                 }
               } catch (paymentError) {
