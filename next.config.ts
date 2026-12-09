@@ -31,11 +31,18 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
     /**
-     * Trimmed to the sizes this site actually renders. 1920 was never needed —
-     * the widest image slot is ~640 CSS px — yet it widened every srcset.
+     * Deliberately short lists.
+     *
+     * Next emits one srcset entry per configured width for every <img>. With 7
+     * deviceSizes + 9 imageSizes, each image carried 15 URLs, and the homepage's
+     * eleven image slots produced ~150 of them — 192 kB of raw HTML for a mobile
+     * browser to parse before it can lay out the page.
+     *
+     * The widest slot on this site is ~640 CSS px, so 1200 covers a 2x screen and
+     * the extra breakpoints only cost bytes. Trimmed to the widths actually used.
      */
-    deviceSizes: [360, 480, 640, 750, 828, 1080, 1200],
-    imageSizes: [16, 32, 48, 64, 96, 128, 200, 256, 384],
+    deviceSizes: [360, 640, 828, 1200],
+    imageSizes: [64, 128, 256, 384],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",
